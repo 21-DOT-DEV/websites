@@ -14,6 +14,7 @@ see the commands at the bottom.
 | `ADRs/` | `NNNN-slug.md` — one durable decision per file | Next free `NNNN` |
 | `Workflows/` | `NN-name.md` — operational playbooks for recurring procedures | Process order |
 | `Research/` | Surveys and investigations behind decisions — evidence, not policy | — |
+| `Handoffs/` | `slipstream/` — scoped upstream handoff briefs with reproductions and evidence | — |
 | `Tools/` | `plans` checker package — separate `Package.swift` by design | — |
 
 The split is deliberate: **roadmap** says what and when, **specs** say how a

@@ -36,4 +36,11 @@ between the markers is rewritten, not edited by hand.
 | 007 | Verify _redirects rules against deployed URLs | 2 · Utilities Library Refactoring | In Progress | [plan.md](007-redirects-verify/plan.md) |
 | 008 | RFC 9116 security.txt for both sites | 3 · Performance &amp; Delivery Optimization | Implemented | [plan.md](008-security-txt/plan.md) |
 | 009 | Core Web Vitals baseline via synthetic + edge measurement | 3 · Performance &amp; Delivery Optimization | In Progress | [plan.md](009-cwv-baseline/plan.md) |
+| 010 | Accessible site chrome and interaction baseline | 5 · Content &amp; Accessibility | Planned | [plan.md](010-accessible-site-chrome/plan.md) |
+| 011 | Accessible code samples and copy progression | 5 · Content &amp; Accessibility | Planned | [plan.md](011-accessible-code-copy/plan.md) |
+| 012 | Generated-output accessibility and stylesheet audits | 5 · Content &amp; Accessibility | Planned | [plan.md](012-generated-output-audits/plan.md) |
+| 013 | Deterministic content facts and structured-data consistency | — | Planned | [plan.md](013-content-facts-consistency/plan.md) |
+| 014 | Color tokens and contrast remediation | 4 · DesignSystem Foundation &amp; Refactoring | Planned | [plan.md](014-color-contrast-tokens/plan.md) |
+| 015 | Behavior-preserving DesignSystem consolidation | 4 · DesignSystem Foundation &amp; Refactoring | Planned | [plan.md](015-designsystem-consolidation/plan.md) |
+| 016 | P256K package page conversion | — | Planned | [plan.md](016-p256k-package-page/plan.md) |
 <!-- END GENERATED INDEX -->
