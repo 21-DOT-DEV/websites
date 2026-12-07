@@ -33,7 +33,7 @@ swift package --disable-sandbox tailwindcss \
 
 vale Development/ADRs Development/Specs              # docs style rules
 swift run --package-path Development/Tools plans --check   # docs index check
-git diff --cached | jury --diff-file -               # AI-jury panel review (staged diff)
+git diff --cached | jury --diff-file - --config jury.toml   # AI-jury panel review (staged diff)
 ```
 
 ## Rules that apply everywhere
@@ -76,7 +76,7 @@ git diff --cached | jury --diff-file -               # AI-jury panel review (sta
   `swift package update`.
 - **Pre-PR full check**: build → test → Tailwind compile → generate and verify
   site output → RawHTML audit. All five steps pass before opening a PR.
-- **AI-jury gate**: `git diff --cached | jury --diff-file -` convenes the
+- **AI-jury gate**: `git diff --cached | jury --diff-file - --config jury.toml` convenes the
   `jury.toml` panel (`.jury/policy.toml` steers it). Surviving critical/major
   findings block — fix them, or the maintainer waives with written
   justification in the commit message or PR body.

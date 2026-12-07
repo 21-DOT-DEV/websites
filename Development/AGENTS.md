@@ -66,6 +66,14 @@ Alternatives considered where the choice was contested.
 - Structural roadmap changes (renumbering, splitting, new phases) get a
   change-log entry in `Roadmap/README.md`.
 
+## Upstream handoffs (`Development/Handoffs/`)
+
+Scoped briefs for changes that belong to upstream repositories rather than
+this one — currently `slipstream/`, one behavioral change per file with a
+pinned evidence revision, a minimal reproduction, a test oracle, and the
+ordering constraints downstream adoption must respect. They are referenced
+by specs but indexed by their own README, not by the `plans` checker.
+
 ## Playbooks (`Development/Workflows/`)
 
 A deliberately small set of step-by-step procedures (component lifecycle,
