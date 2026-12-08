@@ -157,7 +157,7 @@ emits valid pending artifacts; `credentials show` prints no values.
 
 ## Gates & annotations — the live slice
 
-- [ ] T017 Roadmap/backlog pointer annotations — backlog row + phase-3
+- [x] T017 Roadmap/backlog pointer annotations — backlog row + phase-3
   Feature-3 note pointing at spec 009 (minimal, per convention) ·
   `Development/Roadmap/backlog.md`,
   `Development/Roadmap/phase-3-performance-delivery-optimization.md`

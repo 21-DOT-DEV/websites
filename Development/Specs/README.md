@@ -27,13 +27,13 @@ between the markers is rewritten, not edited by hand.
 <!-- BEGIN GENERATED INDEX -->
 | # | Feature | Phase | Status | Plan |
 |---|---|---|---|---|
-| 001 | Consolidate planning artifacts under Development/ with self-checking tooling | — | In Progress | [plan.md](001-development-docs/plan.md) |
+| 001 | Consolidate planning artifacts under Development/ with self-checking tooling | — | Implemented | [plan.md](001-development-docs/plan.md) |
 | 002 | Sitemap generation and automated search-engine submission | 1 · Foundation &amp; Discoverability | Implemented | [plan.md](002-sitemap-infrastructure/plan.md) |
 | 003 | Cloudflare header policy as version-controlled configuration | 1 · Foundation &amp; Discoverability | Implemented | [plan.md](003-cloudflare-headers/plan.md) |
 | 004 | UtilLib library and util CLI executable for CI utilities | 2 · Utilities Library Refactoring | Implemented | [plan.md](004-utilities-cli/plan.md) |
 | 005 | Sticky deployment comments on pull requests | 2 · Utilities Library Refactoring | Implemented | [plan.md](005-pr-deployment-comments/plan.md) |
 | 006 | Internal link checking for generated HTML output | 3 · Performance &amp; Delivery Optimization | Implemented | [plan.md](006-internal-link-check/plan.md) |
-| 007 | Verify _redirects rules against deployed URLs | 2 · Utilities Library Refactoring | In Progress | [plan.md](007-redirects-verify/plan.md) |
+| 007 | Verify _redirects rules against deployed URLs | 2 · Utilities Library Refactoring | Implemented | [plan.md](007-redirects-verify/plan.md) |
 | 008 | RFC 9116 security.txt for both sites | 3 · Performance &amp; Delivery Optimization | Implemented | [plan.md](008-security-txt/plan.md) |
 | 009 | Core Web Vitals baseline via synthetic + edge measurement | 3 · Performance &amp; Delivery Optimization | In Progress | [plan.md](009-cwv-baseline/plan.md) |
 | 010 | Accessible site chrome and interaction baseline | 5 · Content &amp; Accessibility | Planned | [plan.md](010-accessible-site-chrome/plan.md) |

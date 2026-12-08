@@ -181,7 +181,7 @@ non-zero naming the broken rule otherwise.
 ## Assumptions and dependencies
 
 - Runs against a live deployment — network access is required by design,
-  unlike the planned `util links check`, which is filesystem-only.
+  unlike `util links check`, which is filesystem-only.
   Post-deploy placement in `deploy-cloudflare.yml` satisfies this.
 - Verification runs on preview deploys only, mirroring the existing
   `deploy-to-production == false` gate; production sweeps belong to

@@ -2,7 +2,7 @@
 
 **Status:** Completed
 **Priority:** High
-**Last Updated:** 2026-11-14
+**Last Updated:** 2026-12-08
 
 ## Phase Goal
 
@@ -38,7 +38,7 @@ Extract sitemap utilities and reusable workflow logic into a dedicated `Utilitie
 - **Notes:** Extracted from 001-sitemap-infrastructure T057. Follows subtree pattern (library + executable).
 
 ### Feature 2 — Workflow Migration to Utilities CLI ✅
-- **Status:** Complete — pending Specs/007's SC-003 live preview-deploy checkpoint (the spec stays `In Progress` until a real deploy verifies every rule in under a minute)
+- **Status:** Complete
 - **Purpose & user value:** Replace inline bash scripts in workflows with type-safe `swift run util` commands, providing consistent error handling, better debugging, and reduced maintenance burden through centralized logic.
 - **Implemented:**
   - ✅ `util sitemap generate --site <site>` (generate-docc.yml)
@@ -48,7 +48,7 @@ Extract sitemap utilities and reusable workflow logic into a dedicated `Utilitie
   - ✅ `util agent-directive inject|audit` (generate-docc.yml)
   - ✅ `util search-console submit --site <site>` (deploy-cloudflare.yml — covers the former `sitemap submit` item)
   - ✅ `util comment` (deploy-cloudflare.yml PR comments)
-  - ✅ `util redirects verify --site <site> --base-url <url>` (deploy-cloudflare.yml — Specs/007; checks derive from `_redirects` itself so new rules can't ship unverified)
+  - ✅ `util redirects verify --site <site> --base-url <url>` (deploy-cloudflare.yml — Specs/007; checks derive from `_redirects` itself so new rules can't ship unverified; live verification met the under-a-minute checkpoint in about 14 seconds for 21-dev and about 16 seconds for docs-21-dev)
 - **Retired:**
   - 🗑️ `util state validate` and `util state update` — retired alongside the removal of `Resources/sitemap-state.json` and the lefthook post-checkout automation. The state file was never read by sitemap generation (the `.packageVersionState` strategy was a stub that fell through to `Date()`). docs.21.dev now emits sitemap entries without `<lastmod>` via the `.none` strategy; a future reintroduction (if warranted) should use content-hashing or a git commit date anchored to `Resources/docs-21-dev/external-archives.json`.
 - **Decisions (won't be commands):**

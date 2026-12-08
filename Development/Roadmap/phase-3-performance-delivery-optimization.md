@@ -2,7 +2,7 @@
 
 **Status:** In Progress
 **Priority:** Medium-High
-**Last Updated:** 2026-11-05
+**Last Updated:** 2026-12-08
 
 ## Phase Goal
 
@@ -39,13 +39,12 @@ Optimize caching, delivery, and site structure to achieve excellent Core Web Vit
 - **Status:** Not Started
 - **Purpose & user value:** Systematically improve Largest Contentful Paint (LCP), Interaction to Next Paint (INP), and Cumulative Layout Shift (CLS) to provide faster, smoother user experiences and improve search rankings.
 - **Success metrics:**
-  - LCP: 100% of pages achieve "Good" (< 2.5s)
-  - INP: 95%+ achieve "Good" (< 200ms)
-  - CLS: 100% achieve "Good" (< 0.1)
-  - P99 latency improves from 5,908ms to < 3,000ms
-  - Lighthouse Performance score ≥ 95 for all pages
-- **Dependencies:** Cloudflare _headers Optimization (caching needed for LCP improvement).
-- **Notes:** docs.21.dev has "needs improvement" segment; P99 latency concerning.
+  - Optimization targets derive from the recorded Specs/009 baseline rather than legacy unattributed numbers
+  - Measured key pages reach or maintain "Good" LCP (< 2.5s) and CLS (< 0.1) thresholds in synthetic verification
+  - INP is assessed only where a valid measurement source exists; missing field data is recorded explicitly rather than assumed
+  - Lighthouse/PageSpeed Insights performance score ≥ 95 for measured key pages
+- **Dependencies:** Cloudflare _headers Optimization (caching needed for LCP improvement); Specs/009 — CWV baseline; Performance Budgets & CI Enforcement (Feature 8).
+- **Notes:** Specs/009 supplies the baseline measurements for this work; the absence of eligible CrUX field data is recorded as a finding rather than filled in with assumptions.
 
 ### Feature 4 — HTML `<head>` Hygiene & SEO
 - **Name:** HTML `<head>` Hygiene & SEO
@@ -97,37 +96,36 @@ Optimize caching, delivery, and site structure to achieve excellent Core Web Vit
 - **Success metrics:**
   - security.txt deployed at /.well-known/security.txt
   - Contact email, disclosure policy, and expiration date present
-  - File passes validation at securitytxt.org
+  - File passes external RFC 9116 validation
   - Security researchers can find disclosure process easily
   - File renewed annually (expires field updated)
 - **Dependencies:** None.
-- **Notes:** Shipped via `Specs/008-security-txt` — `well-known/security.txt` on both sites, `SECURITY.md` at the repo root, `/security.txt` legacy-path redirect, `no-store` caching, and `SecurityTxtTests` enforcing the annual `Expires` renewal in CI. PGP signing deferred to `backlog.md`.
+- **Notes:** Shipped via `Specs/008-security-txt` — `well-known/security.txt` on both sites, `SECURITY.md` at the repo root, `/security.txt` legacy-path redirect, `no-store` caching, and `SecurityTxtTests` enforcing the annual `Expires` renewal in CI. Private vulnerability reporting is enabled and both deployed files passed independent RFC 9116 validation on 2026-12-08. PGP signing deferred to `backlog.md`.
 
 ### Feature 8 — Performance Budgets & CI Enforcement
 - **Name:** Performance Budgets & CI Enforcement
 - **Status:** Not Started
 - **Purpose & user value:** Establish and enforce performance budgets in CI to prevent regressions, ensuring fast load times remain consistent across all deployments.
 - **Success metrics:**
-  - Lighthouse CI integrated with performance budgets
-  - HTML < 100KB, CSS < 50KB, JS < 50KB per page (enforced)
+  - `util build verify` evaluates performance budgets in CI
+  - HTML/CSS/JS artifact budgets are measured in generated output, with initial thresholds ratified in the Feature 8 spec
+  - CWV and edge-timing budgets derive from the recorded Specs/009 baseline with explicit headroom
   - Bundle size tracking prevents regressions
   - CI fails if performance budgets exceeded
-  - Real User Monitoring (RUM) tracks actual user performance
-- **Dependencies:** Core Web Vitals Optimization (baseline metrics needed).
+  - Budget thresholds and measurement sources are recorded, with no client-beacon prerequisite
+- **Dependencies:** Specs/009 — CWV baseline (baseline metrics needed).
 - **Notes:** Ongoing monitoring, not one-time optimization; prevents performance decay.
 
 ### Feature 9 — Broken Link Detection & Monitoring
 - **Name:** Broken Link Detection & Monitoring
-- **Status:** In Progress (spec'd — Specs/006)
-- **Purpose & user value:** Automatically detect and prevent broken internal/external links through CI checks and scheduled scans, maintaining documentation quality and user trust.
+- **Status:** Completed (internal-link gate shipped — Specs/006; external monitoring deferred)
+- **Purpose & user value:** Automatically prevent broken internal links through CI checks, maintaining documentation quality and user trust at deploy time.
 - **Success metrics:**
-  - CI blocks PRs with broken internal links (100% catch rate)
-  - Weekly scheduled scans for external links
-  - Zero broken links across all subdomains
-  - Automated alerts for external link decay
+  - CI blocks PRs when broken internal links are detected in generated output
+  - Zero broken internal links across all subdomains in generated output
   - Link check runs in < 2 minutes
 - **Dependencies:** None.
-- **Notes:** Approach settled and spec'd (Specs/006), implementation pending — build a `util links check` command rather than adopting lychee: internal links resolve against generated output on disk at build time (no HTTP), matching the DocC warnings-as-errors and Docusaurus `onBrokenLinks: 'throw'` model. External checks are deferred to a `--external` scheduled scan (backlog) — external probes need bot-handling (UA, 429/403 grading, retries) that has no place in a blocking gate.
+- **Notes:** Shipped via Specs/006 — `util links check` resolves internal references against generated output on disk at build time (no HTTP), matching the DocC warnings-as-errors and Docusaurus `onBrokenLinks: 'throw'` model, and both site workflows run it as the final pre-upload gate. The deferred external scope — weekly scheduled scans, zero broken external links, and automated decay alerts — belongs to the `util links check --external` backlog item; external probes need bot-handling (UA, 429/403 grading, retries) that has no place in a blocking gate.
 
 ### Feature 10 — Social Proof & Metrics Display
 - **Name:** Social Proof & Metrics Display
@@ -158,17 +156,17 @@ Optimize caching, delivery, and site structure to achieve excellent Core Web Vit
 
 - Brand Assets & Favicons (Feature 5) → Open Graph & Twitter Cards (Feature 1) → Social Proof & Metrics Display (Feature 10).
 - Theme Color (Feature 2) can proceed independently (no dependencies).
-- Content Security Policy (CSP) & Security Headers (Feature 6) → Core Web Vitals Optimization (Feature 3).
-- Performance Budgets & CI Enforcement (Feature 8) builds on Core Web Vitals Optimization (Feature 3) to enforce baselines.
+- Cloudflare `_headers` Optimization (Phase 1) → Core Web Vitals Optimization (Feature 3); Content Security Policy (CSP) & Security Headers (Feature 6) is already shipped and does not gate measurement.
+- Performance Budgets & CI Enforcement (Feature 8) builds on the Specs/009 baseline; Core Web Vitals Optimization (Feature 3) then uses those enforced budgets as regression guardrails.
 - security.txt (Feature 7) and Broken Link Detection & Monitoring (Feature 9) can proceed independently.
-- HTML `<head>` Hygiene (Feature 4) partially complete; JSON-LD can proceed after Open Graph implementation.
+- HTML `<head>` Hygiene (Feature 4) is complete; its JSON-LD work shipped after Open Graph implementation.
 - AI/GEO Readiness Verification (Feature 11) is independent — verification builds on the already-shipped `agent-directive` command; gap items land as they're established.
 
 ## Phase Metrics
 
 This phase primarily contributes to product-level metrics for **Performance**, **Security & Trust**, **Infrastructure**, and **Brand Recognition**, especially:
-- P75 and P90 LCP improvements and Lighthouse ≥ 95.
+- Key-page LCP and edge-TTFB improvements against the recorded baseline; Lighthouse/PageSpeed Insights ≥ 95.
 - Browser cache hit rate reaches 80%+.
 - Zero XSS vulnerabilities reported; strict CSP deployed.
-- Zero broken links across subdomains.
+- Zero broken internal links across subdomains in generated output.
 - Social media shares include correct previews; favicons and icons present on all platforms.

@@ -50,7 +50,8 @@ generated output for both generated sites (21-dev, docs-21-dev).
   check (SC-001) · `.github/workflows/build-slipstream.yml`,
   `.github/workflows/generate-docc.yml`
 
-**Checkpoint (owner: maintainer):** a real `build-slipstream` and
-`generate-docc` run executes `util links check` and goes green —
-the only step that can't be proven without a live CI run. This is the
-plan's single remaining `## Tasks` item.
+**Checkpoint (owner: maintainer):** live pull-request CI runs executed
+`util links check` successfully on 2026-11-08 — `21-dev` run
+42527675778 (`Build Site / Build 21-dev`) and `docs-21-dev` run
+42527675877 (`Generate Documentation / Generate Documentation`) both
+reported that all internal links resolve.

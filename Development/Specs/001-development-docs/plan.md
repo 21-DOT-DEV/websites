@@ -2,8 +2,8 @@
 feature: 001
 title: Consolidate planning artifacts under Development/ with self-checking tooling
 phase: null
-status: In Progress
-updated: 2026-11-02
+status: Implemented
+updated: 2026-12-08
 adrs: [8]
 ---
 
@@ -43,6 +43,12 @@ checker. Model and tool ported from the identical layout already proven in
 - `swift run --package-path Development/Tools plans --check` — indexes current,
   frontmatter valid, all `adrs:` and supersession references resolve.
 - `vale Development/ADRs Development/Specs` — no style violations.
+- The advisory workflow went green on `pull_request` run 41876056614 and
+  `push` run 41894321928 on 2026-11-04. The one-time post-merge observation was
+  satisfied in the 2026-12-08 roadmap-review session, where the root,
+  `Development/`, `Resources/`, and `.github/` scoped files loaded and
+  governed; periodic review is now standing maintenance under
+  `Development/AGENTS.md`.
 - Nothing outside `Development/` and agent-guidance files changes; the site
   build is untouched.
 
@@ -51,10 +57,3 @@ checker. Model and tool ported from the identical layout already proven in
 The checker's own suite (schema decoding, fence parsing, index-table
 generation, cross-reference and supersession validation) ships inside
 `Development/Tools/Tests/` and is exercised by CI.
-
-## Tasks
-
-- [ ] Land this change and confirm the advisory workflow runs green on its
-      own PR — exit: `development-docs` job reports success.
-- [ ] Observe the new `AGENTS.md` files in one real work session post-merge —
-      exit: scoped files load and govern without regressions.

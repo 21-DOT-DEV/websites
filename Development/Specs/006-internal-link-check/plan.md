@@ -3,7 +3,7 @@ feature: 006
 title: Internal link checking for generated HTML output
 phase: 3 · Performance & Delivery Optimization
 status: Implemented
-updated: 2026-11-08
+updated: 2026-12-08
 adrs: [0004, 0005]
 ---
 
@@ -57,8 +57,11 @@ rejected alternatives: [research.md](research.md); ordered work:
   clean (SC-002, SC-003)
 - Fixture directory with a deliberately broken link exits non-zero and
   names the source file + href (FR-007).
-- SC-001 (both workflows run the check) verifies on a live CI run —
-  the maintainer checkpoint in [tasks.md](tasks.md).
+- SC-001 verified on live pull-request CI runs on 2026-11-08: `21-dev`
+  run 42527675778 (`Build Site / Build 21-dev`) and `docs-21-dev` run
+  42527675877 (`Generate Documentation / Generate Documentation`) both
+  executed `util links check` successfully, with the logs reporting that
+  all internal links resolve.
 
 ## Test summary
 
