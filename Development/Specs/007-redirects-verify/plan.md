@@ -2,8 +2,8 @@
 feature: 007
 title: Verify _redirects rules against deployed URLs
 phase: 2 · Utilities Library Refactoring
-status: In Progress
-updated: 2026-11-14
+status: Implemented
+updated: 2026-12-08
 adrs: [0004, 0005]
 ---
 
@@ -81,7 +81,10 @@ rejected alternatives: [research.md](research.md); ordered work:
 - `UtilIntegrationTests` black-box runs: argument validation (`--site`
   vs `--file` exclusivity), a clean-fixture pass, a failing-fixture
   exit code (covers FR-005's reporting and exit behavior, FR-007).
-- Live verification against a preview deployment (covers SC-001..SC-003).
+- Live verification against preview deployments passed for both sites on
+  2026-11-15: 21-dev run 43692520121 verified 3 rules in about 14 seconds;
+  docs-21-dev run 43692520122 verified 15 rules in about 16 seconds, both
+  under the one-minute SC-003 ceiling (covers SC-001..SC-003).
 
 ## Test summary
 
@@ -90,9 +93,3 @@ splat targets, edge-refused failures with named reasons, opportunistic
 real-target rewrite probes, skipped non-3xx rewrites with no
 derivable target, malformed-line diagnostics, and literal `200`
 deployed-asset skips.
-
-## Tasks
-
-- [ ] Live verification against a preview deployment — owner:
-  maintainer; exit: `deploy-cloudflare.yml` uses the command and passes
-  (`.github/workflows/deploy-cloudflare.yml`).

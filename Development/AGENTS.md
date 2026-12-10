@@ -66,6 +66,13 @@ Alternatives considered where the choice was contested.
 - Structural roadmap changes (renumbering, splitting, new phases) get a
   change-log entry in `Roadmap/README.md`.
 
+## Evidence guides (`Development/Guides/`)
+
+Operational guidance derived from primary evidence, currently pull-request
+descriptions. These files are read, not checked — no frontmatter, no index.
+Keep the guide, examples, validation note, and validation artifacts together;
+update the validation note and artifacts when claims or evidence change.
+
 ## Upstream handoffs (`Development/Handoffs/`)
 
 Scoped briefs for changes that belong to upstream repositories rather than

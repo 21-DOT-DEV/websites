@@ -83,9 +83,10 @@ rules.
   `util` invocation — no literal URL or status code remains in the
   workflow (SC-001, SC-002) · `.github/workflows/deploy-cloudflare.yml`
 
-**Checkpoint (owner: maintainer):** a real preview deploy runs
-`util redirects verify` and verifies every rule in under a minute
-(SC-003) — the plan's single remaining `## Tasks` item.
+**Checkpoint (owner: maintainer):** real preview deploys ran
+`util redirects verify` on 2026-11-15 and verified every rule in under a
+minute (SC-003): 21-dev run 43692520121 verified 3 rules in about 14
+seconds; docs-21-dev run 43692520122 verified 15 rules in about 16 seconds.
 
 ## Phase 5 — Review hardening
 

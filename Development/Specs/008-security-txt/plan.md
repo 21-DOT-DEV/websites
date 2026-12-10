@@ -3,7 +3,7 @@ feature: 008
 title: RFC 9116 security.txt for both sites
 phase: 3 · Performance & Delivery Optimization
 status: Implemented
-updated: 2026-11-18
+updated: 2026-12-08
 adrs: [5]
 ---
 
@@ -69,10 +69,13 @@ Security researchers find a working disclosure channel on either site:
 - `nocorrect swift test --filter SecurityTxtTests` — +10 tests.
 - `nocorrect swift run 21-dev` → `Websites/21-dev/well-known/security.txt`
   present alongside `nostr.json`.
-- Post-deploy curls (Specs/003 quickstart): both hosts return 200,
-  `text/plain`, `Cache-Control: no-store`; securitytxt.org validates.
-  Exact-match `no-store` applies to production — 21.dev previews serve the
-  documented concatenated value instead.
+- Post-deploy verification on 2026-12-08: both hosts returned 200,
+  `text/plain`, and production `Cache-Control: no-store`; the GitHub
+  private-vulnerability-reporting API returned `{"enabled":true}`; and the
+  independent RFC 9116 validator at `securitytxts.com/api/validate` returned
+  `valid: true` with no warnings for both canonical URLs. Exact-match
+  `no-store` applies to production — 21.dev previews serve the documented
+  concatenated value instead.
 
 ## Test summary
 
@@ -84,13 +87,3 @@ https-only web-URI fields, presence of `Policy`, `Preferred-Languages`, and a
 `_headers` pinning of `text/plain` and `no-store`/`no-cache`, single-splat
 `_headers` patterns, no broad-reach `Cache-Control` rule reaching
 `/.well-known/*`, and identical field sets across the two site copies.
-
-## Tasks
-
-- [ ] Enable private vulnerability reporting on `21-DOT-DEV/websites`
-  (Settings → Security advisories) — owner: maintainer; exit:
-  `https://github.com/21-DOT-DEV/websites/security/advisories/new` resolves to
-  the intake form the second `Contact:` line promises.
-- [ ] Post-deploy verification — owner: maintainer; exit: the Specs/003
-  quickstart curls return `Cache-Control: no-store` on both hosts and
-  securitytxt.org reports both files valid.

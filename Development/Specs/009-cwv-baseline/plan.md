@@ -3,7 +3,7 @@ feature: 009
 title: Core Web Vitals baseline via synthetic + edge measurement
 phase: 3 · Performance & Delivery Optimization
 status: In Progress
-updated: 2026-11-24
+updated: 2026-12-08
 adrs: [0004]
 ---
 
@@ -13,9 +13,10 @@ adrs: [0004]
 
 Produce a recorded, reproducible performance baseline for `21.dev` and
 `docs.21.dev` before CWV optimization work (Phase 3 Feature 3) and CI
-performance budgets (Feature 8). This is the roadmap Now-tier item "CWV
-field baseline" (ranked #4 in `Development/Research/roadmap-prioritization-2026-11.md`),
-rescoped on measured reality: neither origin qualifies for CrUX field data
+performance budgets (Feature 8). This is the roadmap's Priority Tiers Now 1
+item. It originated as the "CWV field baseline" candidate ranked #4 in
+`Development/Research/roadmap-prioritization-2026-11.md`, and is rescoped on
+measured reality: neither origin qualifies for CrUX field data
 (traffic below the unpublished eligibility threshold — verified against the
 public dataset, which renders both origins empty), Search Console's CWV
 report has no API, and first-party/RUM JavaScript is ruled out (SC-005 —
@@ -49,7 +50,8 @@ assumed.
 3. Emits `baseline.json` (machine-readable, `schemaVersion`-stamped — schema
    in `contracts/`) and `baseline.md` (human-readable) into this spec
    directory: a dated observation, not a `budget.json`. The budgets feature
-   (Phase 3 F8) derives the real threshold file from it later.
+   (Phase 3 F8) derives the CWV/edge portion of the real threshold file from
+   it later; artifact-size thresholds are ratified in that feature's own spec.
 4. `--dry-run` emits the pending-structure artifacts with no network calls
    and refuses to overwrite a non-pending baseline — the CI-verifiable
    slice; the credentialed run is the maintainer step.
@@ -123,11 +125,6 @@ that every source degrades to a *recorded* gap rather than a failure.
 - [ ] **Maintainer** — record the Search Console CWV report status for
   both properties in `baseline.md` (dashboard check, no API). Exit:
   `baseline.md`'s GSC rows are ticked with a date; quarterly recheck noted.
-- [ ] Optional — create Observatory recurring schedules for key pages.
-  Exit: `GET speed_api/availabilities` shows schedule quota consumed.
-- [ ] Follow-on (Phase 3 F8) — derive `budget.json` thresholds from the
-  baseline per the ratchet convention (observed values + headroom). Exit:
-  a budget file exists in the F8 spec, not here.
 
 ## Companion files
 

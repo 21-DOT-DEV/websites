@@ -11,6 +11,13 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   and reports success/skipped/failure accordingly. A path-filtered workflow
   cannot be required (skipped required checks stay "Pending" and block
   unrelated PRs). Advisory while the system beds in.
+- **CWV baseline live handoff** (`Specs/009`): after the CLI lands, the
+  maintainer provisions Cloudflare/Google credentials, runs the first live
+  baseline, and commits the generated artifacts. Implementation ordering is
+  `README.md` Priority Tiers Now 1.
+- **Observatory recurring schedules** (optional `Specs/009` follow-up):
+  the maintainer evaluates after the first live baseline; create schedules
+  for key pages only if recurring synthetic measurements justify the plan quota.
 - **Header policy post-ship enhancements** (left over from
   `Specs/003-cloudflare-headers`): annotate `_headers.dev`/`_headers.prod`
   sources with inline guidance for extending CSP allowlists; emit structured
@@ -19,12 +26,12 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
 - **PR-comment validation** (left over from `Specs/005-pr-deployment-comments`):
   exercise `util comment` on a real deployment PR — now covered by normal PR
   flow, remove when observed working.
-- **`util links check --external`** (follow-up to the planned `util links
+- **`util links check --external`** (follow-up to the shipped `util links
   check` — see Phase 3 Feature 9): scheduled, non-blocking external-link
-  scan. Needs bot-handling before it can report
-  honestly — contact-bearing user agent, HEAD→GET fallback, retries, and
-  severity grading (only 404/410/DNX are errors; 403/429/5xx are warnings).
-  Never a required check; weekly cron at most.
+  scan. Needs bot-handling before it can report honestly — contact-bearing
+  user agent, HEAD→GET fallback, retries, and severity grading (only
+  404/410/DNX are errors; 403/429/5xx are warnings). Never a required check;
+  weekly cron at most.
 - **Plausible (contingent fallback)** — self-hosted beacon analytics,
   activated only if a concrete need for custom-event/funnel measurement
   appears that edge analytics can't answer. Demoted from Phase 7 Feature 1
@@ -34,7 +41,9 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   cache-busting pattern (already used for favicons) to `style.css`, images,
   and SVG, then flip `/static/*` `/assets/*` `/images/*` to `immutable`.
   `_headers.prod`'s own comment marks this "daily caching until filenames
-  are hashed"; Now-tier item, see `README.md` Performance Track item 4.
+  are hashed"; the spec must also reconcile `BasePage`'s absolute
+  `/static/style.css` default with the repository's relative-stylesheet
+  rule. Now-tier item, see `README.md` Priority Tiers Now 7.
 - **PGP-sign `security.txt`** (left over from `Specs/008-security-txt`):
   clearsign both site copies with a published, verifiable 21.dev OpenPGP key
   and add an `Encryption:` field pointing at it. Unsigned ships now — RFC 9116
@@ -54,6 +63,14 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   `plan.md`/`tasks.md`, every `SC-NNN` cited in the plan's Verification, no
   dangling cites. Today `spec.md` is an unchecked companion (Specs/006 and
   007 are the first); the format's accuracy rests on writer discipline.
+- **Flip squash-merge message source to the PR body** — the repository's
+  GitHub setting `squash_merge_commit_message` is `COMMIT_MESSAGES`, so
+  squash-merge bodies repeat commit subjects instead of the reviewed pull
+  request body (observed on #86, #89, #91; evidence in
+  `Guides/pull-request-description-validation.md`). Flipping the setting to
+  `PR_BODY` in repository settings makes the reviewed body the default merge
+  text, still editable at each merge. The pull-request description guide
+  imposes no permanent-record writing duties either way.
 
 ## Unphased ideas (industry-practice survey)
 
@@ -80,7 +97,7 @@ Based on static site infrastructure analysis, here are additional features to co
 - **Critical CSS inlining** for above-the-fold content
 - **WebP/AVIF image formats** with fallbacks
 - **Brotli compression** for text assets (Cloudflare serves it automatically — verify, don't build)
-- **103 Early Hints** via `rel=preload` Link headers on `/*` — the `_headers.prod` Link infrastructure already exists; enable Early Hints in the Cloudflare dashboard. (Replaces HTTP/2 Server Push — removed from Chrome 106 / Firefox 132 and deprecated by Cloudflare itself.)
+- **103 Early Hints** via `rel=preload`/`rel=preconnect` Link headers on `/*` — the `_headers.prod` Link infrastructure already exists but currently emits no preload or preconnect relations; choose and emit the critical resource hints, then enable and verify Early Hints in the Cloudflare dashboard. (Replaces HTTP/2 Server Push — removed from Chrome 106 / Firefox 132 and deprecated by Cloudflare itself.)
 
 **Content Discovery**:
 - **Related posts algorithm** based on tags or content similarity
@@ -89,7 +106,6 @@ Based on static site infrastructure analysis, here are additional features to co
 - **Reading progress indicator** for blog posts
 
 **Analytics & Monitoring**:
-- **CWV field baseline** — CrUX (Chrome UX Report real-user data) + Search Console + PSI (PageSpeed Insights) readings before any client beacon (field data beats lab; `util search-console` already exists; aligns with the server-side analytics direction in Phase 7)
 - **Error tracking** (client-side JavaScript errors)
 - **Uptime monitoring** via external service (e.g., UptimeRobot)
 - **Core Web Vitals dashboard** in analytics
