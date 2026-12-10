@@ -63,6 +63,14 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   `plan.md`/`tasks.md`, every `SC-NNN` cited in the plan's Verification, no
   dangling cites. Today `spec.md` is an unchecked companion (Specs/006 and
   007 are the first); the format's accuracy rests on writer discipline.
+- **Flip squash-merge message source to the PR body** — the repository's
+  GitHub setting `squash_merge_commit_message` is `COMMIT_MESSAGES`, so
+  squash-merge bodies repeat commit subjects instead of the reviewed pull
+  request body (observed on #86, #89, #91; evidence in
+  `Guides/pull-request-description-validation.md`). Flipping the setting to
+  `PR_BODY` in repository settings makes the reviewed body the default merge
+  text, still editable at each merge. The pull-request description guide
+  imposes no permanent-record writing duties either way.
 
 ## Unphased ideas (industry-practice survey)
 

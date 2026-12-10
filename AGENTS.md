@@ -76,6 +76,9 @@ git diff --cached | jury --diff-file - --config jury.toml   # AI-jury panel revi
   `swift package update`.
 - **Pre-PR full check**: build → test → Tailwind compile → generate and verify
   site output → RawHTML audit. All five steps pass before opening a PR.
+- **Pull request bodies** follow
+  `Development/Guides/pull-request-descriptions.md` — `Problem`, `Change`, and
+  `Evidence` as the minimum, with traceable verification and explicit gaps.
 - **AI-jury gate**: `git diff --cached | jury --diff-file - --config jury.toml` convenes the
   `jury.toml` panel (`.jury/policy.toml` steers it). Surviving critical/major
   findings block — fix them, or the maintainer waives with written

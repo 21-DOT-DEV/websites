@@ -1,8 +1,9 @@
 # Development
 
 The repository's memory: why decisions were made, what is planned, and how
-recurring work gets done. Everything here is checked, indexed, or linted —
-see the commands at the bottom.
+recurring work gets done. Specs, ADRs, and this README are machine-checked;
+other directories are intentionally lighter-weight — see the commands at the
+bottom.
 
 ## What goes where
 
@@ -14,6 +15,7 @@ see the commands at the bottom.
 | `ADRs/` | `NNNN-slug.md` — one durable decision per file | Next free `NNNN` |
 | `Workflows/` | `NN-name.md` — operational playbooks for recurring procedures | Process order |
 | `Research/` | Surveys and investigations behind decisions — evidence, not policy | — |
+| `Guides/` | Evidence-backed operational guidance, with examples and validation notes | — |
 | `Handoffs/` | `slipstream/` — scoped upstream handoff briefs with reproductions and evidence | — |
 | `Tools/` | `plans` checker package — separate `Package.swift` by design | — |
 
@@ -37,10 +39,11 @@ to run a procedure, and the **constitution** overrides all of it.
 
 ## Status
 
-Checked by `.github/workflows/development-docs.yml` on docs-touching pushes
-and pull requests: builds and tests `Tools`, runs `plans --check`, lints with
-Vale. The workflow reports failures on the PR but is advisory, not a required
-check; promotion to required is tracked in `Roadmap/backlog.md`.
+On docs-touching pushes and pull requests,
+`.github/workflows/development-docs.yml` builds and tests `Tools`, runs
+`plans --check` for Specs and ADRs, and lints Specs, ADRs, and this README
+with Vale. The workflow reports failures on the PR but is advisory, not a
+required check; promotion to required is tracked in `Roadmap/backlog.md`.
 
 Locally, from the repository root:
 
