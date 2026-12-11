@@ -83,18 +83,27 @@ Under a one-day plan window the UTC-aligned `since` is today's midnight,
 so a run just after midnight measures only the elapsed minutes — a small
 honest window, not a missing one.
 
-## PageSpeed Insights — `GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed`
+## PageSpeed Insights — `GET https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed`
 
 Auth: `X-Goog-Api-Key: <GOOGLE_API_KEY>` header (key effectively required —
 keyless quota is shared-IP and 429-prone).
 
-Query: `url`, `strategy=mobile|desktop`, `category=performance`.
+Query: `url`, `strategy=MOBILE|DESKTOP`, `category=PERFORMANCE`. The measured
+URL is embedded as one query value with strict RFC 3986 percent-encoding so a
+literal `+` is not decoded as a space. `www.googleapis.com` appears in
+Google's getting-started examples; the canonical service endpoint and
+uppercase enum values above are the wire shape the client emits.
 
 Reads `lighthouseResult.categories.performance.score` and
 `audits.{largest-contentful-paint, cumulative-layout-shift,
 total-blocking-time, first-contentful-paint, speed-index,
-server-response-time}.numericValue`. `loadingExperience` sections are
-parse-tolerant but ignored — Google is deprecating field data in PSI.
+server-response-time}.numericValue`. PSI's score is a 0–1 fraction and is
+recorded as the nearest integer on the artifact's 0–100 scale; scores outside
+that documented input range are recorded as null rather than amplified, and
+missing audit numeric values stay null. A legacy `runtimeError` code of
+`NO_ERROR` is success; any other runtime error fails the form factor.
+`loadingExperience` sections are parse-tolerant but ignored — Google is
+deprecating field data in PSI.
 
 ## Chrome UX Report — `POST https://chromeuxreport.googleapis.com/v1/records:queryRecord`
 
@@ -104,6 +113,11 @@ enable both APIs on the one project).
 Body: `{"origin": "<origin>", "metrics": ["largest_contentful_paint",
 "interaction_to_next_paint", "cumulative_layout_shift",
 "first_contentful_paint", "experimental_time_to_first_byte"]}`
+
+Use the non-prefixed `interaction_to_next_paint` name. The API discovery
+document's prose still names the deprecated experimental spelling, while
+Chrome's current CrUX documentation says the non-prefixed schema should be
+used going forward.
 
 - HTTP 404 → `insufficient` (expected for both origins — recorded finding).
 - HTTP 200 → `record.metrics.<metric>.percentiles.p75` per metric.
