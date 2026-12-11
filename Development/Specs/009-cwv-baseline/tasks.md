@@ -107,11 +107,11 @@ tests surface as per-page errors, not thrown failures.
 
 ## Google services — ~170 authored lines
 
-- [ ] T010 `PageSpeedService` + `CruxService` — PSI `runPagespeed`
+- [x] T010 `PageSpeedService` + `CruxService` — PSI `runPagespeed`
   request/parse (lab audits + score only; `loadingExperience` ignored by
   design) and CrUX `queryRecord` with HTTP 404 → `.insufficient`
   (FR-002, FR-003) · `Sources/UtilLib/Vitals/GoogleVitalsServices.swift`
-- [ ] T011 Tests — PSI numeric-value mapping incl. score×100; CrUX
+- [x] T011 Tests — PSI numeric-value mapping incl. score×100; CrUX
   available / insufficient / error / malformed paths ·
   `Tests/UtilLibTests/Vitals/GoogleVitalsServicesTests.swift`
 
