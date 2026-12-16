@@ -137,16 +137,18 @@ public enum CredentialStore {
         if let explicitFile {
             return try readSecretFile(at: URL(fileURLWithPath: explicitFile))
         }
-        if let value = environment[key.environmentVariable], !value.isEmpty {
-            return value
+        if let value = environment[key.environmentVariable] {
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
         }
         // Encrypted store first; a backend that can't answer degrades like
         // an empty one so headless runs still reach the file layer —
         // cancellation propagates rather than silently re-routing.
         if let keychain {
             do {
-                if let value = try await keychain.read(key), !value.isEmpty {
-                    return value
+                if let value = try await keychain.read(key) {
+                    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty { return trimmed }
                 }
             } catch is CancellationError {
                 throw CancellationError()
@@ -157,9 +159,12 @@ public enum CredentialStore {
         // pre-resolved path would substitute them textually). On absent,
         // `checkedFile` still names the canonical path consulted.
         let storeURL = fileURL ?? defaultFileURL(environment: environment)
-        if let stored = try readStore(at: storeURL)[key.rawValue],
-           !stored.isEmpty {
-            return stored
+        // The same whitespace rule as the environment and explicit-file
+        // paths: padding is never part of a credential, and a store row
+        // carrying only whitespace is absent, not a secret.
+        if let stored = try readStore(at: storeURL)[key.rawValue] {
+            let trimmed = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
         }
         throw CredentialError.notFound(key, checkedFile: storeURL.resolvingSymlinksInPath())
     }
@@ -435,9 +440,10 @@ public enum CredentialStore {
         case file
     }
 
-    /// Stores a secret in the requested store. Empty values are rejected —
-    /// every resolver treats them as absent, so storing one would produce a
-    /// store `exists` reports present while `resolve` finds nothing.
+    /// Stores a secret in the requested store. Empty and whitespace-only
+    /// values are rejected — every resolver treats them as absent, so
+    /// storing one would produce a store `exists` reports present while
+    /// `resolve` finds nothing.
     /// - Parameter fileURL: Override for the file store; must be absolute.
     public static func store(
         _ value: String,
@@ -446,8 +452,8 @@ public enum CredentialStore {
         fileURL: URL? = nil,
         keychain: (any KeychainBackend)? = platformKeychainBackend
     ) async throws {
-        guard !value.isEmpty else {
-            throw CredentialError.storeFailed("credential value must not be empty")
+        guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw CredentialError.storeFailed("credential value must not be empty or whitespace-only")
         }
         switch target {
         case .file:
@@ -490,7 +496,7 @@ public enum CredentialStore {
         switch target {
         case .file:
             let stored = try readStore(at: fileURL ?? defaultFileURL())[key.rawValue]
-            return !(stored ?? "").isEmpty
+            return stored?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
         case .keychain:
             guard let keychain else { throw CredentialError.keychainUnavailable }
             return try await keychain.exists(key)

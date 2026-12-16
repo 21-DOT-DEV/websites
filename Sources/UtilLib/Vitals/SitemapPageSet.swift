@@ -17,9 +17,9 @@ import Foundation
 /// extraction is sufficient — the same approach as `SitemapValidator`, with
 /// two tightenings: extraction is scoped to `<url>` blocks so a sitemap
 /// *index* file's `<sitemap><loc>` entries are never mistaken for pages,
-/// and each `<loc>` value is XML-unescaped — the inverse of `xmlEscape`
-/// applied at generation time — so a URL carrying a query string is
-/// measured as itself, not its escaped form.
+/// and each `<loc>` value is whitespace-trimmed and XML-unescaped — the
+/// inverse of `xmlEscape` applied at generation time — so a URL carrying
+/// a query string is measured as itself, not its escaped form.
 public enum SitemapPageSet {
 
     /// All page URLs in document order — the first `<loc>` of each
@@ -40,7 +40,8 @@ public enum SitemapPageSet {
             guard let locMatch = locRegex.firstMatch(in: block, range: NSRange(block.startIndex..., in: block)),
                   let locRange = Range(locMatch.range(at: 1), in: block)
             else { return nil }
-            return xmlUnescape(String(block[locRange]))
+            let text = String(block[locRange]).trimmingCharacters(in: .whitespacesAndNewlines)
+            return xmlUnescape(text)
         }
     }
 
@@ -68,15 +69,17 @@ public enum SitemapPageSet {
         guard let sitemapXML else { return [fallbackOrigin] }
         var seen = Set<String>()
         let ordered = ([fallbackOrigin] + extractURLs(from: sitemapXML))
-            .filter { seen.insert(dedupKey($0)).inserted }
+            .filter { seen.insert(dedupKey($0, fallbackOrigin: fallbackOrigin)).inserted }
         return Array(ordered.prefix(maxPages))
     }
 
-    /// Dedup key — `https://site/` and `https://site` name the same page;
-    /// likewise any trailing-slash pair. The sitemap spells directory URLs
-    /// with a trailing slash while the origin root does not; without
-    /// normalization the root would be measured twice.
-    private static func dedupKey(_ url: String) -> String {
-        url.hasSuffix("/") ? String(url.dropLast()) : url
+    /// Dedup key — only the origin root's empty-path and `/` spellings name
+    /// the same page. Away from the root a trailing slash remains part of the
+    /// measured URL spelling; collapsing it could silently drop a distinct
+    /// sitemap entry. Exact duplicates still collapse through their unchanged
+    /// key.
+    private static func dedupKey(_ url: String, fallbackOrigin: String) -> String {
+        let root = fallbackOrigin.hasSuffix("/") ? String(fallbackOrigin.dropLast()) : fallbackOrigin
+        return url == root || url == root + "/" ? root : url
     }
 }

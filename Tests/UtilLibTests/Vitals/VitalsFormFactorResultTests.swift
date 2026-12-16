@@ -24,6 +24,7 @@ struct VitalsFormFactorResultTests {
         let metrics = try #require(object["metrics"] as? [String: Any])
         #expect(metrics["lcpMs"] as? Double == 900)
         #expect(object["error"] is NSNull)
+        #expect(object["jsonReportUrl"] is NSNull)
     }
 
     @Test(".failure encodes a null metrics with the reason")
@@ -32,6 +33,7 @@ struct VitalsFormFactorResultTests {
 
         #expect(object["metrics"] is NSNull)
         #expect(object["error"] as? String == "HTTP 429")
+        #expect(object["jsonReportUrl"] is NSNull)
     }
 
     @Test("decodes a metrics payload")
@@ -68,6 +70,46 @@ struct VitalsFormFactorResultTests {
         }
     }
 
+    @Test("decoding rejects an empty failure reason")
+    func decodingRejectsEmptyFailureReason() throws {
+        for error in ["", "   "] {
+            let object: [String: Any] = ["metrics": NSNull(), "error": error, "jsonReportUrl": NSNull()]
+            let data = try JSONSerialization.data(withJSONObject: object)
+
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(FormFactorResult.self, from: data)
+            }
+        }
+    }
+
+    @Test("encoding refuses an empty failure reason")
+    func encodingRejectsEmptyFailureReason() {
+        for error in ["", "   "] {
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(FormFactorResult.failure(error))
+            }
+        }
+    }
+
+    @Test("a vendor report URL is optional provenance and round-trips beside either outcome")
+    func jsonReportUrlProvenance() throws {
+        let measured = FormFactorResult.metrics(
+            LabMetrics(lcpMs: 900),
+            jsonReportUrl: "https://api.cloudflare.com/example-report.json"
+        )
+        let failed = FormFactorResult.failure(
+            "report FAILED",
+            jsonReportUrl: "https://api.cloudflare.com/failed-report.json"
+        )
+
+        for result in [measured, failed] {
+            let data = try VitalsJSON.encoder.encode(result)
+            let decoded = try VitalsJSON.decoder.decode(FormFactorResult.self, from: data)
+            #expect(decoded == result)
+        }
+        #expect(measured.jsonReportUrl == "https://api.cloudflare.com/example-report.json")
+    }
+
     @Test("accessors expose the carried value only")
     func accessors() {
         let measured = FormFactorResult.metrics(LabMetrics(lcpMs: 900))
@@ -87,4 +129,34 @@ struct VitalsFormFactorResultTests {
             #expect(decoded == result)
         }
     }
+    @Test("a blank vendor report URL is absent provenance, not encodable text")
+    func blankJSONReportURLRejected() throws {
+        for result in [
+            FormFactorResult.metrics(LabMetrics(lcpMs: 100), jsonReportUrl: "   "),
+            FormFactorResult.failure("report failed", jsonReportUrl: "   "),
+        ] {
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(result)
+            }
+        }
+
+        for payload in [
+            #"{"metrics":{"lcpMs":100},"error":null,"jsonReportUrl":"   "}"#,
+            #"{"metrics":null,"error":"report failed","jsonReportUrl":"   "}"#,
+        ] {
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(FormFactorResult.self, from: Data(payload.utf8))
+            }
+        }
+    }
+
+    @Test("a padding-carrying vendor report URL is not canonical artifact provenance")
+    func paddedJSONReportURLRejected() {
+        #expect(throws: EncodingError.self) {
+            _ = try VitalsJSON.encoder.encode(FormFactorResult.metrics(
+                LabMetrics(lcpMs: 100), jsonReportUrl: " https://reports.example/1 "
+            ))
+        }
+    }
+
 }

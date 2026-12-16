@@ -107,6 +107,15 @@ extension ObservatoryService {
         zoneID: String, host: String, sinceDays: Int, token: String,
         referenceDate: Date = Date()
     ) throws -> URLRequest {
+        guard VitalsURLValidation.isValidMeasurementHost(host) else {
+            throw ObservatoryError.invalidURL(host)
+        }
+        guard sinceDays <= EdgeTtfbResult.maximumWindowDays else {
+            throw ObservatoryError.windowDaysExceedsMaximum(sinceDays)
+        }
+        guard sinceDays >= 1 else {
+            throw ObservatoryError.windowDaysBelowMinimum(sinceDays)
+        }
         // `date_geq` starts at the UTC midnight of `since` and runs to
         // "now", so the real span is the day count plus today's elapsed
         // fraction — `startOfDay − (days − 1)` keeps the query inside a
@@ -137,8 +146,15 @@ extension ObservatoryService {
         if let errors = envelope.errors, !errors.isEmpty {
             throw ObservatoryError.apiError(
                 httpStatus,
-                errors.compactMap(\.message).first(where: { !$0.isEmpty })
+                errors.compactMap { nonEmpty($0.message) }.first
                     ?? "GraphQL errors present (no message)")
+        }
+        // A success-shaped payload inside a failed HTTP response is not
+        // measurement configuration evidence — proxies and error paths can
+        // emit JSON bodies, and only a successful response can define the
+        // dataset's limits.
+        guard (200...299).contains(httpStatus) else {
+            throw ObservatoryError.apiError(httpStatus, "request failed")
         }
         guard let group = envelope.data?.viewer?.zones?.first?.settings?.httpRequestsAdaptiveGroups else {
             throw ObservatoryError.apiError(httpStatus, "no httpRequestsAdaptiveGroups settings in response")
@@ -171,33 +187,74 @@ extension ObservatoryService {
             return EdgeTtfbResult(host: host, windowDays: windowDays, status: .unavailable, detail: "\(statusNote)malformed JSON")
         }
         if let errors = envelope.errors, !errors.isEmpty {
-            let message = errors.compactMap(\.message).first(where: { !$0.isEmpty })
+            let message = errors.compactMap { nonEmpty($0.message) }.first
+                .flatMap { GoogleWire.conciseDetail($0) }
                 ?? "GraphQL errors present (no message)"
-            return EdgeTtfbResult(host: host, windowDays: windowDays, status: .unavailable, detail: "\(statusNote)\(message)")
+            // The status prefix and the vendor message are each bounded, but
+            // their composite can overflow the artifact's detail cap — cap
+            // the composition so the row stays encodable.
+            return EdgeTtfbResult(host: host, windowDays: windowDays, status: .unavailable, detail: VitalsTextValidation.conciseDetail("\(statusNote)\(message)"))
+        }
+        // Non-2xx responses can carry JSON bodies, but they cannot carry
+        // accepted measurement evidence. Only after the GraphQL errors
+        // array has had its chance to explain the refusal does the generic
+        // HTTP failure verdict apply.
+        guard (200...299).contains(httpStatus) else {
+            return EdgeTtfbResult(
+                host: host, windowDays: windowDays, status: .unavailable,
+                detail: "\(statusNote)request failed"
+            )
         }
         guard let group = envelope.data?.viewer?.zones?.first?.httpRequestsAdaptiveGroups?.first else {
             return EdgeTtfbResult(host: host, windowDays: windowDays, status: .unavailable, detail: "\(statusNote)no data")
         }
-        let count = group.count
+        // A negative request count is impossible wire provenance. It still
+        // means the group is unusable below, but copying it into the artifact
+        // would make the recorded gap unencodable; unknown is the honest form.
+        let count = group.count.flatMap { $0 >= 0 ? $0 : nil }
         let q = group.quantiles
         let quantiles: [Double?] = [
             q?.edgeTimeToFirstByteMsP50, q?.edgeTimeToFirstByteMsP95, q?.edgeTimeToFirstByteMsP99,
             q?.originResponseDurationMsP50, q?.originResponseDurationMsP95, q?.originResponseDurationMsP99,
-        ]
+        ].map(VitalsMetricValidation.nonnegative)
         // A group with zero samples or no edge-TTFB quantile measured
         // nothing this result exists to record — `.available` requires
         // at least one `edgeTimeToFirstByteMs*` value, not merely any
         // quantile (origin-only data isn't an edge-TTFB measurement).
-        guard count ?? 1 > 0, quantiles.prefix(3).contains(where: { $0 != nil }) else {
+        // An unreported count is a different finding from an empty window:
+        // the quantiles may be real measurements whose significance simply
+        // can't be weighed, and the artifact's `available` shape requires
+        // the count — so the row is unavailable either way, but the detail
+        // must say which evidence was missing.
+        guard let measuredCount = count else {
+            return EdgeTtfbResult(
+                host: host, windowDays: windowDays, sampleCount: count,
+                status: .unavailable, detail: "\(statusNote)missing request count"
+            )
+        }
+        guard measuredCount > 0,
+              quantiles.prefix(3).contains(where: { $0 != nil }) else {
             return EdgeTtfbResult(
                 host: host, windowDays: windowDays, sampleCount: count,
                 status: .unavailable, detail: "\(statusNote)no usable timing data"
             )
         }
+        // The artifact's own invariant — `available` requires a queried
+        // window — binds here too: measurement data arriving under a
+        // non-positive window is internally inconsistent provenance, and
+        // encoding the row would fail. Unavailable with the reason recorded
+        // is the honest shape a never-throwing parser can return.
+        guard windowDays >= 1 else {
+            return EdgeTtfbResult(
+                host: host, windowDays: windowDays, sampleCount: count,
+                status: .unavailable,
+                detail: "\(statusNote)measurement data inconsistent with a non-positive measurement window"
+            )
+        }
         return EdgeTtfbResult(
             host: host,
             windowDays: windowDays,
-            sampleCount: count,
+            sampleCount: measuredCount,
             status: .available,
             p50Ms: quantiles[0],
             p95Ms: quantiles[1],
@@ -215,7 +272,7 @@ extension ObservatoryService {
         zoneID: String, token: String, session: URLSession = .shared
     ) async throws -> DatasetSettings {
         let request = try buildDatasetSettingsRequest(zoneID: zoneID, token: token)
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await performDataRequest(request, session: session)
         return try parseDatasetSettings(
             data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
     }
@@ -234,12 +291,26 @@ extension ObservatoryService {
     /// after the settings probe — so probe latency can't smuggle the
     /// window past an exact whole-day plan limit across UTC midnight.
     ///
-    /// - Throws: `CancellationError` when the task is cancelled or a
-    ///   request is aborted; every other failure is recorded, not thrown.
+    /// - Throws: `CancellationError` when the task itself is cancelled —
+    ///   a URL request aborted for any other reason is recorded as an
+    ///   unavailable measurement instead; `ObservatoryError/invalidURL`
+    ///   when the configured host itself is malformed. Other measurement
+    ///   failure is recorded, not thrown.
     public static func fetchEdgeTtfb(
         zoneID: String, host: String, windowDays: Int = 28, token: String,
         session: URLSession = .shared, referenceDate: Date? = nil
     ) async throws -> EdgeTtfbResult {
+        guard VitalsURLValidation.isValidMeasurementHost(host) else {
+            throw ObservatoryError.invalidURL(host)
+        }
+        // Rejected before the settings probe spends any quota: a window the
+        // artifact can never store is a configuration defect, not a
+        // measurement outcome. The asymmetry with the sub-day guard below is
+        // deliberate — zero is recorded because plan clamping can
+        // legitimately produce it; nothing legitimate produces 29.
+        guard windowDays <= EdgeTtfbResult.maximumWindowDays else {
+            throw ObservatoryError.windowDaysExceedsMaximum(windowDays)
+        }
         guard windowDays >= 1 else {
             return EdgeTtfbResult(
                 host: host, windowDays: 0, status: .unavailable,
@@ -262,10 +333,8 @@ extension ObservatoryService {
             days = resolved
         } catch is CancellationError {
             throw CancellationError()
-        } catch let error as URLError where error.code == .cancelled {
-            throw CancellationError()
         } catch {
-            probeDetail = "settings probe failed: \(error.localizedDescription)"
+            probeDetail = "settings probe failed: \(GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure")"
         }
         try Task.checkCancellation()
         // `availableFields` never gates; on a refused/empty query the
@@ -284,7 +353,7 @@ extension ObservatoryService {
                 zoneID: zoneID, host: host, sinceDays: days, token: token,
                 referenceDate: referenceDate ?? Date()
             )
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await performDataRequest(request, session: session)
             let parsed = parseEdgeTtfb(
                 data: data, host: host, windowDays: days,
                 httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -292,10 +361,9 @@ extension ObservatoryService {
             return parsed.status == .unavailable ? parsed.appendingNote(fieldsNote) : parsed
         } catch is CancellationError {
             throw CancellationError()
-        } catch let error as URLError where error.code == .cancelled {
-            throw CancellationError()
         } catch {
-            let detail = [probeDetail, error.localizedDescription, fieldsNote]
+            let failureDetail = GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure"
+            let detail = [probeDetail, failureDetail, fieldsNote]
                 .compactMap { $0 }.joined(separator: "; ")
             return EdgeTtfbResult(host: host, windowDays: days, status: .unavailable, detail: detail)
         }

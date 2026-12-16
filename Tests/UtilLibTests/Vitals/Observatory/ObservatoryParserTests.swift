@@ -85,9 +85,11 @@ struct VitalsObservatoryParserTests {
           "id": "t1",
           "region": {"label": "Iowa, USA", "value": "us-central1"},
           "mobileReport": {"state": "COMPLETE", "lcp": 1840.0, "cls": 0.02, "tbt": 120.0,
-                           "fcp": 910.0, "si": 1450.0, "ttfb": 380.0, "performanceScore": 92},
+                           "fcp": 910.0, "si": 1450.0, "ttfb": 380.0, "performanceScore": 92,
+                           "jsonReportUrl": "https://api.cloudflare.com/example/mobile.json"},
           "desktopReport": {"state": "COMPLETE", "lcp": 700.0, "cls": 0.0, "tbt": 40.0,
-                            "fcp": 400.0, "si": 800.0, "ttfb": 200.0, "performanceScore": 99}
+                            "fcp": 400.0, "si": 800.0, "ttfb": 200.0, "performanceScore": 99,
+                            "jsonReportUrl": "https://api.cloudflare.com/example/desktop.json"}
         }, "errors": []}
         """#.utf8)
         let result = try ObservatoryService.parseTestResult(data: data)
@@ -98,6 +100,8 @@ struct VitalsObservatoryParserTests {
         #expect(result.mobile.metrics?.performanceScore == 92)
         #expect(result.desktop.metrics?.ttfbMs == 200)
         #expect(result.mobile.error == nil)
+        #expect(result.mobile.jsonReportUrl == "https://api.cloudflare.com/example/mobile.json")
+        #expect(result.desktop.jsonReportUrl == "https://api.cloudflare.com/example/desktop.json")
     }
 
     @Test("a still-running report keeps the test incomplete without inventing metrics or errors")
@@ -123,6 +127,7 @@ struct VitalsObservatoryParserTests {
         {"success": true, "result": {
           "id": "t3",
           "mobileReport": {"state": "FAILED",
+                           "jsonReportUrl": "https://api.cloudflare.com/example/failed.json",
                            "error": {"code": "NOT_REACHABLE", "detail": "Details: net::ERR_CONNECTION_CLOSED",
                                      "finalDisplayedUrl": "21.dev"}},
           "desktopReport": {"state": "COMPLETE", "lcp": 700.0, "performanceScore": 99}
@@ -133,6 +138,7 @@ struct VitalsObservatoryParserTests {
         #expect(result.mobile.state == "FAILED")
         #expect(result.mobile.metrics == nil)
         #expect(result.mobile.error == "NOT_REACHABLE: Details: net::ERR_CONNECTION_CLOSED")
+        #expect(result.mobile.jsonReportUrl == "https://api.cloudflare.com/example/failed.json")
         #expect(result.desktop.metrics?.performanceScore == 99)
     }
 
@@ -162,6 +168,25 @@ struct VitalsObservatoryParserTests {
         }
     }
 
+    @Test("a blank test id is not accepted as attribution evidence")
+    func blankTestIDRejected() {
+        for result in [
+            #"{"success":true,"result":{"id":"   "}}"#,
+            #"{"success":true,"result":{"test":{"id":"   "}}}"#,
+        ] {
+            #expect(throws: ObservatoryError.self) {
+                _ = try ObservatoryService.parseTestID(data: Data(result.utf8))
+            }
+        }
+
+        let poll = Data(#"""
+        {"success":true,"result":{"id":"   ","desktopReport":{"state":"COMPLETE"},"mobileReport":{"state":"COMPLETE"}}}
+        """#.utf8)
+        #expect(throws: ObservatoryError.self) {
+            _ = try ObservatoryService.parseTestResult(data: poll)
+        }
+    }
+
     @Test("a poll result without a test id throws rather than fabricating an empty one")
     func missingTestIdThrows() {
         let data = Data(#"{"success": true, "result": {}, "errors": []}"#.utf8)
@@ -184,6 +209,31 @@ struct VitalsObservatoryParserTests {
         let result = try ObservatoryService.parseTestResult(data: data)
         #expect(result.mobile.metrics?.performanceScore == 1)
         #expect(result.desktop.metrics?.performanceScore == 0)
+    }
+
+    @Test("success-shaped REST payloads inside failed HTTP responses are not accepted")
+    func failedHTTPResponsesCannotCarrySuccessPayloads() {
+        let availability = Data(#"""
+        {"success": true, "result": {"quota": {"plan": "pro", "remainingTests": 3}}, "errors": []}
+        """#.utf8)
+        #expect(throws: ObservatoryError.self) {
+            _ = try ObservatoryService.parseAvailabilities(data: availability, httpStatus: 500)
+        }
+
+        let started = Data(#"""
+        {"success": true, "result": {"id": "t-http-error"}, "errors": []}
+        """#.utf8)
+        #expect(throws: ObservatoryError.self) {
+            _ = try ObservatoryService.parseTestID(data: started, httpStatus: 500)
+        }
+
+        let poll = Data(#"""
+        {"success": true, "result": {"id": "t-http-error",
+          "mobileReport": {"state": "COMPLETE", "performanceScore": 90}}, "errors": []}
+        """#.utf8)
+        #expect(throws: ObservatoryError.self) {
+            _ = try ObservatoryService.parseTestResult(data: poll, httpStatus: 500)
+        }
     }
 
     @Test("an empty error object records no error text rather than the report state")
@@ -268,6 +318,37 @@ struct VitalsObservatoryParserTests {
         }
     }
 
+    @Test("negative Observatory metric values are absent rather than impossible measurements")
+    func negativeMetricsAreAbsent() throws {
+        let data = Data(#"""
+        {"success":true,"result":{"id":"t-negative",
+          "mobileReport":{"state":"COMPLETE","lcp":-1,"cls":-0.1,"performanceScore":90},
+          "desktopReport":{"state":"COMPLETE","lcp":100,"performanceScore":90}}}
+        """#.utf8)
+
+        let result = try ObservatoryService.parseTestResult(data: data)
+
+        #expect(result.mobile.metrics?.lcpMs == nil)
+        #expect(result.mobile.metrics?.cls == nil)
+        #expect(result.desktop.metrics?.lcpMs == 100)
+    }
+
+    @Test("an out-of-range Observatory performanceScore is absent rather than corrupting the artifact scale")
+    func outOfRangePerformanceScoreIsAbsent() throws {
+        let data = Data(#"""
+        {"success": true, "result": {
+          "id": "t-out-of-range",
+          "mobileReport": {"state": "COMPLETE", "performanceScore": 120},
+          "desktopReport": {"state": "COMPLETE", "performanceScore": -1}
+        }, "errors": []}
+        """#.utf8)
+
+        let result = try ObservatoryService.parseTestResult(data: data)
+
+        #expect(result.mobile.metrics?.performanceScore == nil)
+        #expect(result.desktop.metrics?.performanceScore == nil)
+    }
+
     @Test("out-of-range numbers degrade to nil rather than trapping the parsers")
     func oversizedNumbers() throws {
         // 1e300 is valid JSON; `Int.init(Double)` would trap on it —
@@ -292,8 +373,11 @@ struct VitalsObservatoryParserTests {
           [{"count": 1e300, "quantiles": {"edgeTimeToFirstByteMsP50": 20.0}}]}]}}}
         """#.utf8)
         let edgeResult = ObservatoryService.parseEdgeTtfb(data: edge, host: "21.dev", windowDays: 28)
-        #expect(edgeResult.status == .available)
+        // The overflowing count cannot be represented, and quantiles without
+        // their request count are not auditable edge evidence.
+        #expect(edgeResult.status == .unavailable)
         #expect(edgeResult.sampleCount == nil)
+        #expect(edgeResult.p50Ms == nil)
 
         let poll = Data(#"""
         {"success": true, "result": {"id": "t7",

@@ -160,6 +160,151 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
 - **Alternatives:** root `budget.json` (misuses the format); markdown only
   (nothing machine-readable for re-measurement diffs).
 
+### D6 — PSI targets five timestamp-distinct analyses, not one response or five response counts
+
+- **Rationale:** Lighthouse's own variability guidance treats one lab run as
+  a sample from a distribution; its documentation notes that a median of
+  five runs is materially more stable than a single run. A baseline that is
+  later ratcheted into budgets therefore needs repeated measurement. The
+  catch is that PageSpeed Insights can serve an identical repeated request
+  from a server-side cache for roughly one minute — Googler guidance is to
+  request repeated analyses more than one minute apart. Varying the measured
+  URL with cache-busting query strings was rejected because it changes the
+  thing being measured. Google's guidance does not pin the cache window's
+  precise clock anchor, so the coordinator conservatively waits at least 61
+  seconds after a cacheable Lighthouse response completes before requesting
+  the same cell again; other cells use that wait through the concurrency
+  pool. Cacheable includes invalid LHRs, exact Lighthouse error envelopes,
+  and error responses carrying an analysis timestamp — not merely successful
+  timestamped analyses — because Google describes a response cache rather
+  than a successful-response cache. It accepts
+  distinctness only from `analysisUTCTimestamp` (`fetchTime` as compatibility
+  fallback). Those two timestamps describe the same analysis time and are
+  identical in Google's response example. Because ISO8601 can spell one
+  instant more than one way, equality is semantic rather than string-based;
+  a genuine instant conflict invalidates the response rather than guessing
+  which clock keys the cache.
+- **Alternatives:** one run per form factor (cheap but too noisy for a
+  baseline); five immediate HTTP responses (can be five copies of one cached
+  analysis); cache-busting query parameters (defeats cache but measures a
+  different URL); `computeMedianRun`-style selection of one representative
+  report (useful for dashboards, but discards independent metric evidence).
+
+### D7 — Store structured run-level evidence, not raw vendor payloads
+
+- **Rationale:** Benchmark tools keep raw *measurements* plus provenance:
+  hyperfine stores per-run values and summary statistics, criterion.rs
+  stores samples and estimates, and WebPageTest exposes individual runs
+  beside medians. They do not need to commit a half-megabyte vendor blob for
+  every sample. PSI gets the same treatment: each accepted analysis keeps
+  timestamp, Lighthouse version, final displayed URL, user agent,
+  benchmark index, verbatim warnings, concise audit-error state, and the
+  seven metric values; each aggregate keeps target/retained counts,
+  aggregation method, per-metric coverage, medians, and spread. Rejected
+  duplicate/invalid/failed attempts stay accounted for. Full PSI/Lighthouse
+  JSON is excluded because five samples per page/form factor would turn a
+  reviewable baseline into hundreds of megabytes of redundant payloads.
+- **Alternatives:** medians only (compact but unauditable); raw JSON for
+  every run (complete but unreviewable and mostly duplicated boilerplate);
+  vendor report URLs as evidence (Cloudflare's URL is a reference, not
+  proven permanent archive semantics).
+
+### D8 — CrUX records all/phone/desktop, and only canonical JSON 404 means insufficient data
+
+- **Rationale:** CrUX defines omission of `formFactor` as the all-device
+  aggregate, while phone and desktop are the populations PSI measures in
+  lab. Recording all three makes field/lab comparison honest; tablet share
+  remains visible through the aggregate `form_factors` fractions instead of
+  being silently folded away. Google's documented no-data response is a
+  JSON error with `code: 404` and `status: NOT_FOUND`, but a bare HTTP 404
+  is not unique to that condition — probing the endpoint with GET returns
+  Google's generic HTML 404 page. Chrome DevTools' own CrUX client also
+  recognizes only parseable `NOT_FOUND` JSON. The human message is evidence
+  but not part of classification because prose can be reworded.
+- **Alternatives:** one aggregate record (simple but hides device
+  differences); all four explicit populations including tablet (more quota
+  and complexity without a matching lab tablet measurement); any 404 means
+  insufficient (can turn client defects into false measurement facts);
+  exact-message matching (brittle without adding correctness).
+
+### D9 — Accept PSI metrics independently, with explicit coverage
+
+- **Rationale:** Lighthouse CI's own statistic implementation filters
+  missing/non-finite values independently per metric rather than discarding
+  the whole report. Commercial synthetic monitoring makes the same split:
+  fatal page/test failure is a failed measurement, while missing TBT or a
+  missing performance score is a gap in that metric — common on mobile and
+  JavaScript-heavy pages. Requiring complete metric sets would selectively
+  exclude exactly the pathological pages a performance baseline most needs
+  to describe. A genuine top-level `runtimeError` remains fatal to that
+  analysis; `runWarnings` are unstructured prose and are preserved verbatim
+  as flags, not parsed into invented severity rules. One malformed audit or
+  CrUX metric entry is localized to that metric rather than poisoning
+  unrelated valid values. Missingness is never
+  zero, and each metric carries its contributing sample count plus min/max
+  spread so a 2-of-5 median cannot masquerade as 5-of-5. The upper median
+  uniformly follows Lighthouse CI even though it is conservative for latency
+  metrics and less conservative for the higher-is-better score; spread is
+  therefore essential evidence beside the score.
+- **Alternatives:** any-metric success without coverage (too lenient and
+  hides bias); core-complete FCP/LCP/CLS/TBT only (discards valid unrelated
+  evidence and biases against heavy pages); pristine-only runs (brittle
+  because benign warnings and diagnostic-audit errors would prevent any
+  baseline).
+
+### D10 — One-shot API clients plus a measurement coordinator
+
+- **Rationale:** PSI's server-side maximum analysis time is 120 seconds,
+  while `URLSession`'s default request timeout is 60 seconds, so endpoint-
+  aware timeouts belong in the clients. But PSI retries are measurement
+  policy: they consume quota and time, create extra attempts, affect
+  distinctness, and must remain visible in evidence. The clients therefore
+  perform one attempt and return typed transient/permanent outcomes. The
+  coordinator owns exponential backoff with jitter, bounded `Retry-After`,
+  duplicate replacement, same-cell cache spacing, cancellation, and bounded
+  logical sample slots. Because PSI describes a response cache rather than a
+  successful-response cache, exact Lighthouse failure envelopes and invalid
+  LHRs start the same conservative spacing window even when they omit a
+  timestamp, as does an error response carrying analysis-timestamp evidence;
+  generic transport/quota failures without Lighthouse evidence do not.
+  Different cells run as
+  a round-robin pool bounded by
+  simultaneous HTTP analyses, so one cell's cache-spacing sleep does not
+  waste the run's network/quota concurrency. This follows Google's retry
+  guidance without hiding attempts inside transport primitives.
+
+  Permanent input/credential/page failures are recorded rather than retried
+  within their logical slot; transient transport, 408/425/429/other 5xx
+  statuses, and browser/trace/screenshot/protocol runtime errors get bounded
+  replacement attempts. Lighthouse's canonical runtime-error proto separates
+  browser/trace/screenshot collection failures from document, security,
+  content-type, DNS, and hung-page failures; maintainers also note that
+  integrations commonly rerun missing-screenshot failures up to three times.
+  Some collection codes can occasionally describe a genuinely blank or
+  hung page too, so retries stay bounded and rejected attempts remain
+  evidence. The page/input failures remain permanent even when they can
+  occasionally be flaky because they are direct measurements of the page's
+  response.
+
+  PSI reports many Lighthouse failures as HTTP 500 with Google's nested
+  `lighthouseError` reason. Google's PHP client excludes that reason from
+  generic 5xx retries because many are 4xx-like page/input failures, but the
+  envelope message embeds the canonical Lighthouse code. This design
+  therefore suppresses generic overload retries while still applying the
+  finer taxonomy: instrumentation codes receive bounded replacement attempts,
+  while page/input codes and uncoded Lighthouse failures are permanent.
+
+  CrUX uses a parallel transient-only lookup coordinator: because its data
+  updates daily, successful and canonically insufficient records are final
+  for the run, while transport/service failure can receive bounded backoff
+  without changing measurement content.
+
+- **Alternatives:** no retries (transparent but fragile across a long
+  baseline); retries hidden inside services (simple call sites but poor
+  evidence and policy coupling); full sample collection inside services
+  (prevents cross-page scheduling and mixes API transport with measurement
+  design).
+
 ## Recorded gaps (by design, not failure)
 
 | Gap | Why | Recheck |

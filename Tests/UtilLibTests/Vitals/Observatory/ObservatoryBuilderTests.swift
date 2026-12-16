@@ -34,6 +34,7 @@ struct VitalsObservatoryBuilderTests {
         #expect(request.url?.absoluteString ==
             "https://api.cloudflare.com/client/v4/zones/\(zone)/speed_api/availabilities")
         #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer \(token)")
+        #expect(request.cachePolicy == .reloadIgnoringLocalCacheData)
         #expect(request.httpBody == nil)
     }
 
@@ -64,6 +65,7 @@ struct VitalsObservatoryBuilderTests {
         #expect(request.httpMethod == "GET")
         #expect(request.url?.absoluteString ==
             "https://api.cloudflare.com/client/v4/zones/\(zone)/speed_api/pages/https%3A%2F%2F21.dev%2Fpackages%2F/tests/abc-123")
+        #expect(request.cachePolicy == .reloadIgnoringLocalCacheData)
     }
 
     // MARK: GraphQL
@@ -140,16 +142,63 @@ struct VitalsObservatoryBuilderTests {
         #expect(json.variables?["since"] == "2026-11-21")
     }
 
-    @Test("degenerate since-days clamp to today instead of trapping")
-    func degenerateSinceDaysClampToToday() throws {
-        let reference = try #require(ISO8601DateFormatter().date(from: "2026-11-23T15:00:00Z"))
+    @Test("windows beyond the artifact's storable maximum throw before building")
+    func rejectsOversizedEdgeWindows() {
+        for days in [29, 31, Int.max] {
+            #expect(throws: ObservatoryError.windowDaysExceedsMaximum(days)) {
+                _ = try ObservatoryService.buildEdgeTtfbRequest(
+                    zoneID: zone, host: "21.dev", sinceDays: days, token: token)
+            }
+        }
+    }
+
+    @Test("the exact storable maximum window still builds")
+    func acceptsExactMaximumEdgeWindow() throws {
+        let request = try ObservatoryService.buildEdgeTtfbRequest(
+            zoneID: zone, host: "21.dev", sinceDays: 28, token: token)
+        #expect(request.httpBody != nil)
+    }
+
+    @Test("non-positive since-days throw instead of silently measuring a different window")
+    func rejectsNonPositiveSinceDays() {
+        // Plan clamping never reaches the builder — `fetchEdgeTtfb` records
+        // a skipped query before this point — so a non-positive window here
+        // is only ever a caller defect. Building anyway would query today
+        // while the caller records a zero-day window the artifact rejects.
         for days in [0, -5, Int.min] {
-            let request = try ObservatoryService.buildEdgeTtfbRequest(
-                zoneID: zone, host: "21.dev", sinceDays: days, token: token,
-                referenceDate: reference)
-            let body = try #require(request.httpBody)
-            let json = try JSONDecoder().decode(EmittedBody.self, from: body)
-            #expect(json.variables?["since"] == "2026-11-23")
+            #expect(throws: ObservatoryError.windowDaysBelowMinimum(days)) {
+                _ = try ObservatoryService.buildEdgeTtfbRequest(
+                    zoneID: zone, host: "21.dev", sinceDays: days, token: token)
+            }
+        }
+    }
+
+    @Test("malformed or credential-bearing page URLs fail before consuming Observatory quota")
+    func rejectsInvalidMeasuredPageURLs() {
+        let password = "observatory-secret"
+        for pageURL in [
+            "", "not-a-url", "ftp://21.dev/", "https://user:\(password)@21.dev/",
+            "https://21.dev/has space", "https://21.dev/\u{0A}",
+            "https://21.dev/%GG", "https://exa%20mple.com/", "https://exa%2fmple.com/",
+            "https://21.dev:65536/", "https://21.dev:99999999999999999999/",
+        ] {
+            do {
+                _ = try ObservatoryService.buildStartTestRequest(
+                    zoneID: zone, pageURL: pageURL, region: "us-central1", token: token)
+                Issue.record("invalid Observatory page URL unexpectedly built: \(pageURL)")
+            } catch {
+                #expect(error.localizedDescription.contains(password) == false)
+            }
+        }
+    }
+
+    @Test("malformed edge hosts fail before consuming a GraphQL query")
+    func rejectsInvalidEdgeHosts() {
+        for host in ["", "   ", "21 dev", "https://21.dev", "21.dev/path", "exa%20mple.com"] {
+            #expect(throws: ObservatoryError.self) {
+                _ = try ObservatoryService.buildEdgeTtfbRequest(
+                    zoneID: zone, host: host, sinceDays: 28, token: token)
+            }
         }
     }
 

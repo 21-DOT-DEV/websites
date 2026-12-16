@@ -61,6 +61,42 @@ struct VitalsLabMetricsTests {
         #expect(decoded.cls == nil)
     }
 
+    @Test("decoding rejects a performance score outside the artifact's 0–100 scale")
+    func rejectsOutOfRangePerformanceScore() {
+        for score in [-1, 101] {
+            let data = Data(#"{"performanceScore": \#(score)}"#.utf8)
+
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(LabMetrics.self, from: data)
+            }
+        }
+    }
+
+    @Test("encoding rejects a performance score outside the artifact's 0–100 scale")
+    func encodingRejectsOutOfRangePerformanceScore() {
+        for score in [-1, 101] {
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(LabMetrics(performanceScore: score))
+            }
+        }
+    }
+
+    @Test("negative lab measurements are malformed evidence, not measurements")
+    func negativeMeasurementsRejected() {
+        #expect(throws: EncodingError.self) {
+            _ = try VitalsJSON.encoder.encode(LabMetrics(lcpMs: -1))
+        }
+        #expect(throws: EncodingError.self) {
+            _ = try VitalsJSON.encoder.encode(LabMetrics(cls: -0.01))
+        }
+
+        for payload in [#"{"lcpMs":-1}"#, #"{"cls":-0.01}"#] {
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(LabMetrics.self, from: Data(payload.utf8))
+            }
+        }
+    }
+
     @Test("round-trips through encode/decode")
     func roundTrip() throws {
         let metrics = LabMetrics(lcpMs: 1840, cls: 0.02, performanceScore: 92)

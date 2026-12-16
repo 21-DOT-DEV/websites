@@ -1,20 +1,28 @@
-# Contract — `baseline.json` schema (v1)
+# Contract — `baseline.json` schema (v2)
 
 Machine-readable twin of `baseline.md`; emitted by `util vitals baseline`
 (`--dry-run` emits `status: pending`). Not a `budget.json` — this file holds
-**measured values**, thresholds are derived later (Phase 3 F8).
+**measured values and their evidence**, thresholds are derived later
+(Phase 3 F8). Schema v2 replaces v1's single-attempt PSI shape with
+repeated-measurement evidence before the first credentialed artifact.
 
 ```jsonc
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-11-19T00:00:00Z",      // null while pending
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",      // null while pending
   "status": "pending | partial | complete",
   "origins": ["https://21.dev", "https://docs.21.dev"],
   "fieldData": {
-    "crux": [                                // one per origin
-      { "origin": "…", "status": "insufficient | available | error",
+    "crux": [                                // three per origin: all, phone, desktop
+      {
+        "origin": "…",
+        "formFactor": "all | phone | desktop",
+        "status": "insufficient | available | error",
         "p75": { "lcpMs": 0, "inpMs": 0, "cls": 0, "fcpMs": 0, "ttfbMs": 0 } | null,
-        "detail": "…" }
+        "collectionPeriod": { "firstDate": "yyyy-mm-dd", "lastDate": "yyyy-mm-dd" } | null,
+        "deviceMix": { "desktop": 0.0, "phone": 0.0, "tablet": 0.0 } | null,
+        "detail": "…" | null
+      }
     ],
     "edgeTtfb": [                            // one per host
       { "host": "…", "windowDays": 28, "sampleCount": 0,  // windowDays: queried window; < 28 when plan-clamped, 0 when skipped
@@ -27,13 +35,15 @@ Machine-readable twin of `baseline.md`; emitted by `util vitals baseline`
   "lab": {
     "observatory": [                         // one per page
       { "url": "…", "testId": "…" | null, "region": "…", "error": null,
-        "mobile":  { "metrics": { /* LabMetrics */ }, "error": null },
-        "desktop": { "metrics": { /* LabMetrics */ }, "error": null } }
+        "mobile":  { "metrics": { /* LabMetrics */ }, "error": null,
+                     "jsonReportUrl": "…" | null },
+        "desktop": { "metrics": { /* LabMetrics */ }, "error": null,
+                     "jsonReportUrl": "…" | null } }
     ],
     "pagespeed": [                           // one per page
       { "url": "…",
-        "mobile":  { "metrics": { /* LabMetrics */ }, "error": null },
-        "desktop": { "metrics": { /* LabMetrics */ }, "error": null } }
+        "mobile":  { /* PageSpeedFormFactorResult */ },
+        "desktop": { /* PageSpeedFormFactorResult */ } }
     ]
   },
   "pageSet": ["…"],                          // resolved URL list actually measured
@@ -42,7 +52,8 @@ Machine-readable twin of `baseline.md`; emitted by `util vitals baseline`
 }
 ```
 
-`LabMetrics` (all nullable — a failed test yields nulls, not a zero):
+`LabMetrics` (all nullable — a failed or unavailable metric yields null,
+not a zero):
 
 ```jsonc
 { "lcpMs": 1840, "cls": 0.02, "tbtMs": 120, "fcpMs": 910,
@@ -50,21 +61,125 @@ Machine-readable twin of `baseline.md`; emitted by `util vitals baseline`
 // any field may be null; score is 0–100
 ```
 
-Both instruments' `mobile`/`desktop` entries carry `metrics` **and**
-`error` so a failed call or report (HTTP error, malformed response, 429;
-a `FAILED` Lighthouse report on one form factor) is attributable —
-`metrics: null` + `error: "…"` — rather than indistinguishable from
-absent data. Observatory's per-page `error` records test-level failures
-(trigger refused, poll never completed); per-report `error` maps the
-API's `error{code,detail}` when one form factor's report fails while the
-other completes. `testId` is `null` on a refused trigger — a refused
-`POST` returns no `result.id`.
+Observatory's `mobile`/`desktop` entries carry exactly one of `metrics` or
+`error` because each form factor is a single vendor report. Observatory's
+per-page `error` records test-level failures (trigger refused, poll never
+completed); per-report `error` maps the API's `error{code,detail}` when one
+form factor fails while the other completes. `testId` is `null` on a
+refused trigger. Each report's `jsonReportUrl` encodes as explicit `null`
+when Cloudflare omits it; the URL is retained as a vendor reference only,
+not treated as a permanent archive.
 
-Rules:
+## PageSpeed repeated-measurement shape
 
+PSI is different: one response is a noisy sample, not the measurement. Each
+form factor records structured evidence for distinct analyses plus the
+aggregate derived from them:
+
+```jsonc
+{
+  "metrics": { /* LabMetrics medians */ } | null,
+  "error": "…" | null,
+  "sampling": {
+    "method": "upper-median-per-metric",
+    "targetSampleCount": 5,
+    "sampleCount": 4,
+    "rejectedAttemptCount": 2,
+    "coverage": {
+      "lcpMs":            { "sampleCount": 4, "min": 1700, "max": 2200 },
+      "cls":              { "sampleCount": 4, "min": 0.01, "max": 0.03 },
+      "tbtMs":            { "sampleCount": 3, "min": 100,  "max": 240 },
+      "fcpMs":            { "sampleCount": 4, "min": 800,  "max": 980 },
+      "speedIndexMs":     { "sampleCount": 4, "min": 1300, "max": 1600 },
+      "ttfbMs":           { "sampleCount": 4, "min": 300,  "max": 420 },
+      "performanceScore": { "sampleCount": 4, "min": 84,   "max": 93 }
+    }
+  },
+  "samples": [
+    {
+      "analysisTimestamp": "2026-12-10T12:00:00Z",
+      "lighthouseVersion": "13.0.0",
+      "finalDisplayedUrl": "https://21.dev/…",
+      "userAgent": "…",
+      "benchmarkIndex": 2100,
+      "warnings": ["Lighthouse warning text, verbatim"],
+      "metrics": { /* LabMetrics for this one analysis */ },
+      "metricErrors": { "tbtMs": "concise audit error text" }
+    }
+  ],
+  "rejectedAttempts": [
+    {
+      "kind": "duplicate | invalid | failed",
+      "analysisTimestamp": "2026-12-10T12:00:00Z" | null,
+      "detail": "…"
+    }
+  ]
+}
+```
+
+Rules specific to this shape:
+
+- `targetSampleCount` is the number of logical distinct-analysis slots
+  requested — five at the default scale. A terminal failed attempt or a
+  permanent invalid Lighthouse analysis consumes a slot; transient
+  infrastructure failures may be retried as replacements within a slot.
+- `samples` contains only distinct, non-fatal analyses. Distinctness is
+  PSI's `analysisUTCTimestamp` (Lighthouse `fetchTime` is the compatibility
+  fallback), retained as a parseable ISO8601 string. Distinctness compares
+  the denoted instant rather than the ISO8601 spelling, so `.000Z` and `Z`
+  forms of one instant are duplicates. A repeated timestamp is
+  `rejectedAttempts[].kind:
+  "duplicate"` and never counts as a new sample. Duplicate responses are
+  replaced within their logical slot up to a bounded cap; reaching that cap
+  settles the slot with reduced coverage instead of retrying forever.
+- `sampleCount` always equals `samples.count`; it is not a claim that every
+  metric has that many values. Counts, coverage, and medians are derived
+  evidence rather than independent facts: readers may reject a payload whose
+  summary disagrees with the retained samples as corrupt.
+- `coverage.<metric>.sampleCount` is the count of finite values actually
+  contributing to that metric's median. `min`/`max` are null when the count
+  is zero. This prevents a 2-of-5 median from looking like a 5-of-5 median.
+- `metrics` contains independently computed upper medians — the ordinary
+  middle value for five samples, and the upper observed middle value if a
+  partial coverage set has an even count. Missing inputs never become zero.
+- `error` is non-null only when no distinct non-fatal analysis was
+  retained. Partial samples plus failures are represented by `samples`,
+  `coverage`, and `rejectedAttempts`, not by pretending the whole cell
+  failed.
+- `warnings` are preserved verbatim as warning flags; they do not
+  automatically invalidate an analysis. A top-level Lighthouse
+  `runtimeError` other than the legacy `NO_ERROR` sentinel does invalidate
+  that analysis (`kind: "invalid"`).
+- `metricErrors` records concise audit-level error text by artifact metric
+  key: whitespace is collapsed to one line and values are capped at 240
+  characters with an ellipsis rather than copying a diagnostic blob. Raw
+  PSI/Lighthouse JSON payloads are deliberately not committed. Failure and
+  unavailability `detail` strings follow the same rule — vendor error prose
+  is whitespace-collapsed and bounded before it is committed, so a
+  pathological diagnostic cannot turn the baseline into a raw-report archive.
+- Optional provenance fields encode as explicit `null` when absent.
+
+## General rules
+
+- `generatedAt` is null exactly in the pending placeholder; `partial` and
+  `complete` artifacts carry the credentialed run's whole-second UTC time.
 - `status` is `complete` only when every requested section has data or a
   recorded unavailability reason; `partial` when any page/section errored.
 - Missing/absent metrics are `null`, never `0` — zero is a measurement.
+  Durations, percentile timings, and layout-shift values are finite and
+  nonnegative; negative or non-finite wire values are malformed input and
+  remain absent rather than becoming impossible evidence.
+- CrUX `formFactor` values are artifact vocabulary: `all` means the API's
+  omitted-form-factor aggregate, not a wire enum sent to Google. An
+  `available` record carries a `p75` object; `insufficient` and `error`
+  records carry no measurement or collection-provenance blocks. `deviceMix`
+  is valid only on the `all` record because it is the aggregate's device
+  decomposition; tablet traffic remains visible there rather than being
+  forced into phone or desktop. Fractions are CrUX's reported four-decimal
+  values, so a sum marginally above one from rounding is valid while
+  materially overlapping fractions are corruption.
+- CrUX `collectionPeriod` is the API's inclusive rolling collection window.
+  Its dates are provenance and must not be replaced by local run dates.
 - `gaps` uses stable ids — `crux` (no CrUX eligibility), `gsc-cwv` (no
   Search Console API), `inp-field` (no field INP) today; new ids are added
   as new gaps are recorded.

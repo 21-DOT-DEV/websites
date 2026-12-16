@@ -21,8 +21,8 @@ fields live above the marker.
 | Source | Type | Covers | Notes |
 |---|---|---|---|
 | Cloudflare Observatory | lab | LCP, CLS, FCP, SI, TBT, TTFB, score × mobile/desktop, one region per page (~21 available; `--region` override) | REST API, plan quota |
-| PageSpeed Insights | lab | same set | same API Ahrefs reads |
-| CrUX API | field probe | origin p75 LCP/INP/CLS/FCP/TTFB | expected `insufficient` |
+| PageSpeed Insights | lab | same set, five timestamp-distinct analyses per page/form factor with per-metric medians + coverage | same API Ahrefs reads |
+| CrUX API | field probe | origin p75 LCP/INP/CLS/FCP/TTFB for all/phone/desktop + collection dates | expected `insufficient` |
 | Cloudflare GraphQL | field (edge) | TTFB + origin-response p50/p95/p99, 28-day | only edge-observable metric |
 
 INP is proxied by TBT (passive lab cannot measure interaction); WebPageTest
