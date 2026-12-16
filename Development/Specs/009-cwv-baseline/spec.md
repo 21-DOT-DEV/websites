@@ -12,14 +12,27 @@ Defines WHAT the feature delivers. Mechanism lives in `plan.md`; evidence in
   mobile + desktop lab metrics: LCP, CLS, FCP, Speed Index, TBT (the lab
   proxy for INP), TTFB, and the Lighthouse performance score. Failed or
   unreachable tests record an error entry — they never silently drop.
-- **FR-002 — PSI collection (second instrument).** For every page, the
-  command also queries the PageSpeed Insights API once per form factor and
-  records the same metric set, so the two instruments sit side-by-side in
-  the baseline.
-- **FR-003 — CrUX eligibility probe.** The command queries the CrUX API per
-  origin. A "record not found / insufficient data" response is recorded as
-  the field-data finding (expected at current traffic); a successful
-  response records origin p75 values for LCP, INP, CLS, FCP, and TTFB.
+- **FR-002 — PSI collection (second instrument).** For every page and
+  form factor, the command targets five genuinely distinct PageSpeed
+  Insights analyses, with terminal failures recorded as reduced coverage
+  rather than padded into success. Distinctness is proven by PSI's analysis
+  timestamp — never by counting HTTP responses, because PSI can serve a
+  repeated exact request from its server-side cache. Metrics are accepted
+  independently: fatal runtime/page-load failures invalidate an analysis,
+  warnings and audit-level errors are preserved as evidence, and each
+  metric's median is computed only from its finite contributing values.
+  Structured per-run
+  evidence (timestamps, Lighthouse version, final URL, warnings, audit
+  errors, seven metric values) plus per-metric coverage and spread is
+  recorded; bulky raw PSI/Lighthouse JSON is not committed.
+- **FR-003 — CrUX eligibility probe.** The command queries the CrUX API
+  per origin for three device populations: the all-device aggregate (with
+  `form_factors` device mix) plus explicit phone and desktop records. Only
+  CrUX's canonical machine-readable `404 NOT_FOUND` JSON error is recorded
+  as the insufficient-data finding; malformed, HTML, or otherwise
+  unrecognized 404 responses are measurement errors. A successful response
+  records origin p75 values for LCP, INP, CLS, FCP, and TTFB plus the
+  collection-period dates as provenance.
 - **FR-004 — Edge TTFB (server-side field data).** Per host, the command
   queries Cloudflare's GraphQL Analytics API for `edgeTimeToFirstByteMs` and
   `originResponseDurationMs` quantiles over a trailing 28-day window,
@@ -63,8 +76,12 @@ Defines WHAT the feature delivers. Mechanism lives in `plan.md`; evidence in
   `baseline.json` that validates against `contracts/baseline-schema.md` and
   a `baseline.md` showing the pending state — entirely offline.
 - **SC-003** — A credentialed run produces complete artifacts: both sites,
-  every selected page with both instruments, the CrUX finding, and edge TTFB
-  or its unavailability reason; committed to the repo.
+  every selected page with both instruments, five timestamp-distinct PSI
+  analyses per page/form factor (or recorded reduced coverage), the CrUX
+  findings by device population, and edge TTFB or its unavailability
+  reason; committed to the repo. The first authorized live verification
+  must prove that repeated PSI responses carry distinct analysis timestamps
+  rather than merely repeating one cached response.
 - **SC-004** — Credential precedence is proven in tests: each layer wins
   over the one below it — the Keychain read sits behind an injectable
   seam so unit tests fake it (a manual real-Keychain check covers what a

@@ -15,158 +15,23 @@ import FoundationNetworking
 import Testing
 import UtilLib
 
-/// `PageSpeedService` and `CruxService` — request builders, response
-/// parsers, and failure mapping for the two Google instruments (T010/T011).
-/// The suite runs serialized because the URL-protocol stub's response queue
-/// is shared state; no test touches the real network.
-@Suite("Vitals — Google vitals services", .serialized)
-struct VitalsGoogleVitalsServicesTests {
+/// `PageSpeedService` — invalid-analysis classification, API/transport
+/// failure taxonomy, and the one-shot async runner. The suite runs serialized
+/// because the URL-protocol stub's response queue is shared state; no test
+/// touches the real network.
+@Suite("Vitals — PageSpeedService", .serialized)
+struct VitalsGooglePageSpeedServiceTests {
 
     private let page = "https://21.dev/packages/"
-    private let origin = "https://21.dev"
     private let apiKey = "google-test-key"
 
-    // MARK: - PageSpeed Insights request building
+    // MARK: - Invalid analyses and failures
 
-    @Test("runPagespeed GETs the canonical endpoint with uppercase enum values and header auth")
-    func buildsRunPagespeedRequest() throws {
-        let request = try PageSpeedService.buildRunPagespeedRequest(
-            pageURL: page, strategy: .mobile, apiKey: apiKey)
-
-        #expect(request.httpMethod == "GET")
-        let url = try #require(request.url)
-        #expect(url.scheme == "https")
-        #expect(url.host == "pagespeedonline.googleapis.com")
-        #expect(url.path == "/pagespeedonline/v5/runPagespeed")
-        #expect(request.value(forHTTPHeaderField: "X-Goog-Api-Key") == apiKey)
-        #expect(!url.absoluteString.contains(apiKey))
-
-        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
-        let queryItems = try #require(components.queryItems)
-        #expect(queryItems.map(\.name).sorted() == ["category", "strategy", "url"])
-        #expect(queryItems.first(where: { $0.name == "url" })?.value == page)
-        #expect(queryItems.first(where: { $0.name == "strategy" })?.value == "MOBILE")
-        #expect(queryItems.filter { $0.name == "category" }.map(\.value) == ["PERFORMANCE"])
-        #expect(queryItems.first(where: { $0.name == "key" }) == nil)
-    }
-
-    @Test("each PageSpeed strategy emits its documented uppercase wire value")
-    func pageSpeedStrategyWireValues() throws {
-        for (strategy, wire) in [
-            (PageSpeedService.Strategy.mobile, "MOBILE"),
-            (.desktop, "DESKTOP"),
-        ] {
-            let request = try PageSpeedService.buildRunPagespeedRequest(
-                pageURL: page, strategy: strategy, apiKey: apiKey)
-            let url = try #require(request.url)
-            let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
-            #expect(components.queryItems?.first(where: { $0.name == "strategy" })?.value == wire)
-        }
-    }
-
-    @Test("literal plus signs in the measured page URL stay percent-encoded in the outer query")
-    func encodesPlusSignsInPageURL() throws {
-        let plusPage = "https://21.dev/c++?x=1+2&y=a+b"
-        let encoded = "https%3A%2F%2F21.dev%2Fc%2B%2B%3Fx%3D1%2B2%26y%3Da%2Bb"
-
-        let request = try PageSpeedService.buildRunPagespeedRequest(
-            pageURL: plusPage, strategy: .mobile, apiKey: apiKey)
-
-        let url = try #require(request.url)
-        #expect(url.absoluteString.contains("url=\(encoded)"))
-        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
-        #expect(components.queryItems?.first(where: { $0.name == "url" })?.value == plusPage)
-    }
-
-    // MARK: - PageSpeed Insights parsing
-
-    @Test("a complete PSI response maps every lab metric, scales the score, and ignores field-data sections")
-    func parsesCompletePageSpeedResponse() {
-        let result = PageSpeedService.parseRunPagespeed(data: Data(GoogleVitalsFixtures.completePageSpeedFixture.utf8))
-
-        #expect(result == .metrics(LabMetrics(
-            lcpMs: 1_840,
-            cls: 0.02,
-            tbtMs: 120,
-            fcpMs: 910,
-            speedIndexMs: 1_450,
-            ttfbMs: 380,
-            performanceScore: 92
-        )))
-    }
-
-    @Test("missing PSI audit numeric values stay null while reported values still map")
-    func parsesSparsePageSpeedMetrics() {
-        let data = Data(#"""
-        {"lighthouseResult": {
-          "categories": {"performance": {"score": 0.5}},
-          "audits": {
-            "largest-contentful-paint": {"numericValue": 2100.0},
-            "server-response-time": {"numericValue": 450.0}
-          }
-        }}
-        """#.utf8)
-
-        let result = PageSpeedService.parseRunPagespeed(data: data)
-
-        #expect(result == .metrics(LabMetrics(
-            lcpMs: 2_100,
-            ttfbMs: 450,
-            performanceScore: 50
-        )))
-    }
-
-    @Test("a PSI score of zero remains a measurement, not a missing value")
-    func parsesZeroPerformanceScore() {
-        let data = Data(#"""
-        {"lighthouseResult": {
-          "categories": {"performance": {"score": 0.0}},
-          "audits": {"largest-contentful-paint": {"numericValue": 9000.0}}
-        }}
-        """#.utf8)
-
-        let result = PageSpeedService.parseRunPagespeed(data: data)
-
-        #expect(result.metrics?.performanceScore == 0)
-    }
-
-    @Test("binary floating-point noise in a PSI score still rounds to the intended integer percentage")
-    func roundsPerformanceScoreNoise() {
-        let data = Data(#"""
-        {"lighthouseResult": {
-          "categories": {"performance": {"score": 0.9199999999999999}},
-          "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
-        }}
-        """#.utf8)
-
-        let result = PageSpeedService.parseRunPagespeed(data: data)
-
-        #expect(result.metrics?.performanceScore == 92)
-    }
-
-    @Test("an out-of-range PSI score is dropped rather than amplified outside the artifact's 0–100 schema")
-    func dropsOutOfRangePerformanceScore() {
-        // PSI's documented scale is 0–1. Inferring that a rogue `92` is
-        // already a percentage would repeat the scale-confusion bug the
-        // Observatory parser explicitly avoids; multiplying it would emit
-        // 9200, outside the baseline schema. Absent is the honest representation.
-        let data = Data(#"""
-        {"lighthouseResult": {
-          "categories": {"performance": {"score": 92}},
-          "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
-        }}
-        """#.utf8)
-
-        let result = PageSpeedService.parseRunPagespeed(data: data)
-
-        #expect(result.metrics?.lcpMs == 900)
-        #expect(result.metrics?.performanceScore == nil)
-    }
-
-    @Test("a PSI runtime error fails the form factor instead of recording partial lab values")
+    @Test("a PSI runtime error invalidates the analysis instead of recording partial lab values")
     func parsesPageSpeedRuntimeError() {
         let data = Data(#"""
-        {"lighthouseResult": {
+        {"analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+         "lighthouseResult": {
           "runtimeError": {"code": "ERRORED_DOCUMENT_REQUEST", "message": "The document could not be loaded"},
           "categories": {"performance": {"score": 0.9}},
           "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
@@ -175,13 +40,53 @@ struct VitalsGoogleVitalsServicesTests {
 
         let result = PageSpeedService.parseRunPagespeed(data: data)
 
-        #expect(result == .failure("ERRORED_DOCUMENT_REQUEST: The document could not be loaded"))
+        #expect(result.sample == nil)
+        #expect(result.rejectedAttempt?.kind == .invalid)
+        #expect(result.rejectedAttempt?.analysisTimestamp == "2026-12-10T12:00:00Z")
+        #expect(result.rejectedAttempt?.detail == "ERRORED_DOCUMENT_REQUEST: The document could not be loaded")
+        #expect(result.isTransient == false)
     }
 
-    @Test("the legacy NO_ERROR runtime sentinel does not fail a successful PSI report")
+    @Test("infrastructure-like Lighthouse runtime errors are invalid but retryable")
+    func transientRuntimeErrorClassification() {
+        for code in ["NO_TRACING_STARTED", "PARSING_PROBLEM", "READ_FAILED", "PROTOCOL_TIMEOUT"] {
+            let data = Data(#"""
+            {"analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+             "lighthouseResult": {
+              "runtimeError": {"code": "\#(code)", "message": "infrastructure failure"}
+            }}
+            """#.utf8)
+
+            let result = PageSpeedService.parseRunPagespeed(data: data)
+
+            #expect(result.rejectedAttempt?.kind == .invalid)
+            #expect(result.isTransient == true)
+        }
+    }
+
+    @Test("an empty Lighthouse runtime error object is malformed evidence, not a clean analysis")
+    func emptyRuntimeErrorObjectInvalidates() {
+        let data = Data(#"""
+        {"analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+         "lighthouseResult": {
+          "runtimeError": {},
+          "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
+        }}
+        """#.utf8)
+
+        let result = PageSpeedService.parseRunPagespeed(data: data)
+
+        #expect(result.sample == nil)
+        #expect(result.rejectedAttempt?.kind == .invalid)
+        #expect(result.rejectedAttempt?.detail == "unrecognized Lighthouse runtime error")
+        #expect(result.isTransient == false)
+    }
+
+    @Test("the legacy NO_ERROR runtime sentinel does not invalidate a successful PSI report")
     func noErrorRuntimeSentinelIsNotFailure() {
         let data = Data(#"""
-        {"lighthouseResult": {
+        {"analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+         "lighthouseResult": {
           "runtimeError": {"code": "NO_ERROR", "message": ""},
           "categories": {"performance": {"score": 0.9}},
           "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
@@ -190,62 +95,136 @@ struct VitalsGoogleVitalsServicesTests {
 
         let result = PageSpeedService.parseRunPagespeed(data: data)
 
-        #expect(result.metrics?.lcpMs == 900)
-        #expect(result.metrics?.performanceScore == 90)
+        #expect(result.sample?.metrics.lcpMs == 900)
+        #expect(result.sample?.metrics.performanceScore == 90)
     }
 
-    @Test("a PSI response without lighthouseResult is a recorded failure")
+    @Test("a PSI response without lighthouseResult is a permanent failure")
     func missingLighthouseResultFails() {
         let result = PageSpeedService.parseRunPagespeed(data: Data(#"{"id":"https://21.dev"}"#.utf8))
 
-        #expect(result == .failure("no lighthouseResult in response"))
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.rejectedAttempt?.detail == "no lighthouseResult in response")
+        #expect(result.isTransient == false)
     }
 
-    @Test("a PSI response without any usable lab measurement is a recorded failure")
-    func noUsablePageSpeedMetricsFails() {
+    @Test("conflicting PSI and Lighthouse timestamps invalidate the analysis because distinctness is ambiguous")
+    func conflictingAnalysisTimestampsInvalidate() {
+        let data = Data(#"""
+        {"analysisUTCTimestamp": "2026-12-12T10:02:00.000Z",
+         "lighthouseResult": {
+           "fetchTime": "2026-12-12T10:01:59.000Z",
+           "audits": {}
+         }}
+        """#.utf8)
+
+        let result = PageSpeedService.parseRunPagespeed(data: data)
+
+        #expect(result.rejectedAttempt?.kind == .invalid)
+        #expect(result.rejectedAttempt?.detail == "conflicting analysisUTCTimestamp and lighthouseResult.fetchTime")
+        #expect(result.isTransient == false)
+    }
+
+    @Test("a Lighthouse result without any analysis timestamp cannot count as a distinct sample")
+    func missingAnalysisTimestampIsInvalid() {
         let data = Data(#"""
         {"lighthouseResult": {
-          "categories": {"performance": {}},
-          "audits": {"largest-contentful-paint": {}}
+          "categories": {"performance": {"score": 0.9}},
+          "audits": {"largest-contentful-paint": {"numericValue": 900.0}}
         }}
         """#.utf8)
 
         let result = PageSpeedService.parseRunPagespeed(data: data)
 
-        #expect(result == .failure("no usable lab metrics in response"))
+        #expect(result.rejectedAttempt?.kind == .invalid)
+        #expect(result.rejectedAttempt?.detail == "no analysis timestamp in response")
+        #expect(result.isTransient == false)
     }
 
-    @Test("a PSI error envelope records HTTP status, error status, and message")
+    @Test("a PSI quota error envelope records detail and is transient")
     func parsesPageSpeedErrorEnvelope() {
         let data = Data(#"""
         {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
                    "message": "Quota exceeded for quota metric 'Queries'"}}
         """#.utf8)
 
-        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 429)
+        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 429, retryAfter: 20)
 
-        #expect(result == .failure("HTTP 429: RESOURCE_EXHAUSTED: Quota exceeded for quota metric 'Queries'"))
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.rejectedAttempt?.detail == "HTTP 429: RESOURCE_EXHAUSTED: Quota exceeded for quota metric 'Queries'")
+        #expect(result.isTransient == true)
+        #expect(result.retryAfter == 20)
     }
 
-    @Test("malformed PSI JSON records malformed JSON, prefixed by a non-2xx status when present")
-    func malformedPageSpeedJSONFails() {
-        #expect(PageSpeedService.parseRunPagespeed(data: Data("not json".utf8)) == .failure("malformed JSON"))
-        #expect(
-            PageSpeedService.parseRunPagespeed(data: Data("not json".utf8), httpStatus: 500)
-                == .failure("HTTP 500: malformed JSON")
-        )
+    @Test("Google RPC retry statuses are canonical uppercase tokens, not case-insensitive guesses")
+    func googleStatusRequiresCanonicalCase() {
+        let data = Data(#"""
+        {"error": {"code": 200, "status": "resource_exhausted", "message": "lowercase machine status"}}
+        """#.utf8)
+
+        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 200)
+
+        #expect(result.isTransient == false)
+    }
+
+    @Test("a PSI 500 carrying an ERRORED_DOCUMENT_REQUEST lighthouseError is permanent, not service overload")
+    func lighthouseErrorReasonIsNotRetried() {
+        let data = Data(#"""
+        {"error": {
+          "errors": [{"domain": "lighthouse", "reason": "lighthouseError",
+                      "message": "Lighthouse returned error: ERRORED_DOCUMENT_REQUEST"}],
+          "code": 500,
+          "message": "Lighthouse returned error: ERRORED_DOCUMENT_REQUEST. The document could not be loaded"
+        }}
+        """#.utf8)
+
+        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 500)
+
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.rejectedAttempt?.detail == "HTTP 500: Lighthouse returned error: ERRORED_DOCUMENT_REQUEST. The document could not be loaded")
+        #expect(result.isTransient == false)
+    }
+
+    @Test("a lighthouse domain without Google's exact lighthouseError reason remains ordinary transient 5xx")
+    func lighthouseDomainAloneDoesNotSuppressRetry() {
+        let data = Data(#"""
+        {"error": {
+          "errors": [{"domain": "lighthouse", "reason": "backendError", "message": "backend failed"}],
+          "code": 500,
+          "message": "Backend failure"
+        }}
+        """#.utf8)
+
+        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 500)
+
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.isTransient == true)
+    }
+
+    @Test("a malformed successful PSI response is permanent while a malformed 5xx response is transient")
+    func malformedPageSpeedJSONClassification() {
+        let permanent = PageSpeedService.parseRunPagespeed(data: Data("not json".utf8))
+        let transient = PageSpeedService.parseRunPagespeed(data: Data("not json".utf8), httpStatus: 500)
+
+        #expect(permanent.rejectedAttempt?.detail == "malformed JSON")
+        #expect(permanent.isTransient == false)
+        #expect(transient.rejectedAttempt?.detail == "HTTP 500: malformed JSON")
+        #expect(transient.isTransient == true)
     }
 
     @Test("a non-2xx PSI response without a recognized error envelope records the HTTP failure")
     func unrecognizedPageSpeedHTTPErrorFails() {
         let result = PageSpeedService.parseRunPagespeed(data: Data(#"{}"#.utf8), httpStatus: 503)
         let missingStatus = PageSpeedService.parseRunPagespeed(data: Data(#"{}"#.utf8), httpStatus: 0)
+        let badRequest = PageSpeedService.parseRunPagespeed(data: Data(#"{}"#.utf8), httpStatus: 400)
 
-        #expect(result == .failure("HTTP 503: request failed"))
-        #expect(missingStatus == .failure("no HTTP response: request failed"))
+        #expect(result.rejectedAttempt?.detail == "HTTP 503: request failed")
+        #expect(result.isTransient == true)
+        #expect(missingStatus.rejectedAttempt?.detail == "no HTTP response: request failed")
+        #expect(badRequest.isTransient == false)
     }
 
-    // MARK: - PageSpeed Insights async runner
+    // MARK: - One-shot async runner
 
     @Test("runPagespeed sends one request through the injected session and parses its response")
     func runPagespeedUsesInjectedSession() async throws {
@@ -256,24 +235,72 @@ struct VitalsGoogleVitalsServicesTests {
             pageURL: page, strategy: .mobile, apiKey: apiKey,
             session: GoogleStubURLProtocol.session())
 
-        #expect(result.metrics?.performanceScore == 92)
+        #expect(result.sample?.metrics.performanceScore == 92)
         #expect(GoogleStubURLProtocol.requestCount == 1)
     }
 
-    @Test("a PSI transport failure becomes a form-factor failure")
+    @Test("cache-participation metadata distinguishes executed Lighthouse failures from transport/service failures")
+    func cacheParticipationMetadataIsClassified() {
+        let lighthouseErrorData = Data(#"""
+        {"error": {"errors": [{"domain": "lighthouse", "reason": "lighthouseError",
+          "message": "Lighthouse returned error: NO_SCREENSHOTS. No screenshots were collected"}],
+          "code": 500,
+          "message": "Lighthouse returned error: NO_SCREENSHOTS. No screenshots were collected"}}
+        """#.utf8)
+        let overloadData = Data(#"""
+        {"error": {"code": 503, "status": "UNAVAILABLE", "message": "backend unavailable"}}
+        """#.utf8)
+
+        let timestampedOverloadData = Data(#"""
+        {"analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+         "error": {"code": 503, "status": "UNAVAILABLE", "message": "backend unavailable"}}
+        """#.utf8)
+        let malformedTimestampOverloadData = Data(#"""
+        {"analysisUTCTimestamp": "not-a-date",
+         "error": {"code": 503, "status": "UNAVAILABLE", "message": "backend unavailable"}}
+        """#.utf8)
+
+        #expect(PageSpeedService.parseRunPagespeed(data: lighthouseErrorData, httpStatus: 500).cacheableLighthouseResponse == true)
+        #expect(PageSpeedService.parseRunPagespeed(data: overloadData, httpStatus: 503).cacheableLighthouseResponse == false)
+        #expect(PageSpeedService.parseRunPagespeed(data: timestampedOverloadData, httpStatus: 503).cacheableLighthouseResponse == true)
+        // Cache spacing is conservative cache participation, not trust in
+        // the malformed timestamp as measurement evidence.
+        #expect(PageSpeedService.parseRunPagespeed(data: malformedTimestampOverloadData, httpStatus: 503).cacheableLighthouseResponse == true)
+    }
+
+    @Test("runPagespeed reads a seconds-form Retry-After header into the classified outcome")
+    func pageSpeedRetryAfterHeaderIsPropagated() async throws {
+        GoogleStubURLProtocol.reset()
+        GoogleStubURLProtocol.enqueue(
+            429,
+            #"{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded"}}"#,
+            headers: ["Retry-After": "17"]
+        )
+
+        let outcome = try await PageSpeedService.runPagespeed(
+            pageURL: page, strategy: .mobile, apiKey: apiKey,
+            session: GoogleStubURLProtocol.session())
+
+        #expect(outcome.retryAfter == 17)
+        #expect(outcome.isTransient == true)
+    }
+
+    @Test("a PSI transport failure becomes a classified failed attempt")
     func pageSpeedTransportFailureIsRecorded() async throws {
         GoogleStubURLProtocol.reset()
-        let transport = URLError(.notConnectedToInternet)
+        let transport = URLError(.networkConnectionLost)
         GoogleStubURLProtocol.enqueueFailure(transport)
 
         let result = try await PageSpeedService.runPagespeed(
             pageURL: page, strategy: .desktop, apiKey: apiKey,
             session: GoogleStubURLProtocol.session())
 
-        #expect(result == .failure(transport.localizedDescription))
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.rejectedAttempt?.detail == transport.localizedDescription)
+        #expect(result.isTransient == true)
     }
 
-    @Test("an uncancelled PSI task records URL cancellation as a form-factor failure")
+    @Test("an uncancelled PSI task records URL cancellation as a non-retryable failed attempt")
     func pageSpeedURLCancellationWithoutTaskCancellationIsRecorded() async throws {
         GoogleStubURLProtocol.reset()
         let cancellation = URLError(.cancelled)
@@ -283,216 +310,45 @@ struct VitalsGoogleVitalsServicesTests {
             pageURL: page, strategy: .mobile, apiKey: apiKey,
             session: GoogleStubURLProtocol.session())
 
-        #expect(result == .failure(cancellation.localizedDescription))
+        #expect(result.rejectedAttempt?.kind == .failed)
+        #expect(result.rejectedAttempt?.detail == cancellation.localizedDescription)
+        #expect(result.isTransient == false)
     }
 
-    // MARK: - CrUX request building
+    @Test("vendor error-envelope detail is bounded concise text rather than a raw diagnostic blob")
+    func errorEnvelopeDetailIsBounded() throws {
+        // Real newlines and repeated spaces in the vendor prose — a literal
+        // backslash-n would leave the collapse logic unexercised.
+        let giantMessage = String(repeating: "quota  narrative\nwith noise ", count: 80)
+        let object: [String: Any] = ["error": ["code": 429, "status": "RESOURCE_EXHAUSTED", "message": giantMessage]]
+        let data = try! JSONSerialization.data(withJSONObject: object)
 
-    @Test("queryRecord POSTs the origin plus the five pinned metrics with header auth and no form factor")
-    func buildsCruxQueryRecordRequest() throws {
-        let request = try CruxService.buildQueryRecordRequest(origin: origin, apiKey: apiKey)
+        let result = PageSpeedService.parseRunPagespeed(data: data, httpStatus: 429)
 
-        #expect(request.httpMethod == "POST")
-        #expect(request.url?.absoluteString == "https://chromeuxreport.googleapis.com/v1/records:queryRecord")
-        #expect(request.value(forHTTPHeaderField: "X-Goog-Api-Key") == apiKey)
-        #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
-        #expect(request.url?.absoluteString.contains(apiKey) == false)
-
-        let body = try #require(request.httpBody)
-        let object = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        #expect(object.keys.sorted() == ["metrics", "origin"])
-        let json = try JSONDecoder().decode(EmittedCruxBody.self, from: body)
-        #expect(json.origin == origin)
-        #expect(json.formFactor == nil)
-        #expect(json.metrics == [
-            "largest_contentful_paint",
-            "interaction_to_next_paint",
-            "cumulative_layout_shift",
-            "first_contentful_paint",
-            "experimental_time_to_first_byte",
-        ])
+        let attempt = try #require(result.rejectedAttempt)
+        #expect(attempt.kind == .failed)
+        #expect(attempt.detail.count <= 250)
+        #expect(!attempt.detail.isEmpty)
+        #expect(!attempt.detail.contains("\n"))
+        #expect(!attempt.detail.contains("  "))
     }
 
-    // MARK: - CrUX parsing
+    @Test("a Lighthouse runtime-error message is bounded concise detail rather than raw vendor prose")
+    func runtimeErrorDetailIsBounded() throws {
+        let giantMessage = String(repeating: "document   loading\nfailed verbosely ", count: 90)
+        let object: [String: Any] = [
+            "analysisUTCTimestamp": "2026-12-10T12:00:00Z",
+            "lighthouseResult": ["runtimeError": ["code": "ERRORED_DOCUMENT_REQUEST", "message": giantMessage]],
+        ]
+        let data = try! JSONSerialization.data(withJSONObject: object)
 
-    @Test("an available CrUX record maps all five p75 values including string-encoded CLS")
-    func parsesAvailableCruxRecord() {
-        let result = CruxService.parseQueryRecord(
-            data: Data(GoogleVitalsFixtures.completeCruxFixture.utf8), origin: origin)
+        let result = PageSpeedService.parseRunPagespeed(data: data)
 
-        #expect(result.status == .available)
-        #expect(result.p75 == CruxOriginResult.P75(
-            lcpMs: 2_100,
-            inpMs: 180,
-            cls: 0.05,
-            fcpMs: 900,
-            ttfbMs: 600
-        ))
-        #expect(result.detail == nil)
+        let attempt = try #require(result.rejectedAttempt)
+        #expect(attempt.kind == .invalid)
+        #expect(attempt.detail.count <= 250)
+        #expect(!attempt.detail.isEmpty)
+        #expect(!attempt.detail.contains("\n"))
+        #expect(!attempt.detail.contains("  "))
     }
-
-    @Test("a missing CrUX metric stays null without discarding the available origin record")
-    func parsesSparseCruxRecord() {
-        let data = Data(#"""
-        {"record": {"metrics": {
-          "largest_contentful_paint": {"percentiles": {"p75": 2100}},
-          "cumulative_layout_shift": {"percentiles": {"p75": "0.05"}}
-        }}}
-        """#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin)
-
-        #expect(result.status == .available)
-        #expect(result.p75?.lcpMs == 2_100)
-        #expect(result.p75?.inpMs == nil)
-        #expect(result.p75?.fcpMs == nil)
-        #expect(result.p75?.ttfbMs == nil)
-    }
-
-    @Test("an invalid string-encoded CrUX percentile is absent rather than zero")
-    func invalidCruxPercentileIsAbsent() {
-        let data = Data(#"""
-        {"record": {"metrics": {
-          "largest_contentful_paint": {"percentiles": {"p75": 2100}},
-          "cumulative_layout_shift": {"percentiles": {"p75": "not-a-number"}}
-        }}}
-        """#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin)
-
-        #expect(result.status == .available)
-        #expect(result.p75?.cls == nil)
-    }
-
-    @Test("a zero CrUX percentile remains a measurement, not a missing value")
-    func zeroCruxPercentileIsPreserved() {
-        let data = Data(#"""
-        {"record": {"metrics": {
-          "largest_contentful_paint": {"percentiles": {"p75": 2100}},
-          "cumulative_layout_shift": {"percentiles": {"p75": "0.00"}}
-        }}}
-        """#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin)
-
-        #expect(result.status == .available)
-        #expect(result.p75?.cls == 0)
-    }
-
-    @Test("a CrUX record with none of the requested metrics is an error, not an empty measurement")
-    func cruxRecordWithoutUsableMetricsIsError() {
-        let result = CruxService.parseQueryRecord(data: Data(#"{"record":{"metrics":{}}}"#.utf8), origin: origin)
-
-        #expect(result.status == .error)
-        #expect(result.detail == "no usable p75 metrics in response")
-    }
-
-    @Test("a CrUX 404 is the recorded insufficient-data finding")
-    func parsesCruxInsufficientData() {
-        let data = Data(#"""
-        {"error": {"code": 404, "status": "NOT_FOUND",
-                   "message": "chrome ux report data not found"}}
-        """#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin, httpStatus: 404)
-
-        #expect(result.status == .insufficient)
-        #expect(result.p75 == nil)
-        #expect(result.detail == "chrome ux report data not found")
-    }
-
-    @Test("a malformed CrUX 404 body still means insufficient data because the status is authoritative")
-    func malformedCrux404IsStillInsufficient() {
-        let result = CruxService.parseQueryRecord(data: Data("not json".utf8), origin: origin, httpStatus: 404)
-
-        #expect(result.status == .insufficient)
-        #expect(result.detail == "record not found")
-    }
-
-    @Test("a CrUX 404 without an error message keeps the machine-readable status")
-    func crux404FallsBackToErrorStatus() {
-        let data = Data(#"{"error":{"code":404,"status":"NOT_FOUND"}}"#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin, httpStatus: 404)
-
-        #expect(result.status == .insufficient)
-        #expect(result.detail == "NOT_FOUND")
-    }
-
-    @Test("a non-404 CrUX error envelope is an error with HTTP status, error status, and message")
-    func parsesCruxErrorEnvelope() {
-        let data = Data(#"""
-        {"error": {"code": 403, "status": "PERMISSION_DENIED",
-                   "message": "Permission denied on the service."}}
-        """#.utf8)
-
-        let result = CruxService.parseQueryRecord(data: data, origin: origin, httpStatus: 403)
-
-        #expect(result.status == .error)
-        #expect(result.detail == "HTTP 403: PERMISSION_DENIED: Permission denied on the service.")
-    }
-
-    @Test("malformed CrUX JSON is an error, prefixed by a non-2xx status when present")
-    func malformedCruxJSONIsError() {
-        let okStatus = CruxService.parseQueryRecord(data: Data("not json".utf8), origin: origin)
-        let badStatus = CruxService.parseQueryRecord(data: Data("not json".utf8), origin: origin, httpStatus: 500)
-
-        #expect(okStatus.detail == "malformed JSON")
-        #expect(badStatus.detail == "HTTP 500: malformed JSON")
-    }
-
-    @Test("a non-2xx CrUX response without a recognized error envelope records the HTTP failure")
-    func unrecognizedCruxHTTPErrorIsError() {
-        let result = CruxService.parseQueryRecord(data: Data(#"{}"#.utf8), origin: origin, httpStatus: 503)
-        let missingStatus = CruxService.parseQueryRecord(data: Data(#"{}"#.utf8), origin: origin, httpStatus: 0)
-
-        #expect(result.status == .error)
-        #expect(result.detail == "HTTP 503: request failed")
-        #expect(missingStatus.detail == "no HTTP response: request failed")
-    }
-
-    // MARK: - CrUX async runner
-
-    @Test("queryRecord sends one request through the injected session and parses its response")
-    func queryRecordUsesInjectedSession() async throws {
-        GoogleStubURLProtocol.reset()
-        GoogleStubURLProtocol.enqueue(200, GoogleVitalsFixtures.completeCruxFixture)
-
-        let result = try await CruxService.queryRecord(
-            origin: origin, apiKey: apiKey,
-            session: GoogleStubURLProtocol.session())
-
-        #expect(result.status == .available)
-        #expect(result.p75?.inpMs == 180)
-        #expect(GoogleStubURLProtocol.requestCount == 1)
-    }
-
-    @Test("a CrUX transport failure becomes an origin-level error")
-    func cruxTransportFailureIsRecorded() async throws {
-        GoogleStubURLProtocol.reset()
-        let transport = URLError(.networkConnectionLost)
-        GoogleStubURLProtocol.enqueueFailure(transport)
-
-        let result = try await CruxService.queryRecord(
-            origin: origin, apiKey: apiKey,
-            session: GoogleStubURLProtocol.session())
-
-        #expect(result.status == .error)
-        #expect(result.detail == transport.localizedDescription)
-    }
-
-    @Test("an uncancelled CrUX task records URL cancellation as an origin-level error")
-    func cruxURLCancellationWithoutTaskCancellationIsRecorded() async throws {
-        GoogleStubURLProtocol.reset()
-        let cancellation = URLError(.cancelled)
-        GoogleStubURLProtocol.enqueueFailure(cancellation)
-
-        let result = try await CruxService.queryRecord(
-            origin: origin, apiKey: apiKey,
-            session: GoogleStubURLProtocol.session())
-
-        #expect(result.status == .error)
-        #expect(result.detail == cancellation.localizedDescription)
-    }
-
 }

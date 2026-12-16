@@ -15,10 +15,11 @@ import FoundationNetworking
 import Testing
 import UtilLib
 
-/// `ObservatoryService.fetchEdgeTtfb`'s two-shot orchestration (FR-004):
-/// the settings probe → window resolution → data query flow, exercised
-/// through a `URLProtocol` stub so no real network is touched. The suite
-/// runs serialized because the stub's response queue is shared state.
+/// `ObservatoryService` asynchronous orchestration — chiefly
+/// `fetchEdgeTtfb`'s settings probe → window resolution → data query flow
+/// (FR-004), plus REST-runner cancellation behavior. Tests use a
+/// `URLProtocol` stub so no real network is touched. The suite runs
+/// serialized because the stub's response queue is shared state.
 @Suite("Vitals — ObservatoryService fetchEdgeTtfb", .serialized)
 struct VitalsObservatoryOrchestrationTests {
 
@@ -60,28 +61,118 @@ struct VitalsObservatoryOrchestrationTests {
         #expect(StubURLProtocol.requestCount == 2)
     }
 
-    @Test("a cancelled request aborts the run rather than recording a fabricated gap")
+    @Test("an invalid edge host is rejected before settings or data queries consume quota")
+    func invalidEdgeHostPreflightsWithoutQueries() async {
+        StubURLProtocol.reset()
+        await #expect(throws: ObservatoryError.self) {
+            _ = try await ObservatoryService.fetchEdgeTtfb(
+                zoneID: zone, host: "21 dev", token: token, session: StubURLProtocol.session())
+        }
+        #expect(StubURLProtocol.requestCount == 0)
+    }
+
+    @Test("a window beyond the artifact's maximum throws before any query is sent")
+    func oversizedWindowPreflightsWithoutQueries() async {
+        StubURLProtocol.reset()
+        await #expect(throws: ObservatoryError.windowDaysExceedsMaximum(29)) {
+            _ = try await ObservatoryService.fetchEdgeTtfb(
+                zoneID: zone, host: "21.dev", windowDays: 29, token: token,
+                session: StubURLProtocol.session())
+        }
+        #expect(StubURLProtocol.requestCount == 0, "no quota may be spent on a window that can never be stored")
+    }
+
+    @Test("task cancellation aborts the edge run rather than recording a fabricated gap")
     func cancellationPropagates() async {
         // Cancellation on the probe and on the data query alike must
         // surface as `CancellationError` — a cancelled baseline run
         // shouldn't write an `unavailable` row for a host that was
-        // never given the chance to answer.
+        // never given the chance to answer. The gate holds the response
+        // until the measuring task itself is cancelled, matching how
+        // real URLSession cancellation is observed.
         StubURLProtocol.reset()
-        StubURLProtocol.enqueueFailure(URLError(.cancelled))
-        await #expect(throws: CancellationError.self) {
-            _ = try await ObservatoryService.fetchEdgeTtfb(
+        let probeGate = ObservatoryCancellationGate(failure: URLError(.cancelled))
+        StubURLProtocol.suspendNextResponse(using: probeGate)
+        let probeTask = Task {
+            try await ObservatoryService.fetchEdgeTtfb(
                 zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
         }
+        #expect(await probeGate.waitForStart())
+        probeTask.cancel()
+        probeGate.allowResponse()
+        await #expect(throws: CancellationError.self) {
+            _ = try await probeTask.value
+        }
+    }
 
+    @Test("URL cancellation in an uncancelled task is recorded as a measurement failure, not run cancellation")
+    func urlCancellationWithoutTaskCancellationIsRecorded() async throws {
+        // Only task cancellation may abort the run: a URL-level
+        // cancellation observed without it is measurement evidence —
+        // the same semantic `PageSpeedService` and the REST runners pin.
+        // A probe-level cancellation degrades to a recorded probe note
+        // with the data query still attempted.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueueFailure(URLError(.cancelled))
+        StubURLProtocol.enqueue(200, #"""
+        {"data": {"viewer": {"zones": [{"httpRequestsAdaptiveGroups":
+          [{"count": 10, "quantiles": {"edgeTimeToFirstByteMsP50": 100.0}}]}]}}}
+        """#)
+        let probeResult = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(probeResult.status == .available)
+        #expect(probeResult.detail?.contains("settings probe") == true)
+
+        // A data-query cancellation in an uncancelled task records
+        // `unavailable` rather than aborting the whole run.
         StubURLProtocol.reset()
         StubURLProtocol.enqueue(200, #"""
         {"data": {"viewer": {"zones": [{"settings": {"httpRequestsAdaptiveGroups":
           {"enabled": true, "availableFields": []}}}]}}}
         """#)
         StubURLProtocol.enqueueFailure(URLError(.cancelled))
+        let queryResult = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(queryResult.status == .unavailable)
+        #expect(queryResult.detail?.isEmpty == false)
+    }
+
+    @Test("a poll response for a different test id is rejected as attribution corruption")
+    func pollTestIDMismatchRejected() async {
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueue(200, #"""
+        {"success":true,"result":{"id":"somebody-elses-test",
+          "desktopReport":{"state":"COMPLETE","performanceScore":90},
+          "mobileReport":{"state":"COMPLETE","performanceScore":90}}}
+        """#)
+
+        await #expect(throws: ObservatoryError.self) {
+            _ = try await ObservatoryService.fetchTest(
+                zoneID: zone, pageURL: "https://21.dev/", testID: "requested-test",
+                token: token, session: StubURLProtocol.session())
+        }
+    }
+
+    @Test("a cancelled REST availability request throws rather than surfacing as an API failure")
+    func restAvailabilityCancellationPropagates() async {
+        StubURLProtocol.reset()
+        let gate = ObservatoryCancellationGate(failure: URLError(.cancelled))
+        StubURLProtocol.suspendNextResponse(using: gate)
+
+        let task = Task {
+            try await ObservatoryService.fetchAvailability(
+                zoneID: zone,
+                token: token,
+                session: StubURLProtocol.session()
+            )
+        }
+        let didStart = await gate.waitForStart()
+        task.cancel()
+        gate.allowResponse()
+
+        #expect(didStart)
         await #expect(throws: CancellationError.self) {
-            _ = try await ObservatoryService.fetchEdgeTtfb(
-                zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+            _ = try await task.value
         }
     }
 
@@ -172,6 +263,52 @@ struct VitalsObservatoryOrchestrationTests {
     }
 }
 
+/// Coordinates a started stub request with a failure released only after
+/// the task under measurement has been cancelled.
+private final class ObservatoryCancellationGate: @unchecked Sendable {
+    let failure: URLError
+
+    private let lock = NSLock()
+    private var started = false
+    private var response: (() -> Void)?
+
+    init(failure: URLError) {
+        self.failure = failure
+    }
+
+    private var isStarted: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return started
+    }
+
+    func requestStarted(response: @escaping () -> Void) {
+        lock.lock()
+        started = true
+        self.response = response
+        lock.unlock()
+    }
+
+    func waitForStart() async -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(5)
+        while clock.now < deadline {
+            if isStarted { return true }
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        return isStarted
+    }
+
+    func allowResponse() {
+        let response: (() -> Void)?
+        lock.lock()
+        response = self.response
+        self.response = nil
+        lock.unlock()
+        response?()
+    }
+}
+
 /// A FIFO `URLProtocol` — replies with the queued `(status, JSON)`
 /// responses and records request bodies so tests can assert call
 /// count and emitted GraphQL variables with no real network.
@@ -184,11 +321,16 @@ private final class StubURLProtocol: URLProtocol {
         case failure(Error)
     }
     nonisolated(unsafe) private static var responses: [Stub] = []
+    nonisolated(unsafe) private static var responseGate: ObservatoryCancellationGate?
     nonisolated(unsafe) private(set) static var requestCount = 0
     nonisolated(unsafe) private(set) static var bodies: [LoggedBody] = []
 
     static func reset() {
-        responses = []; requestCount = 0; bodies = []
+        responses = []; responseGate = nil; requestCount = 0; bodies = []
+    }
+
+    static func suspendNextResponse(using gate: ObservatoryCancellationGate) {
+        responseGate = gate
     }
 
     static func enqueue(_ status: Int, _ json: String) {
@@ -221,6 +363,13 @@ private final class StubURLProtocol: URLProtocol {
         Self.requestCount += 1
         if let logged = try? JSONDecoder().decode(LoggedBody.self, from: requestBody(request)) {
             Self.bodies.append(logged)
+        }
+        if let gate = Self.responseGate {
+            Self.responseGate = nil
+            gate.requestStarted {
+                self.client?.urlProtocol(self, didFailWithError: gate.failure)
+            }
+            return
         }
         switch next {
         case .failure(let error):

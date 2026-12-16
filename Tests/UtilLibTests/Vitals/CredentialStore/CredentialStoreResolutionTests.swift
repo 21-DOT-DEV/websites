@@ -63,6 +63,38 @@ struct VitalsCredentialStoreResolutionTests {
         #expect(value == "env")
     }
 
+    @Test("environment credentials are trimmed like secret-file contents")
+    func environmentWhitespaceIsTrimmed() async throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("credentials.json")
+
+        let value = try await CredentialStore.resolve(
+            .googleAPIKey,
+            fileURL: storeURL,
+            environment: ["GOOGLE_API_KEY": "  env\n"],
+            keychain: FakeKeychain()
+        )
+        #expect(value == "env")
+    }
+
+    @Test("a whitespace-only environment value does not shadow the keychain")
+    func whitespaceOnlyEnvironmentIsSkipped() async throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("credentials.json")
+        let fake = FakeKeychain()
+        try await fake.store("keychain", for: .googleAPIKey)
+
+        let value = try await CredentialStore.resolve(
+            .googleAPIKey,
+            fileURL: storeURL,
+            environment: ["GOOGLE_API_KEY": " \n"],
+            keychain: fake
+        )
+        #expect(value == "keychain")
+    }
+
     @Test("keychain beats file store — the encrypted store outranks plaintext")
     func keychainBeatsFile() async throws {
         let dir = try makeTempDir()

@@ -50,25 +50,53 @@ struct VitalsCredentialStoreCRUDTests {
         ])
     }
 
-    @Test("store rejects empty values on both targets")
+    @Test("store rejects empty and whitespace-only values on both targets")
     func storeRejectsEmpty() async throws {
         let dir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let storeURL = dir.appendingPathComponent("credentials.json")
 
-        let fileError = await #expect(throws: CredentialError.self) {
-            try await CredentialStore.store("", for: .googleAPIKey, target: .file, fileURL: storeURL)
-        }
-        #expect(fileError == .storeFailed("credential value must not be empty"))
+        for value in ["", "   ", " \n\t "] {
+            let fileError = await #expect(throws: CredentialError.self) {
+                try await CredentialStore.store(value, for: .googleAPIKey, target: .file, fileURL: storeURL)
+            }
+            #expect(fileError == .storeFailed("credential value must not be empty or whitespace-only"))
 
-        let keychainError = await #expect(throws: CredentialError.self) {
-            try await CredentialStore.store(
-                "", for: .googleAPIKey, target: .keychain, keychain: FakeKeychain()
-            )
+            let keychainError = await #expect(throws: CredentialError.self) {
+                try await CredentialStore.store(
+                    value, for: .googleAPIKey, target: .keychain, keychain: FakeKeychain()
+                )
+            }
+            #expect(keychainError == .storeFailed("credential value must not be empty or whitespace-only"))
         }
-        #expect(keychainError == .storeFailed("credential value must not be empty"))
         // Nothing reached the file layer either.
         #expect(!FileManager.default.fileExists(atPath: storeURL.path))
+    }
+
+    @Test("a whitespace-only file-store value is absent for resolve and exists alike")
+    func whitespaceOnlyFileValueIsAbsent() async throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("credentials.json")
+        // Written behind the validating `store` API — a hand-edited or
+        // legacy store can still carry one.
+        try CredentialStore.storeInFile("   ", for: .googleAPIKey, at: storeURL)
+
+        #expect(try await CredentialStore.exists(.googleAPIKey, target: .file, fileURL: storeURL) == false)
+        await #expect(throws: CredentialError.self) {
+            _ = try await CredentialStore.resolve(.googleAPIKey, fileURL: storeURL, keychain: nil)
+        }
+    }
+
+    @Test("file-store resolution trims surrounding whitespace like the environment path")
+    func fileStoreResolutionTrimsPadding() async throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storeURL = dir.appendingPathComponent("credentials.json")
+        try CredentialStore.storeInFile("  padded-key\n", for: .googleAPIKey, at: storeURL)
+
+        let resolved = try await CredentialStore.resolve(.googleAPIKey, fileURL: storeURL, keychain: nil)
+        #expect(resolved == "padded-key")
     }
 
     @Test("storeInFile refuses to clobber a malformed existing store")

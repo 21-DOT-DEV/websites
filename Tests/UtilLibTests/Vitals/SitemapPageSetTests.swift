@@ -51,6 +51,12 @@ struct VitalsSitemapPageSetTests {
         ])
     }
 
+    @Test("trims formatting whitespace around extracted URLs")
+    func trimsFormattingWhitespace() {
+        let xml = "<url><loc>\n  https://21.dev/packages/\t\n</loc></url>"
+        #expect(SitemapPageSet.extractURLs(from: xml) == ["https://21.dev/packages/"])
+    }
+
     @Test("decodes XML entities in extracted URLs")
     func decodesEntities() {
         let xml = "<url><loc>https://21.dev/?a=1&amp;b=2</loc></url>"
@@ -110,6 +116,20 @@ struct VitalsSitemapPageSetTests {
             """
         let pages = SitemapPageSet.pageSet(sitemapXML: xml, fallbackOrigin: origin, maxPages: 10)
         #expect(pages == [origin, "https://21.dev/packages/"])
+    }
+
+    @Test("non-root trailing-slash pairs remain distinct sitemap URLs")
+    func nonRootSlashPairsRemainDistinct() {
+        let xml = """
+            <url><loc>https://21.dev/packages</loc></url>
+            <url><loc>https://21.dev/packages/</loc></url>
+            """
+        let pages = SitemapPageSet.pageSet(sitemapXML: xml, fallbackOrigin: origin, maxPages: 10)
+
+        // Only the origin root has the empty-path/`/` equivalence. Away from
+        // the root a trailing slash is part of the measured URL spelling, so
+        // collapsing it would silently drop one sitemap entry.
+        #expect(pages == [origin, "https://21.dev/packages", "https://21.dev/packages/"])
     }
 
     @Test("caps the set at maxPages, root included")

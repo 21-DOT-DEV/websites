@@ -24,12 +24,27 @@ public enum ObservatoryError: Error, Equatable, Sendable, LocalizedError {
     /// A test-level operation failed end-to-end (e.g., the caller's poll
     /// loop timed out); per-report failures ride inside `ReportSnapshot`.
     case testFailed(String)
+    /// The caller-supplied window exceeds the artifact's storable maximum.
+    /// Unlike a malformed host this is not a URL defect, and unlike a
+    /// measurement failure it is known before any request is sent — a
+    /// configuration defect, thrown rather than recorded.
+    case windowDaysExceedsMaximum(Int)
+    /// The caller-supplied window is zero or negative — no query span at
+    /// all. This is deliberately distinct from the sub-day clamping path
+    /// inside ``ObservatoryService/fetchEdgeTtfb``, where a plan limit
+    /// legitimately produces a skipped query that is recorded, not thrown:
+    /// nothing legitimate requests a non-positive window directly.
+    case windowDaysBelowMinimum(Int)
 
     public var errorDescription: String? {
         switch self {
         case .invalidURL(let url): return "Cannot build Observatory request for URL: \(url)"
         case .apiError(let code, let msg): return "Cloudflare API error \(code): \(msg)"
         case .testFailed(let msg): return "Observatory test failed: \(msg)"
+        case .windowDaysExceedsMaximum(let days):
+            return "Edge-TTFB window of \(days) days exceeds the artifact's \(EdgeTtfbResult.maximumWindowDays)-day maximum"
+        case .windowDaysBelowMinimum(let days):
+            return "Edge-TTFB window of \(days) days is not a positive measurement window"
         }
     }
 }
@@ -60,7 +75,7 @@ public struct ObservatoryAvailability: Sendable, Equatable {
 /// One form factor's Lighthouse report at poll time — the per-`*Report`
 /// slice of a test result, carrying `state` plus exactly what the wire
 /// reported so a failed report's `error{code,detail}` stays attributable
-/// (the per-form-factor `{metrics, error}` contract).
+/// and its `jsonReportUrl` remains available as lightweight provenance.
 public struct ReportSnapshot: Sendable, Equatable {
     /// The wire `state` — `RUNNING`/`COMPLETE`/`FAILED`, or `PENDING`
     /// when the report object is absent from the test result.
@@ -70,16 +85,20 @@ public struct ReportSnapshot: Sendable, Equatable {
     public var metrics: LabMetrics?
     /// `"CODE: detail"` from the report's `error` object when present.
     public var error: String?
+    /// Cloudflare's vendor JSON report URL when supplied. This is a
+    /// provenance reference, not a promise of permanent availability.
+    public var jsonReportUrl: String?
 
     /// `true` once the report can no longer change — `COMPLETE` or `FAILED`.
     public var isTerminal: Bool { state == "COMPLETE" || state == "FAILED" }
 
     /// Creates a report snapshot; `metrics` and `error` are mutually
     /// exclusive on the wire but independent here.
-    public init(state: String, metrics: LabMetrics? = nil, error: String? = nil) {
+    public init(state: String, metrics: LabMetrics? = nil, error: String? = nil, jsonReportUrl: String? = nil) {
         self.state = state
         self.metrics = metrics
         self.error = error
+        self.jsonReportUrl = jsonReportUrl
     }
 }
 
@@ -139,6 +158,7 @@ public enum ObservatoryService {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         return request
     }
 
@@ -163,6 +183,7 @@ public enum ObservatoryService {
         var request = URLRequest(url: try pageTestsURL(zoneID: zoneID, pageURL: pageURL, testID: testID))
         request.httpMethod = "GET"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         return request
     }
 
@@ -173,9 +194,9 @@ public enum ObservatoryService {
     public static func parseAvailabilities(data: Data, httpStatus: Int = 200) throws -> ObservatoryAvailability {
         let result = try restResult(in: data, status: httpStatus, as: AvailabilitiesResult.self)
         let plan = result.quota?.plan
-        var regions = (result.regions ?? []).compactMap(\.value)
+        var regions = (result.regions ?? []).compactMap { nonEmpty($0.value) }
         if regions.isEmpty, let plan, let entries = result.regionsPerPlan?[plan] {
-            regions = entries.compactMap(\.value)
+            regions = entries.compactMap { nonEmpty($0.value) }
         }
         return ObservatoryAvailability(
             plan: plan,
@@ -187,19 +208,19 @@ public enum ObservatoryService {
     /// Extract the new test id from a `POST …/tests` envelope.
     public static func parseTestID(data: Data, httpStatus: Int = 200) throws -> String {
         let result = try restResult(in: data, status: httpStatus, as: TestIDResult.self)
-        if let id = result.id ?? result.test?.id { return id }
+        if let id = nonEmpty(result.id) ?? nonEmpty(result.test?.id) { return id }
         throw ObservatoryError.apiError(httpStatus, "no test id in response")
     }
 
     /// Parse a `GET tests/{id}` envelope into a poll snapshot.
     public static func parseTestResult(data: Data, httpStatus: Int = 200) throws -> ObservatoryTestResult {
         let result = try restResult(in: data, status: httpStatus, as: PollResult.self)
-        guard let testId = result.id ?? result.testId else {
+        guard let testId = nonEmpty(result.id) ?? nonEmpty(result.testId) else {
             throw ObservatoryError.apiError(httpStatus, "no test id in response")
         }
         return ObservatoryTestResult(
             testId: testId,
-            region: result.region?.value,
+            region: nonEmpty(result.region?.value),
             mobile: parseReport(result.mobileReport),
             desktop: parseReport(result.desktopReport)
         )
@@ -213,6 +234,7 @@ public enum ObservatoryService {
     private static func parseReport(_ report: PollResult.Report?) -> ReportSnapshot {
         guard let report else { return ReportSnapshot(state: "PENDING") }
         let state = report.state ?? "PENDING"
+        let jsonReportUrl = nonEmpty(report.jsonReportUrl)
         // An error object counts only when it carries text — a decoded
         //-but-empty `error: {}` must not drop a COMPLETE report's
         // metrics.
@@ -220,33 +242,57 @@ public enum ObservatoryService {
            nonEmpty(error.code) != nil || nonEmpty(error.detail) != nil {
             let text = [error.code, error.detail].compactMap { nonEmpty($0) }
                 .joined(separator: ": ")
-            return ReportSnapshot(state: state, error: text)
+            return ReportSnapshot(state: state, error: text, jsonReportUrl: jsonReportUrl)
         }
         guard state == "COMPLETE" else {
-            return ReportSnapshot(state: state)
+            return ReportSnapshot(state: state, jsonReportUrl: jsonReportUrl)
         }
         // The contract pins the score at 0–100 (the API's own example
-        // shows `90`) — record it verbatim, rounded to an Int; inferring
-        // a scale from the value would misread a real score of `1`.
+        // shows `90`) — record in-range values rounded to an Int; inferring
+        // a scale from the value would misread a real score of `1`, and an
+        // out-of-range value is absent rather than corrupting the artifact.
         return ReportSnapshot(state: state, metrics: LabMetrics(
-            lcpMs: report.lcp,
-            cls: report.cls,
-            tbtMs: report.tbt,
-            fcpMs: report.fcp,
-            speedIndexMs: report.si,
-            ttfbMs: report.ttfb,
-            performanceScore: report.performanceScore.flatMap { Int(exactly: $0.rounded()) }
-        ))
+            lcpMs: VitalsMetricValidation.nonnegative(report.lcp),
+            cls: VitalsMetricValidation.nonnegative(report.cls),
+            tbtMs: VitalsMetricValidation.nonnegative(report.tbt),
+            fcpMs: VitalsMetricValidation.nonnegative(report.fcp),
+            speedIndexMs: VitalsMetricValidation.nonnegative(report.si),
+            ttfbMs: VitalsMetricValidation.nonnegative(report.ttfb),
+            performanceScore: report.performanceScore.flatMap { rawScore in
+                guard rawScore.isFinite, (0...100).contains(rawScore) else { return nil }
+                return Int(exactly: rawScore.rounded())
+            }
+        ), jsonReportUrl: jsonReportUrl)
     }
 
     // MARK: Async runners
+
+    /// Perform one REST request while preserving Swift concurrency
+    /// cancellation as cancellation rather than Cloudflare measurement
+    /// evidence. Internal rather than private so the GraphQL runners in
+    /// `+EdgeAnalytics` share the same cancellation semantics.
+    static func performDataRequest(
+        _ request: URLRequest,
+        session: URLSession
+    ) async throws -> (Data, URLResponse) {
+        do {
+            try Task.checkCancellation()
+            return try await session.data(for: request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as URLError where error.code == .cancelled && Task.isCancelled {
+            throw CancellationError()
+        } catch {
+            throw error
+        }
+    }
 
     /// Fetch the zone's Observatory availability (quota + regions).
     public static func fetchAvailability(
         zoneID: String, token: String, session: URLSession = .shared
     ) async throws -> ObservatoryAvailability {
         let request = try buildAvailabilitiesRequest(zoneID: zoneID, token: token)
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await performDataRequest(request, session: session)
         return try parseAvailabilities(data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
     }
 
@@ -256,7 +302,7 @@ public enum ObservatoryService {
         session: URLSession = .shared
     ) async throws -> String {
         let request = try buildStartTestRequest(zoneID: zoneID, pageURL: pageURL, region: region, token: token)
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await performDataRequest(request, session: session)
         return try parseTestID(data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
     }
 
@@ -266,8 +312,13 @@ public enum ObservatoryService {
         session: URLSession = .shared
     ) async throws -> ObservatoryTestResult {
         let request = try buildGetTestRequest(zoneID: zoneID, pageURL: pageURL, testID: testID, token: token)
-        let (data, response) = try await session.data(for: request)
-        return try parseTestResult(data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
+        let (data, response) = try await performDataRequest(request, session: session)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let result = try parseTestResult(data: data, httpStatus: status)
+        guard result.testId == testID else {
+            throw ObservatoryError.apiError(status, "poll response test id does not match the requested test")
+        }
+        return result
     }
 
     // MARK: Internals
@@ -284,12 +335,14 @@ public enum ObservatoryService {
         guard let zone = zoneID.addingPercentEncoding(withAllowedCharacters: unreserved) else {
             throw ObservatoryError.invalidURL(zoneID)
         }
-        guard let encoded = pageURL.addingPercentEncoding(withAllowedCharacters: unreserved) else {
-            throw ObservatoryError.invalidURL(pageURL)
+        guard VitalsURLValidation.isValidHTTPURL(pageURL),
+              let encoded = pageURL.addingPercentEncoding(withAllowedCharacters: unreserved) else {
+            throw ObservatoryError.invalidURL(VitalsURLValidation.redactingUserinfo(in: pageURL))
         }
         var path = "\(apiBase)/zones/\(zone)/speed_api/pages/\(encoded)/tests"
         if let testID {
-            guard let encodedID = testID.addingPercentEncoding(withAllowedCharacters: unreserved) else {
+            guard VitalsTextValidation.isValidRequiredCanonicalText(testID),
+                  let encodedID = testID.addingPercentEncoding(withAllowedCharacters: unreserved) else {
                 throw ObservatoryError.invalidURL(testID)
             }
             path += "/\(encodedID)"
@@ -310,11 +363,12 @@ public enum ObservatoryService {
         value.flatMap { Int(exactly: $0.rounded(.down)) }
     }
 
-    /// Nil-normalizing for wire strings — an empty JSON string means
-    /// "nothing reported", not a message with no content.
+    /// Nil-normalizing for wire strings — an empty or whitespace-only JSON
+    /// string means "nothing reported", not a message with no content.
     static func nonEmpty(_ value: String?) -> String? {
-        guard let value, !value.isEmpty else { return nil }
-        return value
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     /// The `result` object of a Cloudflare REST envelope — `success:
@@ -331,6 +385,13 @@ public enum ObservatoryService {
         }
         guard envelope.success == true, let result = envelope.result else {
             throw ObservatoryError.apiError(status, envelope.errorMessage(status: status))
+        }
+        // A `success: true` payload inside a failed HTTP response cannot be
+        // accepted as measurement evidence. Error envelopes still decode
+        // first so their own message explains the refusal; this guard only
+        // keeps proxy/error-path JSON from impersonating a successful result.
+        guard (200...299).contains(status) else {
+            throw ObservatoryError.apiError(status, "request failed")
         }
         return result
     }
@@ -488,15 +549,17 @@ private struct PollResult: Decodable {
     struct Report: Decodable {
         var state: String?
         var error: ReportError?
+        var jsonReportUrl: String?
         var lcp, cls, tbt, fcp, si, ttfb, performanceScore: Double?
 
         enum CodingKeys: String, CodingKey {
-            case state, error, lcp, cls, tbt, fcp, si, ttfb, performanceScore
+            case state, error, jsonReportUrl, lcp, cls, tbt, fcp, si, ttfb, performanceScore
         }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             state = try? c.decodeIfPresent(String.self, forKey: .state)
             error = try? c.decodeIfPresent(ReportError.self, forKey: .error)
+            jsonReportUrl = try? c.decodeIfPresent(String.self, forKey: .jsonReportUrl)
             lcp = try? c.decodeIfPresent(Double.self, forKey: .lcp)
             cls = try? c.decodeIfPresent(Double.self, forKey: .cls)
             tbt = try? c.decodeIfPresent(Double.self, forKey: .tbt)

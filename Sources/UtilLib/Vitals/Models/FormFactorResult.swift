@@ -8,45 +8,73 @@
 //  See the accompanying file LICENSE for information
 //
 
-/// The outcome of one lab measurement attempt on one form factor
-/// (mobile or desktop).
+import Foundation
+
+/// The outcome of one Observatory lab measurement attempt on one form
+/// factor (mobile or desktop).
 ///
-/// Encodes as `{"metrics": …, "error": …}` — the two-key shape the
-/// baseline schema pins per form factor so a failed call or report is
+/// Encodes as `{"metrics": …, "error": …, "jsonReportUrl": …}` — the
+/// schema's per-form-factor shape, so a failed call or report is
 /// attributable rather than indistinguishable from absent data. Exactly
-/// one case holds: measured values, or the recorded reason none exist.
-/// Decoding rejects a payload carrying both or neither — the contract
-/// permits exactly one.
+/// one measurement state holds: measured values, or the recorded reason
+/// none exist. `jsonReportUrl` is lightweight vendor provenance, not an
+/// archive dependency. Decoding rejects a payload carrying both or
+/// neither measurement state — the contract permits exactly one.
 public enum FormFactorResult: Codable, Equatable, Sendable {
     /// The instrument produced metrics.
-    case metrics(LabMetrics)
+    case metrics(LabMetrics, jsonReportUrl: String? = nil)
     /// The call or report failed; the payload records why.
-    case failure(String)
+    case failure(String, jsonReportUrl: String? = nil)
 
     /// The measured metrics, when this attempt succeeded.
     public var metrics: LabMetrics? {
-        if case .metrics(let metrics) = self { metrics } else { nil }
+        if case .metrics(let metrics, _) = self { metrics } else { nil }
     }
 
     /// The failure reason, when the attempt produced no metrics.
     public var error: String? {
-        if case .failure(let error) = self { error } else { nil }
+        if case .failure(let error, _) = self { error } else { nil }
+    }
+
+    /// Cloudflare's vendor report URL when the API supplied one.
+    public var jsonReportUrl: String? {
+        switch self {
+        case .metrics(_, let jsonReportUrl), .failure(_, let jsonReportUrl):
+            return jsonReportUrl
+        }
     }
 
     private enum CodingKeys: String, CodingKey {
-        case metrics, error
+        case metrics, error, jsonReportUrl
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let jsonReportUrl = try container.decodeIfPresent(String.self, forKey: .jsonReportUrl)
+        guard VitalsTextValidation.isValidOptionalCanonicalText(jsonReportUrl) else {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: container.codingPath,
+                    debugDescription: "FormFactorResult jsonReportUrl must be nonempty canonical text when present"
+                )
+            )
+        }
         switch (
             try container.decodeIfPresent(LabMetrics.self, forKey: .metrics),
             try container.decodeIfPresent(String.self, forKey: .error)
         ) {
         case (.some(let metrics), .none):
-            self = .metrics(metrics)
+            self = .metrics(metrics, jsonReportUrl: jsonReportUrl)
         case (.none, .some(let error)):
-            self = .failure(error)
+            guard !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw DecodingError.dataCorrupted(
+                    DecodingError.Context(
+                        codingPath: container.codingPath,
+                        debugDescription: "FormFactorResult failure requires a nonempty error reason"
+                    )
+                )
+            }
+            self = .failure(error, jsonReportUrl: jsonReportUrl)
         default:
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
@@ -58,14 +86,29 @@ public enum FormFactorResult: Codable, Equatable, Sendable {
     }
 
     public func encode(to encoder: Encoder) throws {
+        if case .failure(let error, _) = self,
+           error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw EncodingError.invalidValue(self, EncodingError.Context(
+                codingPath: encoder.codingPath,
+                debugDescription: "FormFactorResult failure requires a nonempty error reason"
+            ))
+        }
+        if !VitalsTextValidation.isValidOptionalCanonicalText(jsonReportUrl) {
+            throw EncodingError.invalidValue(self, EncodingError.Context(
+                codingPath: encoder.codingPath,
+                debugDescription: "FormFactorResult jsonReportUrl must be nonempty canonical text when present"
+            ))
+        }
         var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
-        case .metrics(let metrics):
+        case .metrics(let metrics, let jsonReportUrl):
             try container.encode(metrics, forKey: .metrics)
             try container.encodeNil(forKey: .error)
-        case .failure(let error):
+            try container.encode(jsonReportUrl, forKey: .jsonReportUrl)
+        case .failure(let error, let jsonReportUrl):
             try container.encodeNil(forKey: .metrics)
             try container.encode(error, forKey: .error)
+            try container.encode(jsonReportUrl, forKey: .jsonReportUrl)
         }
     }
 }

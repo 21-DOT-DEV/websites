@@ -31,7 +31,7 @@ struct VitalsBaselineTests {
     func pendingFactory() {
         let baseline = VitalsBaseline.pending(origins: ["https://21.dev", "https://docs.21.dev"])
 
-        #expect(baseline.schemaVersion == 1)
+        #expect(baseline.schemaVersion == 2)
         #expect(baseline.status == .pending)
         #expect(baseline.generatedAt == nil)
         #expect(baseline.gaps == ["crux", "gsc-cwv", "inp-field"])
@@ -92,7 +92,8 @@ struct VitalsBaselineTests {
             (.partial, "partial"),
             (.complete, "complete"),
         ] {
-            let object = try VitalsJSON.object(of: VitalsBaseline(status: status))
+            let generatedAt = status == .pending ? nil : Date(timeIntervalSince1970: 1_763_500_000)
+            let object = try VitalsJSON.object(of: VitalsBaseline(generatedAt: generatedAt, status: status))
             #expect(object["status"] as? String == wire)
         }
     }
@@ -106,7 +107,7 @@ struct VitalsBaselineTests {
         // placeholder with the first live artifact, so this asserts what
         // survives that change: the version, and a lossless round-trip.
         // The pending shape itself is pinned by the factory tests above.
-        #expect(decoded.schemaVersion == 1)
+        #expect(decoded.schemaVersion == 2)
 
         let reencoded = try VitalsJSON.encoder.encode(decoded)
         let reparsed = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: reencoded)
@@ -127,8 +128,14 @@ struct VitalsBaselineTests {
                 observatory: [],
                 pagespeed: [PageLabResult(
                     url: "https://21.dev/",
-                    mobile: .metrics(LabMetrics(lcpMs: 1840)),
-                    desktop: .failure("HTTP 500")
+                    mobile: PageSpeedFormFactorResult(
+                        targetSampleCount: 1,
+                        samples: [PageSpeedRunEvidence(
+                            analysisTimestamp: "2026-12-10T12:00:00Z",
+                            metrics: LabMetrics(lcpMs: 1840)
+                        )]
+                    ),
+                    desktop: .failure("HTTP 500", targetSampleCount: 1)
                 )]
             ),
             pageSet: ["https://21.dev/"],
@@ -140,19 +147,462 @@ struct VitalsBaselineTests {
         #expect(decoded == baseline)
     }
 
-    @Test("an unparseable generatedAt is rejected, not silently dropped")
-    func malformedGeneratedAtRejected() throws {
-        // A timestamp that isn't ISO8601 is corruption, not "no run yet" —
-        // decoding must fail rather than record generatedAt as null.
-        let data = Data(#"{"schemaVersion": 1, "generatedAt": "last tuesday", "status": "pending", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}"#.utf8)
+    @Test("encoding refuses an internally inconsistent status and generatedAt pair")
+    func encodingRejectsStatusTimestampInconsistency() {
+        let pendingWithDate = VitalsBaseline(
+            generatedAt: Date(timeIntervalSince1970: 1_763_500_000),
+            status: .pending
+        )
+        let measuredWithoutDate = VitalsBaseline(status: .partial)
+
+        for baseline in [pendingWithDate, measuredWithoutDate] {
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+    }
+
+    @Test("a non-UTC generatedAt spelling is rejected even when it denotes a valid instant")
+    func nonUTCGeneratedAtSpellingRejected() {
+        let data = Data(#"""
+        {"schemaVersion": 2, "generatedAt": "2026-12-10T01:00:00+01:00",
+         "status": "complete", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []},
+         "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}
+        """#.utf8)
+
         #expect(throws: DecodingError.self) {
             _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data)
         }
     }
 
+    @Test("an unparseable, impossible, or fractional generatedAt is rejected, not silently dropped")
+    func malformedGeneratedAtRejected() throws {
+        // A timestamp that isn't canonical whole-second UTC ISO8601 is
+        // corruption, not "no run yet" — decoding must fail rather than
+        // record generatedAt as null or normalize an impossible date.
+        for timestamp in [
+            "last tuesday",
+            "2026-02-30T12:00:00Z",
+            "2026-13-10T12:00:00Z",
+            "2026-12-10T12:00:00.000Z",
+            "2026-12-10T12:00:00.5Z",
+        ] {
+            let data = Data("""
+            {"schemaVersion": 2, "generatedAt": "\(timestamp)", "status": "complete", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}
+            """.utf8)
+            #expect(throws: DecodingError.self, "\(timestamp) must not decode as generatedAt") {
+                _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data)
+            }
+        }
+    }
+
+    @Test("generatedAt consistency with pending versus measured status is enforced")
+    func generatedAtMustMatchStatus() throws {
+        let pendingWithDate = Data(#"""
+        {"schemaVersion": 2, "generatedAt": "2026-12-10T12:00:00Z", "status": "pending",
+         "origins": [], "fieldData": {"crux": [], "edgeTtfb": []},
+         "lab": {"observatory": [], "pagespeed": []},
+         "pageSet": [], "gaps": [], "notes": []}
+        """#.utf8)
+        let measuredWithoutDate = Data(#"""
+        {"schemaVersion": 2, "generatedAt": null, "status": "partial",
+         "origins": [], "fieldData": {"crux": [], "edgeTtfb": []},
+         "lab": {"observatory": [], "pagespeed": []},
+         "pageSet": [], "gaps": [], "notes": []}
+        """#.utf8)
+
+        for data in [pendingWithDate, measuredWithoutDate] {
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data)
+            }
+        }
+    }
+
+    @Test("a pending baseline cannot carry measurement rows")
+    func pendingBaselineCannotCarryMeasurements() throws {
+        let crux = CruxOriginResult(origin: "https://21.dev", status: .insufficient, detail: "no record")
+        let edge = EdgeTtfbResult(host: "21.dev", status: .unavailable, detail: "plan-gated")
+        let observatory = ObservatoryPageResult(
+            url: "https://21.dev/", testId: nil, region: "us-central1", error: "quota exhausted",
+            mobile: .failure("quota exhausted"), desktop: .failure("quota exhausted")
+        )
+        let pagespeed = PageLabResult(
+            url: "https://21.dev/",
+            mobile: .failure("HTTP 500", targetSampleCount: 1),
+            desktop: .failure("HTTP 500", targetSampleCount: 1)
+        )
+        // Every case declares the scope its row belongs to first — without
+        // it the encode fails at the row-scope guards, and the pending-rows
+        // guard the test names would pass for the wrong reason.
+        let cases: [(String, VitalsBaseline)] = [
+            ("CrUX row", VitalsBaseline(
+                status: .pending,
+                origins: ["https://21.dev"],
+                fieldData: VitalsBaseline.FieldData(crux: [crux])
+            )),
+            ("edge row", VitalsBaseline(
+                status: .pending,
+                origins: ["https://21.dev"],
+                fieldData: VitalsBaseline.FieldData(edgeTtfb: [edge])
+            )),
+            ("Observatory row", VitalsBaseline(
+                status: .pending,
+                origins: ["https://21.dev"],
+                lab: VitalsBaseline.Lab(observatory: [observatory]),
+                pageSet: ["https://21.dev/"]
+            )),
+            ("PageSpeed row", VitalsBaseline(
+                status: .pending,
+                origins: ["https://21.dev"],
+                lab: VitalsBaseline.Lab(pagespeed: [pagespeed]),
+                pageSet: ["https://21.dev/"]
+            )),
+        ]
+
+        for (name, baseline) in cases {
+            #expect(throws: EncodingError.self, "\(name) must not encode in a pending baseline") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+
+        // Decode-side corruption uses a measured artifact as valid JSON,
+        // then changes only the root state back to pending.
+        let measured = VitalsBaseline(
+            generatedAt: Date(timeIntervalSince1970: 1_763_500_000),
+            status: .partial,
+            origins: ["https://21.dev"],
+            fieldData: VitalsBaseline.FieldData(crux: [crux], edgeTtfb: [edge]),
+            lab: VitalsBaseline.Lab(observatory: [observatory], pagespeed: [pagespeed]),
+            pageSet: ["https://21.dev/"]
+        )
+        let measuredData = try VitalsJSON.encoder.encode(measured)
+        var object = try #require(JSONSerialization.jsonObject(with: measuredData) as? [String: Any])
+        object["status"] = "pending"
+        object["generatedAt"] = NSNull()
+        let corrupted = try JSONSerialization.data(withJSONObject: object)
+
+        #expect(throws: DecodingError.self) {
+            _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: corrupted)
+        }
+    }
+
+    @Test("origin and page-set entries must be absolute HTTP URLs")
+    func rootURLListsRejectMalformedEntries() throws {
+        let cases: [(String, VitalsBaseline)] = [
+            ("origin", VitalsBaseline(status: .pending, origins: ["not-a-url"])),
+            ("credential-bearing origin", VitalsBaseline(status: .pending, origins: ["https://user@21.dev"])),
+            ("page-like origin", VitalsBaseline(status: .pending, origins: ["https://21.dev/page"])),
+            ("page", VitalsBaseline(status: .pending, pageSet: ["ftp://21.dev/"])),
+            ("blank page", VitalsBaseline(status: .pending, pageSet: ["   "])),
+        ]
+        for (name, baseline) in cases {
+            #expect(throws: EncodingError.self, "\(name) must not encode") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+
+        let valid = try VitalsJSON.encoder.encode(VitalsBaseline(
+            status: .pending,
+            origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"]
+        ))
+        var object = try #require(JSONSerialization.jsonObject(with: valid) as? [String: Any])
+        object["pageSet"] = ["not-a-url"]
+        let corrupted = try JSONSerialization.data(withJSONObject: object)
+        #expect(throws: DecodingError.self) {
+            _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: corrupted)
+        }
+    }
+
+
+
+    @Test("gap entries are unique nonempty stable identifiers")
+    func gapIDsRejectBlankPaddingAndDuplicates() {
+        for gaps in [[""], ["   "], [" crux"], ["crux", "crux"]] {
+            let baseline = VitalsBaseline(status: .pending, gaps: gaps)
+            #expect(throws: EncodingError.self, "\(gaps) must not encode") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+    }
+
+    @Test("measurement rows must reference the declared origins and page set without duplicates")
+    func measurementRowsMustMatchDeclaredScope() throws {
+        let crux = CruxOriginResult(origin: "https://21.dev", status: .insufficient, detail: "no record")
+        let edge = EdgeTtfbResult(host: "21.dev", status: .unavailable, detail: "plan-gated")
+        let observatory = ObservatoryPageResult(
+            url: "https://21.dev/", testId: nil, region: "us-central1", error: "quota exhausted",
+            mobile: .failure("quota exhausted"), desktop: .failure("quota exhausted")
+        )
+        let pagespeed = PageLabResult(
+            url: "https://21.dev/",
+            mobile: .failure("HTTP 500", targetSampleCount: 1),
+            desktop: .failure("HTTP 500", targetSampleCount: 1)
+        )
+        let date = Date(timeIntervalSince1970: 1_763_500_000)
+        let cases: [(String, VitalsBaseline)] = [
+            ("duplicate declared origin", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev", "https://21.dev"]
+            )),
+            ("root-slash duplicate declared origin", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev", "https://21.dev/"]
+            )),
+            ("default-port duplicate declared origin", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev", "https://21.dev:443"]
+            )),
+            ("case-folded duplicate declared origin", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev", "HTTPS://21.DEV"]
+            )),
+            // Pins the `canonicalHTTPOriginKey` doc claim: on this toolchain
+            // `URLComponents` normalizes IDN spellings into one host value,
+            // so punycode and Unicode input fold together. If a platform's
+            // Foundation stops normalizing, this case fails rather than the
+            // dedupe silently drifting.
+            ("IDN-spelling duplicate declared origin", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://bücher.example", "https://xn--bcher-kva.example"]
+            )),
+            ("duplicate declared page", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                pageSet: ["https://21.dev/", "https://21.dev/"]
+            )),
+            ("CrUX row outside origins", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://docs.21.dev"],
+                fieldData: VitalsBaseline.FieldData(crux: [crux])
+            )),
+            ("duplicate CrUX population", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                fieldData: VitalsBaseline.FieldData(crux: [crux, crux])
+            )),
+            ("edge row outside origin hosts", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://docs.21.dev"],
+                fieldData: VitalsBaseline.FieldData(edgeTtfb: [edge])
+            )),
+            ("duplicate edge host", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                fieldData: VitalsBaseline.FieldData(edgeTtfb: [edge, edge])
+            )),
+            ("Observatory row outside pageSet", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://docs.21.dev"],
+                lab: VitalsBaseline.Lab(observatory: [observatory]),
+                pageSet: ["https://docs.21.dev/"]
+            )),
+            ("duplicate Observatory page", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                lab: VitalsBaseline.Lab(observatory: [observatory, observatory]),
+                pageSet: ["https://21.dev/"]
+            )),
+            ("PageSpeed row outside pageSet", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://docs.21.dev"],
+                lab: VitalsBaseline.Lab(pagespeed: [pagespeed]),
+                pageSet: ["https://docs.21.dev/"]
+            )),
+            ("duplicate PageSpeed page", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                lab: VitalsBaseline.Lab(pagespeed: [pagespeed, pagespeed]),
+                pageSet: ["https://21.dev/"]
+            )),
+            ("pageSet entry outside declared origins", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                pageSet: ["https://docs.21.dev/"]
+            )),
+            ("pageSet entry on the wrong scheme of a declared host", VitalsBaseline(
+                generatedAt: date, status: .partial,
+                origins: ["https://21.dev"],
+                pageSet: ["http://21.dev/"]
+            )),
+        ]
+
+        for (name, baseline) in cases {
+            #expect(throws: EncodingError.self, "\(name) must not encode") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+
+        let valid = VitalsBaseline(
+            generatedAt: date, status: .partial,
+            origins: ["https://21.dev"],
+            fieldData: VitalsBaseline.FieldData(crux: [crux], edgeTtfb: [edge]),
+            lab: VitalsBaseline.Lab(observatory: [observatory], pagespeed: [pagespeed]),
+            pageSet: ["https://21.dev/"]
+        )
+        let validData = try VitalsJSON.encoder.encode(valid)
+        var object = try #require(JSONSerialization.jsonObject(with: validData) as? [String: Any])
+        object["pageSet"] = []
+        let corrupted = try JSONSerialization.data(withJSONObject: object)
+        #expect(throws: DecodingError.self) {
+            _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: corrupted)
+        }
+    }
+
+    @Test("a complete baseline covers every requested target")
+    func completeBaselineRequiresRowsForEveryRequestedTarget() throws {
+        let date = Date(timeIntervalSince1970: 1_763_500_000)
+        let incomplete = VitalsBaseline(
+            generatedAt: date,
+            status: .complete,
+            origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"]
+        )
+
+        #expect(throws: EncodingError.self) {
+            _ = try VitalsJSON.encoder.encode(incomplete)
+        }
+
+        let valid = VitalsBaseline(
+            generatedAt: date,
+            status: .complete,
+            origins: ["https://21.dev"],
+            fieldData: VitalsBaseline.FieldData(
+                crux: [
+                    CruxOriginResult(origin: "https://21.dev", formFactor: .all, status: .insufficient, detail: "no record"),
+                    CruxOriginResult(origin: "https://21.dev", formFactor: .phone, status: .insufficient, detail: "no record"),
+                    CruxOriginResult(origin: "https://21.dev", formFactor: .desktop, status: .insufficient, detail: "no record"),
+                ],
+                edgeTtfb: [EdgeTtfbResult(host: "21.dev", status: .unavailable, detail: "plan-gated")]
+            ),
+            lab: VitalsBaseline.Lab(
+                observatory: [ObservatoryPageResult(
+                    url: "https://21.dev/", testId: "test-1", region: "us-central1", error: nil,
+                    mobile: .metrics(LabMetrics(lcpMs: 1_000)),
+                    desktop: .metrics(LabMetrics(lcpMs: 900))
+                )],
+                pagespeed: [PageLabResult(
+                    url: "https://21.dev/",
+                    mobile: PageSpeedFormFactorResult(
+                        targetSampleCount: 1,
+                        samples: [PageSpeedRunEvidence(
+                            analysisTimestamp: "2026-12-10T12:00:00Z",
+                            metrics: LabMetrics(lcpMs: 1_000)
+                        )]
+                    ),
+                    desktop: PageSpeedFormFactorResult(
+                        targetSampleCount: 1,
+                        samples: [PageSpeedRunEvidence(
+                            analysisTimestamp: "2026-12-10T12:00:10Z",
+                            metrics: LabMetrics(lcpMs: 900)
+                        )]
+                    )
+                )]
+            ),
+            pageSet: ["https://21.dev/"]
+        )
+        #expect(try VitalsJSON.decoder.decode(
+            VitalsBaseline.self,
+            from: VitalsJSON.encoder.encode(valid)
+        ) == valid)
+    }
+
+    @Test("a complete baseline cannot carry hard measurement errors")
+    func completeBaselineRejectsErrorRows() throws {
+        let date = Date(timeIntervalSince1970: 1_763_500_000)
+        let sufficientCrux = [
+            CruxOriginResult(origin: "https://21.dev", formFactor: .all, status: .insufficient, detail: "no record"),
+            CruxOriginResult(origin: "https://21.dev", formFactor: .phone, status: .insufficient, detail: "no record"),
+            CruxOriginResult(origin: "https://21.dev", formFactor: .desktop, status: .insufficient, detail: "no record"),
+        ]
+        let edge = EdgeTtfbResult(host: "21.dev", status: .unavailable, detail: "plan-gated")
+        let validObservatory = ObservatoryPageResult(
+            url: "https://21.dev/", testId: "test-1", region: "us-central1", error: nil,
+            mobile: .metrics(LabMetrics(lcpMs: 1_000)),
+            desktop: .metrics(LabMetrics(lcpMs: 900))
+        )
+        let validPagespeed = PageLabResult(
+            url: "https://21.dev/",
+            mobile: PageSpeedFormFactorResult(
+                targetSampleCount: 1,
+                samples: [PageSpeedRunEvidence(
+                    analysisTimestamp: "2026-12-10T12:00:00Z",
+                    metrics: LabMetrics(lcpMs: 1_000)
+                )]
+            ),
+            desktop: PageSpeedFormFactorResult(
+                targetSampleCount: 1,
+                samples: [PageSpeedRunEvidence(
+                    analysisTimestamp: "2026-12-10T12:00:10Z",
+                    metrics: LabMetrics(lcpMs: 900)
+                )]
+            )
+        )
+        func baseline(
+            crux: [CruxOriginResult],
+            observatory: ObservatoryPageResult,
+            pagespeed: PageLabResult
+        ) -> VitalsBaseline {
+            VitalsBaseline(
+                generatedAt: date,
+                status: .complete,
+                origins: ["https://21.dev"],
+                fieldData: VitalsBaseline.FieldData(crux: crux, edgeTtfb: [edge]),
+                lab: VitalsBaseline.Lab(observatory: [observatory], pagespeed: [pagespeed]),
+                pageSet: ["https://21.dev/"]
+            )
+        }
+
+        let cruxError = CruxOriginResult(origin: "https://21.dev", formFactor: .all, status: .error, detail: "HTTP 500")
+        let observatoryError = ObservatoryPageResult(
+            url: "https://21.dev/", testId: nil, region: "us-central1", error: "quota exhausted",
+            mobile: .failure("quota exhausted"), desktop: .failure("quota exhausted")
+        )
+        let pagespeedError = PageLabResult(
+            url: "https://21.dev/",
+            mobile: .failure("HTTP 500", targetSampleCount: 1),
+            desktop: .failure("HTTP 500", targetSampleCount: 1)
+        )
+        let cases: [(String, VitalsBaseline)] = [
+            ("CrUX error", baseline(
+                crux: [cruxError] + sufficientCrux.dropFirst(),
+                observatory: validObservatory,
+                pagespeed: validPagespeed
+            )),
+            ("Observatory failure", baseline(
+                crux: sufficientCrux,
+                observatory: observatoryError,
+                pagespeed: validPagespeed
+            )),
+            ("PageSpeed failure", baseline(
+                crux: sufficientCrux,
+                observatory: validObservatory,
+                pagespeed: pagespeedError
+            )),
+        ]
+
+        for (name, baseline) in cases {
+            #expect(throws: EncodingError.self, "\(name) must not encode as complete") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+
+        // Positive control: the shared scaffolding with only valid rows
+        // must encode as complete — otherwise the negative cases above
+        // could be passing for an unrelated scaffolding defect.
+        let control = baseline(
+            crux: sufficientCrux,
+            observatory: validObservatory,
+            pagespeed: validPagespeed
+        )
+        #expect(try VitalsJSON.decoder.decode(
+            VitalsBaseline.self,
+            from: VitalsJSON.encoder.encode(control)
+        ) == control)
+    }
+
     @Test("a future schemaVersion is rejected, not silently read")
     func futureSchemaVersionRejected() throws {
-        let data = Data(#"{"schemaVersion": 2, "generatedAt": null, "status": "pending", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}"#.utf8)
+        let data = Data(#"{"schemaVersion": 3, "generatedAt": null, "status": "pending", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}"#.utf8)
         #expect(throws: DecodingError.self) {
             _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data)
         }

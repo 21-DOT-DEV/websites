@@ -4,22 +4,13 @@ Ordered work for [the plan](./plan.md); requirements cited as `FR-NNN` from
 [spec.md](./spec.md); rationale in [research.md](./research.md).
 
 Format: `- [ ] TNNN [P?] what lands · files`. Groups are review slices — the
-section of diff a reviewer reads in one pass. A draft implementation already
-exists as a git stash ("009-cwv-baseline: draft implementation (pending spec
-review)"); these tasks decompose it into reviewable chunks, and each slice
-lands only after the maintainer reviews the spec. A second stash —
+section of diff a reviewer reads in one pass. An old draft implementation
+remains in the git stash list, but it predates the corrected credential,
+Observatory-result, and repeated-measurement contracts; it is historical
+reference material only and must not be restored wholesale. A second stash —
 "009-cwv-baseline: convention + guide edits (held for separate commit)" —
-holds the four guide edits this spec's conventions depend on (`AGENTS.md`,
-`Development/AGENTS.md`, `Development/README.md`, `Development/constitution.md`);
-it ships as a separate maintainer commit, not part of this doc set. Reference
+holds four unrelated guide edits for a separate maintainer commit. Reference
 stashes by name via `git stash list` — indices shift as new stashes land.
-The implementation stash predates two contract corrections — Google keys
-travel in the `X-Goog-Api-Key` header
-(never `?key=` query params, which can leak into recorded error text) and
-the Keychain layer sits behind an injectable seam — and carries known
-draft-state compile errors (a `json` flag shadowing, an internal
-`readSecretFile` call, an Observatory result shape that predates the
-per-form-factor `{metrics, error}` contract); apply all on restore.
 Tests ride with their code (red → green per constitution II).
 
 ## The spec itself — ships as one coherent doc set
@@ -44,8 +35,9 @@ document set lands together — named in the PR description.)
   `PageLabResult` / `ObservatoryPageResult` / `CruxOriginResult` /
   `EdgeTtfbResult` / `VitalsBaseline` Codable types matching
   `contracts/baseline-schema.md` (FR-006); `null` for failed metrics,
-  never zero; both instruments carry per-form-factor `{metrics, error}`
-  so a failed call/report is attributable ·
+  never zero; Observatory carries per-form-factor `{metrics, error}` so a
+  failed call/report is attributable, while PSI's richer repeated-measurement
+  shape lands with T010 ·
   `Sources/UtilLib/Vitals/Models/` (one file per type)
 - [x] T004 [P] `SitemapPageSet` — `<loc>` extractor for the top-N page
   set (FR-008; same regex approach as `SitemapValidator`) ·
@@ -80,7 +72,7 @@ document set lands together — named in the PR description.)
   precedence plus couldn't-answer degradation (the env-gated
   `liveKeychainRoundTrip` check covers the `security(1)` subprocess path
   against a throwaway keychain — run with
-  `RUN_LIVE_KEYCHAIN_CHECK=1 swift test --filter liveKeychainRoundTrip`;
+  `RUN_LIVE_KEYCHAIN_CHECK=1 nocorrect swift test --filter liveKeychainRoundTrip`;
   verified: store→exists→read→delete→exists all pass; a failed `add`
   inside `security -i` can't be trusted to report its status, which is
   why `store` verifies post-write) ·
@@ -94,7 +86,9 @@ non-0600 file refused.
 - [x] T008 `ObservatoryService` — availabilities / start-test / poll
   request builders, test-result and error-envelope parsers, GraphQL
   `httpRequestsAdaptiveGroups` edge-TTFB query + parse with graceful
-  `unavailable` on plan-gated datasets (FR-001, FR-004) ·
+  `unavailable` on plan-gated datasets; per-report `jsonReportUrl`
+  provenance is preserved without treating it as an archive (FR-001,
+  FR-004) ·
   `Sources/UtilLib/Vitals/ObservatoryService.swift` +
   `ObservatoryService+EdgeAnalytics.swift`
 - [x] T009 Service tests — builders emit the wire shapes pinned in
@@ -105,18 +99,50 @@ non-0600 file refused.
 **Checkpoint:** every built request matches `contracts/api.md`; FAILED
 tests surface as per-page errors, not thrown failures.
 
-## Google services — ~170 authored lines
+## Google services — corrective repeated-measurement slice
 
-- [x] T010 `PageSpeedService` + `CruxService` — PSI `runPagespeed`
-  request/parse (lab audits + score only; `loadingExperience` ignored by
-  design) and CrUX `queryRecord` with HTTP 404 → `.insufficient`
-  (FR-002, FR-003) · `Sources/UtilLib/Vitals/GoogleVitalsServices.swift`
-- [x] T011 Tests — PSI numeric-value mapping incl. score×100; CrUX
-  available / insufficient / error / malformed paths ·
-  `Tests/UtilLibTests/Vitals/GoogleVitalsServicesTests.swift`
+- [x] T010 `PageSpeedService` + `CruxService` +
+  `PageSpeedMeasurementCoordinator` + `CruxMeasurementCoordinator` —
+  one-shot PSI parsing with structured evidence and transient/permanent
+  classification; CrUX all/phone/desktop requests with canonical-404
+  recognition, collection-period provenance, and aggregate device mix;
+  repeated-sampling artifact models; coordinator cache spacing,
+  duplicate-timestamp replacement, bounded retries, per-metric
+  upper-median aggregation, and CrUX transient-only lookup retries
+  (FR-002, FR-003). **Completion evidence: authorized live access proved
+  distinct PSI analysis timestamps without exposing credentials** (SC-003).
+  The skipped-by-default proof
+  harness is `RUN_LIVE_GOOGLE_CHECK=1 nocorrect swift test --filter
+  VitalsGoogleLiveVerificationTests` after provisioning a key ·
+  `Sources/UtilLib/Vitals/GoogleVitalsServices.swift`,
+  `Sources/UtilLib/Vitals/PageSpeedMeasurementCoordinator.swift`,
+  `Sources/UtilLib/Vitals/CruxMeasurementCoordinator.swift`,
+  `Sources/UtilLib/Vitals/MeasurementSupport.swift`,
+  `Sources/UtilLib/Vitals/ISO8601Validation.swift`,
+  `Sources/UtilLib/Vitals/Models/`
+- [x] T011 Tests — PSI provenance/metric/error parsing, zero-coverage
+  acceptance, runtime-error invalidation, timeout/cache policy; CrUX
+  available / canonical-insufficient / malformed-404 / error paths;
+  aggregation coverage and artifact invariant decoding; coordinator dedupe,
+  spacing, retry, cancellation ·
+  `Tests/UtilLibTests/Vitals/GoogleVitalsServicesTests.swift`,
+  `Tests/UtilLibTests/Vitals/GoogleVitalsEvidenceTests.swift`,
+  `Tests/UtilLibTests/Vitals/GoogleVitalsRequestTests.swift`,
+  `Tests/UtilLibTests/Vitals/GoogleVitalsCruxTests.swift`,
+  `Tests/UtilLibTests/Vitals/GoogleVitalsTimestampTests.swift`,
+  `Tests/UtilLibTests/Vitals/GoogleVitalsRuntimeErrorTests.swift`,
+  `Tests/UtilLibTests/Vitals/PageSpeedMeasurementCoordinatorTests.swift`,
+  `Tests/UtilLibTests/Vitals/PageSpeedMeasurementCoordinatorConcurrencyTests.swift`,
+  `Tests/UtilLibTests/Vitals/CruxMeasurementCoordinatorTests.swift`,
+  `Tests/UtilLibTests/Vitals/VitalsPageSpeedSamplingTests.swift`,
+  `Tests/UtilLibTests/Vitals/VitalsCruxOriginResultTests.swift`,
+  `Tests/UtilLibTests/Vitals/VitalsBaselineTests.swift`;
+  the real-network proof harness (skipped by default) lives in
+  `Tests/UtilLibTests/Vitals/GoogleVitalsLiveVerificationTests.swift`
 
-**Checkpoint:** a 404 CrUX response produces the recorded finding, not an
-exception; PSI response maps all seven `LabMetrics` fields.
+**Checkpoint:** only CrUX's canonical JSON 404 produces the recorded
+finding; timestamped partial PSI analyses contribute independently per
+metric; repeated timestamps and failed attempts remain visible in evidence.
 
 ## The report writer — ~130 authored lines
 
@@ -163,9 +189,13 @@ emits valid pending artifacts; `credentials show` prints no values.
   `Development/Roadmap/phase-3-performance-delivery-optimization.md`
 - [ ] T018 **Maintainer** — provision CF token + Google key →
   `util vitals credentials store` → `util vitals baseline` → review +
-  commit generated artifacts; the writer owns everything below the
-  GENERATED marker, including the status line — the maintainer drops the
-  "(not yet in the tree)" note above it (SC-003) ·
+  commit generated artifacts. T010's env-gated Google proof has already
+  run green — spaced PSI samples carried distinct analysis timestamps and
+  CrUX's canonical no-data shape was verified against the live service,
+  without exposing credentials — so what remains is the first full
+  credentialed baseline, the writer/CLI proof. The writer owns everything
+  below the GENERATED marker, including the status line — the maintainer
+  drops the "(not yet in the tree)" note above it (SC-003) ·
   `baseline.json`, `baseline.md`
 
 **Checkpoint:** all plan `## Tasks` tick or move to backlog; `vale` and
