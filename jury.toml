@@ -1,22 +1,23 @@
-# ai-jury panel: three devin seats plus one real Claude Code seat — the
+# ai-jury panel: three `devin -p` seats plus one real Claude Code seat — the
 # exact binary and session Xcode's coding assistant uses (see the `claude`
 # seat below). `vendor` holds a synthetic diversity token per seat — the
 # schema's vendor enum doesn't name the real providers behind the devin
-# models (KNOWN_VENDORS has no "deepseek" — that string would silently fold
-# into the generic "cli" identity and cost panel diversity), so
-# protocol-shaped labels stand in and min_vendors measures the model
-# diversity that exists. `adapter = "cli"` is the protocol that builds
+# models, so protocol-shaped labels stand in and min_vendors measures the
+# model diversity that exists. `adapter = "cli"` is the protocol that builds
 # the argv, so extra_args pass through untouched (an unlabeled-vendor seat
-# would get agy's --sandbox mangling). The `deepseek` seat points `command`
-# at devin-stdin, which pipes stdin into
-# `devin -p --prompt-file <mktemp>` so the review prompt stays off the
-# process list (CWE-214); the kimi/swe seats still pass it via argv
-# (`prompt_mode = "arg"`) — a known argv-visibility wart, not load-bearing.
-# Wrapper scripts live in-repo under .jury/bin/ and reach PATH via symlink:
+# would get agy's --sandbox mangling). Every devin seat points `command` at
+# devin-stdin, which pipes stdin into `devin -p --prompt-file <mktemp>` so
+# the review prompt stays off the process list (CWE-214; ai-jury #287 moved
+# the shipped adapters off argv for exactly this) — `devin -p` cannot read
+# its prompt from stdin, and the generic adapter's "arg" mode would put the
+# whole diff in argv. Wrapper scripts live in-repo under .jury/bin/ and
+# reach PATH via symlink:
 #   ln -sf "$PWD"/.jury/bin/{devin-stdin,xcode-claude} ~/.local/bin/
 # (jury.toml rejects cwd-relative command paths by design — #293 — so the
 # committed copies are installed once as ~/.local/bin symlinks.)
 # Reference: https://ai-jury.dev + docs/configuration.md in that repo.
+# Committed by maintainer call: the panel's seats are reviewable here
+# because changes to them show in a diff.
 
 [jury]
 rounds = 2            # ceiling; auto_depth shrinks this on small diffs
@@ -82,31 +83,35 @@ extra_args = ["--effort", "high", "--output-format", "text"]
 name = "kimi"
 vendor = "openai-compatible"
 adapter = "cli"
-command = "devin"
+command = "devin-stdin"  # canonical copy .jury/bin/devin-stdin, on PATH as a
+                         # ~/.local/bin symlink (see header). stdin →
+                         # `devin -p --prompt-file` — see header. The default
+                         # prompt_mode is "stdin", so only extra_args are
+                         # needed here.
 model = "kimi-k3-1-pro-max"  # Kimi K3.1 Pro — newer and cheaper than K3
                             # ($2/1M in vs $3) at the same top effort tier;
                             # -max is deliberate: a -high seat once ended a
                             # real review mid-investigation with no verdict
-prompt_mode = "arg"
-extra_args = ["-p", "--model", "kimi-k3-1-pro-max", "--sandbox", "--"]
+extra_args = ["--model", "kimi-k3-1-pro-max", "--sandbox"]  # no `-p` here —
+                            # devin-stdin already invokes `devin -p`; a second
+                            # --print is a hard CLI error (duplicate argument)
+
+[[agent]]
+name = "swe"
+vendor = "cli"
+adapter = "cli"
+command = "devin-stdin"
+model = "swe-2-max"
+extra_args = ["--model", "swe-2-max", "--sandbox"]  # no `-p` — see kimi
 
 [[agent]]
 name = "deepseek"
 vendor = "openai-compatible"  # NOT "deepseek" — absent from KNOWN_VENDORS,
                               # it would fold into the generic "cli" identity
 adapter = "cli"
-command = "devin-stdin"  # canonical copy .jury/bin/devin-stdin, on PATH as a
-                         # ~/.local/bin symlink (see header). stdin →
-                         # `devin -p --prompt-file` — see header
-model = "deepseek-v4-1-flash-1017-max"  # dated-snapshot ID verified against
-                                        # `devin models`; -max per the kimi note
-extra_args = ["--model", "deepseek-v4-1-flash-1017-max", "--sandbox"]
-
-[[agent]]
-name = "swe"
-vendor = "cli"
-adapter = "cli"
-command = "devin"
-model = "swe-1-7"
-prompt_mode = "arg"
-extra_args = ["-p", "--model", "swe-1-7", "--sandbox", "--"]
+command = "devin-stdin"
+model = "deepseek-v4-1-flash-1214-max"  # -max for the same reason as kimi
+                                        # above; the 1214 snapshot is the
+                                        # current V4.1 Flash pin (cheap seat:
+                                        # $0.30/$1.20 per Mtok)
+extra_args = ["--model", "deepseek-v4-1-flash-1214-max", "--sandbox"]

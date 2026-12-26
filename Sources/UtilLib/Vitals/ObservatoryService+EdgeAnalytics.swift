@@ -334,7 +334,10 @@ extension ObservatoryService {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            probeDetail = "settings probe failed: \(GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure")"
+            // The prefix and the vendor text are each bounded, but their
+            // composite can overflow the artifact's detail cap — cap the
+            // composition so the row stays encodable.
+            probeDetail = VitalsTextValidation.conciseDetail("settings probe failed: \(GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure")")
         }
         try Task.checkCancellation()
         // `availableFields` never gates; on a refused/empty query the
@@ -363,8 +366,12 @@ extension ObservatoryService {
             throw CancellationError()
         } catch {
             let failureDetail = GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure"
-            let detail = [probeDetail, failureDetail, fieldsNote]
-                .compactMap { $0 }.joined(separator: "; ")
+            // The query failure explains the unavailable row, so it leads
+            // the composite even though the settings probe failed first in
+            // time — supporting evidence follows the primary reason.
+            let detail = VitalsTextValidation.conciseDetail(
+                [failureDetail, probeDetail, fieldsNote].compactMap { $0 }.joined(separator: "; ")
+            )
             return EdgeTtfbResult(host: host, windowDays: days, status: .unavailable, detail: detail)
         }
     }
@@ -537,15 +544,18 @@ private struct EdgeTtfbZone: Decodable {
 }
 
 private extension EdgeTtfbResult {
-    /// A copy with the settings-probe note merged ahead of `detail` —
-    /// `EdgeTtfbResult`'s fields are `let`, so the merge rebuilds.
+    /// A copy with the settings-probe note merged after any existing
+    /// `detail` — the measurement outcome is the primary evidence; the
+    /// probe note is context about window resolution, and truncation
+    /// sacrifices the tail. `EdgeTtfbResult`'s fields are `let`, so the
+    /// merge rebuilds.
     func recordingProbe(_ note: String?) -> EdgeTtfbResult {
         guard let note else { return self }
         return EdgeTtfbResult(
             host: host, windowDays: windowDays, sampleCount: sampleCount, status: status,
             p50Ms: p50Ms, p95Ms: p95Ms, p99Ms: p99Ms,
             originP50Ms: originP50Ms, originP95Ms: originP95Ms, originP99Ms: originP99Ms,
-            detail: [note, detail].compactMap { $0 }.joined(separator: "; ")
+            detail: VitalsTextValidation.conciseDetail([detail, note].compactMap { $0 }.joined(separator: "; "))
         )
     }
 
@@ -557,7 +567,7 @@ private extension EdgeTtfbResult {
             host: host, windowDays: windowDays, sampleCount: sampleCount, status: status,
             p50Ms: p50Ms, p95Ms: p95Ms, p99Ms: p99Ms,
             originP50Ms: originP50Ms, originP95Ms: originP95Ms, originP99Ms: originP99Ms,
-            detail: [detail, note].compactMap { $0 }.joined(separator: "; ")
+            detail: VitalsTextValidation.conciseDetail([detail, note].compactMap { $0 }.joined(separator: "; "))
         )
     }
 }

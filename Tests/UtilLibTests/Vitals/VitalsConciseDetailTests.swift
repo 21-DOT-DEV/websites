@@ -161,4 +161,38 @@ struct VitalsConciseDetailTests {
         }
     }
 
+    @Test("control characters fail concise validation at both coding boundaries")
+    func controlCharactersRejected() throws {
+        // ANSI escapes and other control bytes are not evidence prose —
+        // pipe escaping does not neutralize them, so committed they would
+        // act on the terminal of whoever views the digest. Validation
+        // rejects them rather than trusting every consumer to strip.
+        let row = CruxOriginResult(
+            origin: "https://21.dev", formFactor: .all,
+            status: .error, detail: "failure \u{1B}[31m in red")
+        #expect(throws: EncodingError.self) {
+            _ = try VitalsJSON.encoder.encode(row)
+        }
+        let wire = #"{"origin":"https://21.dev","formFactor":"all","status":"error","detail":"failure \u001b[31m in red"}"#
+        #expect(throws: DecodingError.self) {
+            _ = try VitalsJSON.decoder.decode(CruxOriginResult.self, from: Data(wire.utf8))
+        }
+    }
+
+    @Test("vendor prose carrying control bytes is stripped to clean concise text at construction")
+    func vendorControlCharactersStrippedAtConstruction() throws {
+        // The constructor strips control bytes rather than refusing the
+        // evidence outright: the visible remnants stay in the committed
+        // text, inert in any terminal, and the row stays encodable.
+        let data = Data(#"{"errors": [{"message": "denied \u001b[31m in red"}]}"#.utf8)
+        let result = ObservatoryService.parseEdgeTtfb(
+            data: data, host: "21.dev", windowDays: 28, httpStatus: 200)
+        let detail = try #require(result.detail)
+        #expect(!detail.contains("\u{1B}"))
+        #expect(detail.contains("[31m in red"))
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(result)
+        }
+    }
+
 }

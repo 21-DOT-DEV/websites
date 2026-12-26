@@ -92,33 +92,57 @@ enum VitalsTextValidation {
     }
 
     /// Whether one value still has the schema's concise evidence form:
-    /// whitespace collapsed to a single line, no empty reason, and no more
-    /// than `maximumCharacters`. Truncation itself is lossless evidence
-    /// policy, but an artifact may not smuggle an uncollapsed diagnostic
-    /// blob into a committed detail string.
+    /// whitespace collapsed to a single line, free of control characters,
+    /// no empty reason, and no more than `maximumCharacters`. Truncation
+    /// itself is lossless evidence policy, but an artifact may not smuggle
+    /// an uncollapsed diagnostic blob into a committed detail string —
+    /// or terminal control bytes the digest's Markdown escaping does not
+    /// neutralize.
     static func isValidConciseDetail(_ value: String, maximumCharacters: Int = 240) -> Bool {
-        let normalized = value
-            .components(separatedBy: .whitespacesAndNewlines)
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
+        let normalized = collapsedSingleLine(value)
         return !normalized.isEmpty && value == normalized && value.count <= maximumCharacters
     }
 
     /// The schema's concise evidence form as a constructor: whitespace
-    /// collapsed to a single line and the text capped at `maximumCharacters`
-    /// with an ellipsis. Composition sites that embed bounded vendor prose
-    /// inside a longer sentence — a stop-cause prefix, a cell-error lead-in,
-    /// an HTTP status note — must re-cap the composite rather than trusting
-    /// the parts: two individually conformant strings concatenate into an
-    /// over-cap one, and an over-cap detail fails artifact encoding, taking
-    /// the run's whole evidence with it.
+    /// collapsed to a single line, control characters stripped, and the
+    /// text capped at `maximumCharacters` with an ellipsis. Composition
+    /// sites that embed bounded vendor prose inside a longer sentence — a
+    /// stop-cause prefix, a cell-error lead-in, an HTTP status note — must
+    /// re-cap the composite rather than trusting the parts: two
+    /// individually conformant strings concatenate into an over-cap one,
+    /// and an over-cap detail fails artifact encoding, taking the run's
+    /// whole evidence with it.
     static func conciseDetail(_ text: String, maximumCharacters: Int = 240) -> String {
-        let normalized = text
+        let normalized = collapsedSingleLine(text)
+        guard normalized.count > maximumCharacters else { return normalized }
+        return String(normalized.prefix(maximumCharacters - 1)) + "…"
+    }
+
+    /// Whether a stable identifier — a recorded gap id — is a lowercase
+    /// ASCII slug: alphanumeric segments joined by single hyphens. The
+    /// digest renders these ids verbatim in code spans, so they must carry
+    /// no whitespace, markup, or case noise.
+    static func isValidStableIdentifier(_ value: String) -> Bool {
+        guard !value.isEmpty, !value.hasPrefix("-"), !value.hasSuffix("-"), !value.contains("--") else {
+            return false
+        }
+        return value.allSatisfy { character in
+            character.isASCII && (character.isLowercase || character.isNumber || character == "-")
+        }
+    }
+
+    /// The concise normalization shared by construction and validation:
+    /// whitespace runs collapse to single spaces, and control characters —
+    /// terminal escapes, NULs, other non-printing bytes — drop out
+    /// entirely. Whitespace goes first because the collapsing already
+    /// consumes the control bytes that double as line or page breaks.
+    private static func collapsedSingleLine(_ value: String) -> String {
+        value
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        guard normalized.count > maximumCharacters else { return normalized }
-        return String(normalized.prefix(maximumCharacters - 1)) + "…"
+            .components(separatedBy: .controlCharacters)
+            .joined()
     }
 }
 

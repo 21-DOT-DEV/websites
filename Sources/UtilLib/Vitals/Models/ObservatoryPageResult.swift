@@ -103,8 +103,8 @@ public struct ObservatoryPageResult: Codable, Equatable, Sendable {
             return "observatory testId must be nonempty canonical text when present"
         }
         if let error {
-            guard !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                return "observatory page error must be nonempty when present"
+            guard VitalsTextValidation.isValidConciseDetail(error) else {
+                return "observatory page error must be nonempty concise single-line text of at most 240 characters"
             }
             guard mobile.error != nil, desktop.error != nil else {
                 return "a page-level observatory error requires both form factors to fail"
