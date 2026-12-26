@@ -1,6 +1,8 @@
 # Contract — `baseline.json` schema (v2)
 
-Machine-readable twin of `baseline.md`; emitted by `util vitals baseline`
+The machine-readable evidence record behind `baseline.md`'s human-readable
+digest — the digest summarizes medians, coverage, and spread, and links back
+here for per-sample evidence. Emitted by `util vitals baseline`
 (`--dry-run` emits `status: pending`). Not a `budget.json` — this file holds
 **measured values and their evidence**, thresholds are derived later
 (Phase 3 F8). Schema v2 replaces v1's single-attempt PSI shape with
@@ -65,8 +67,12 @@ Observatory's `mobile`/`desktop` entries carry exactly one of `metrics` or
 `error` because each form factor is a single vendor report. Observatory's
 per-page `error` records test-level failures (trigger refused, poll never
 completed); per-report `error` maps the API's `error{code,detail}` when one
-form factor fails while the other completes. `testId` is `null` on a
-refused trigger. Each report's `jsonReportUrl` encodes as explicit `null`
+form factor fails while the other completes. Both error fields are concise
+evidence text — vendor prose is whitespace-collapsed to one line, stripped
+of control characters, and capped at 240 characters before it is committed,
+and the artifact refuses to encode or decode anything looser. `testId` is
+`null` on a refused trigger. Each report's `jsonReportUrl` encodes as
+explicit `null`
 when Cloudflare omits it; the URL is retained as a vendor reference only,
 not treated as a permanent archive.
 
@@ -151,12 +157,13 @@ Rules specific to this shape:
   `runtimeError` other than the legacy `NO_ERROR` sentinel does invalidate
   that analysis (`kind: "invalid"`).
 - `metricErrors` records concise audit-level error text by artifact metric
-  key: whitespace is collapsed to one line and values are capped at 240
-  characters with an ellipsis rather than copying a diagnostic blob. Raw
-  PSI/Lighthouse JSON payloads are deliberately not committed. Failure and
-  unavailability `detail` strings follow the same rule — vendor error prose
-  is whitespace-collapsed and bounded before it is committed, so a
-  pathological diagnostic cannot turn the baseline into a raw-report archive.
+  key: whitespace is collapsed to one line, control characters are
+  stripped, and values are capped at 240 characters with an ellipsis rather
+  than copying a diagnostic blob. Raw PSI/Lighthouse JSON payloads are
+  deliberately not committed. Failure and unavailability `detail` strings
+  follow the same rule — vendor error prose is whitespace-collapsed and
+  bounded before it is committed, so a pathological diagnostic cannot turn
+  the baseline into a raw-report archive.
 - Optional provenance fields encode as explicit `null` when absent.
 
 ## General rules
@@ -182,5 +189,15 @@ Rules specific to this shape:
   Its dates are provenance and must not be replaced by local run dates.
 - `gaps` uses stable ids — `crux` (no CrUX eligibility), `gsc-cwv` (no
   Search Console API), `inp-field` (no field INP) today; new ids are added
-  as new gaps are recorded.
+  as new gaps are recorded. An id is lowercase ASCII alphanumeric segments
+  joined by single hyphens — the digest renders ids verbatim in code spans,
+  so they carry no whitespace, markup, or case noise.
+- `notes` are maintainer-authored findings: unique, nonempty, free of
+  leading or trailing whitespace. Interior line breaks are legitimate
+  multi-line prose; the digest indents continuation lines so they cannot
+  escape the bullet.
+- Concise evidence text answers operator-facing diagnostics too — the
+  pipeline keeps one copy of each vendor message, so the same collapse,
+  strip, and truncation bound what the CLI prints, not only what the
+  artifact commits.
 - New fields may be added; `schemaVersion` bumps only on breaking change.

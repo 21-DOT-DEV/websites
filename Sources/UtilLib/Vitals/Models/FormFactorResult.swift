@@ -66,11 +66,11 @@ public enum FormFactorResult: Codable, Equatable, Sendable {
         case (.some(let metrics), .none):
             self = .metrics(metrics, jsonReportUrl: jsonReportUrl)
         case (.none, .some(let error)):
-            guard !error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            guard VitalsTextValidation.isValidConciseDetail(error) else {
                 throw DecodingError.dataCorrupted(
                     DecodingError.Context(
                         codingPath: container.codingPath,
-                        debugDescription: "FormFactorResult failure requires a nonempty error reason"
+                        debugDescription: "FormFactorResult failure reason must be nonempty concise single-line text of at most 240 characters"
                     )
                 )
             }
@@ -87,10 +87,10 @@ public enum FormFactorResult: Codable, Equatable, Sendable {
 
     public func encode(to encoder: Encoder) throws {
         if case .failure(let error, _) = self,
-           error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+           !VitalsTextValidation.isValidConciseDetail(error) {
             throw EncodingError.invalidValue(self, EncodingError.Context(
                 codingPath: encoder.codingPath,
-                debugDescription: "FormFactorResult failure requires a nonempty error reason"
+                debugDescription: "FormFactorResult failure reason must be nonempty concise single-line text of at most 240 characters"
             ))
         }
         if !VitalsTextValidation.isValidOptionalCanonicalText(jsonReportUrl) {

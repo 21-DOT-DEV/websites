@@ -242,7 +242,10 @@ public enum ObservatoryService {
            nonEmpty(error.code) != nil || nonEmpty(error.detail) != nil {
             let text = [error.code, error.detail].compactMap { nonEmpty($0) }
                 .joined(separator: ": ")
-            return ReportSnapshot(state: state, error: text, jsonReportUrl: jsonReportUrl)
+            // The composite is re-capped, not trusted from its parts: the
+            // schema commits concise single-line evidence, and an uncapped
+            // vendor blob would fail artifact encoding downstream.
+            return ReportSnapshot(state: state, error: VitalsTextValidation.conciseDetail(text), jsonReportUrl: jsonReportUrl)
         }
         guard state == "COMPLETE" else {
             return ReportSnapshot(state: state, jsonReportUrl: jsonReportUrl)
@@ -415,7 +418,7 @@ private struct RESTEnvelope<Payload: Decodable>: Decodable {
                 .compactMap { ObservatoryService.nonEmpty($0) }.joined(separator: ": ")
             return text.isEmpty ? nil : text
         }.joined(separator: "; ")
-        return text.isEmpty ? "HTTP \(status)" : text
+        return text.isEmpty ? "HTTP \(status)" : VitalsTextValidation.conciseDetail(text)
     }
 }
 

@@ -159,4 +159,26 @@ struct VitalsFormFactorResultTests {
         }
     }
 
+    @Test("failure reasons must be concise single-line evidence text")
+    func uncollapsedFailureReasonRejected() throws {
+        let invalid = [
+            "line one\nline two",
+            "windows\r\nbreak",
+            "double  space",
+            String(repeating: "x", count: 241),
+        ]
+        for reason in invalid {
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(FormFactorResult.failure(reason))
+            }
+        }
+        for reason in invalid {
+            let object: [String: Any] = ["metrics": NSNull(), "error": reason, "jsonReportUrl": NSNull()]
+            let data = try JSONSerialization.data(withJSONObject: object)
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(FormFactorResult.self, from: data)
+            }
+        }
+    }
+
 }

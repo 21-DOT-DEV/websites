@@ -403,4 +403,43 @@ struct VitalsObservatoryParserTests {
             try ObservatoryService.parseDatasetSettings(data: garbage)
         }
     }
+
+    @Test("a FAILED report's vendor detail is collapsed to one concise line")
+    func failedReportDetailCollapsed() throws {
+        let data = Data(#"""
+        {"success": true, "result": {
+          "id": "t5",
+          "mobileReport": {"state": "FAILED",
+                           "error": {"code": "NOT_REACHABLE", "detail": "first line\nsecond line   spaced"}},
+          "desktopReport": {"state": "COMPLETE", "lcp": 700.0, "performanceScore": 99}
+        }, "errors": []}
+        """#.utf8)
+        let result = try ObservatoryService.parseTestResult(data: data)
+        #expect(result.mobile.error == "NOT_REACHABLE: first line second line spaced")
+    }
+
+    @Test("a pathological vendor detail is capped rather than committed whole")
+    func failedReportDetailCapped() throws {
+        let detail = String(repeating: "d", count: 400)
+        let json = "{\"success\": true, \"result\": {\"id\": \"t6\", \"mobileReport\": {\"state\": \"FAILED\", \"error\": {\"code\": \"ERR\", \"detail\": \"\(detail)\"}}, \"desktopReport\": {\"state\": \"COMPLETE\", \"lcp\": 700.0, \"performanceScore\": 99}}, \"errors\": []}"
+        let result = try ObservatoryService.parseTestResult(data: Data(json.utf8))
+        let error = try #require(result.mobile.error)
+        #expect(error.count == 240)
+        #expect(error.hasSuffix("…"))
+    }
+
+    @Test("an error envelope's vendor message is collapsed to one concise line")
+    func envelopeErrorCollapsed() throws {
+        let data = Data(#"""
+        {"success": false, "errors": [{"code": 9109, "message": "first line\nsecond   line"}], "messages": []}
+        """#.utf8)
+        do {
+            _ = try ObservatoryService.parseAvailabilities(data: data, httpStatus: 403)
+            Issue.record("expected apiError")
+        } catch ObservatoryError.apiError(_, let message) {
+            #expect(message == "9109: first line second line")
+        } catch {
+            Issue.record("expected apiError, got \(error)")
+        }
+    }
 }

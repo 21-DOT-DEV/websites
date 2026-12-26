@@ -213,4 +213,33 @@ struct VitalsObservatoryPageResultTests {
         }
     }
 
+    @Test("the page-level error must be concise single-line evidence text")
+    func uncollapsedPageErrorRejected() throws {
+        let invalid = ["line one\nline two", "windows\r\nbreak", String(repeating: "x", count: 241)]
+        for text in invalid {
+            let result = ObservatoryPageResult(
+                url: "https://21.dev/", testId: "abc123", region: "us-west1", error: text,
+                mobile: .failure("mobile failed"), desktop: .failure("desktop failed")
+            )
+            #expect(throws: EncodingError.self) {
+                _ = try VitalsJSON.encoder.encode(result)
+            }
+        }
+
+        let validFailure = ObservatoryPageResult(
+            url: "https://21.dev/", testId: "abc123", region: "us-west1", error: "poll timed out",
+            mobile: .failure("mobile failed"), desktop: .failure("desktop failed")
+        )
+        let validData = try VitalsJSON.encoder.encode(validFailure)
+        let validPayload = try #require(JSONSerialization.jsonObject(with: validData) as? [String: Any])
+        for text in invalid {
+            var mutated = validPayload
+            mutated["error"] = text
+            let data = try JSONSerialization.data(withJSONObject: mutated)
+            #expect(throws: DecodingError.self) {
+                _ = try VitalsJSON.decoder.decode(ObservatoryPageResult.self, from: data)
+            }
+        }
+    }
+
 }

@@ -144,16 +144,22 @@ tests surface as per-page errors, not thrown failures.
 finding; timestamped partial PSI analyses contribute independently per
 metric; repeated timestamps and failed attempts remain visible in evidence.
 
-## The report writer — ~130 authored lines
+## The report writer — ~400 authored lines
 
-- [ ] T012 `BaselineReportWriter` — deterministic JSON (sorted keys,
-  ISO8601 date) and the `baseline.md` generated-section body below the
-  `<!-- GENERATED -->` marker, preserving the maintainer fields above it
-  (FR-006, FR-007); pending body when no data ·
+- [x] T012 `BaselineReportWriter` — deterministic JSON (sorted keys,
+  ISO8601 date) and the `baseline.md` generated-section body, spliced
+  below the marker — a column-one line starting with `<!-- GENERATED`
+  plus a space and ending with `-->`; exactly one required, zero or
+  several are errors — preserving everything through the marker line
+  byte for byte (FR-006, FR-007); pending body when no data; pure
+  strings in/out with the seed template as a constant, file handling
+  deferred to T014's separate type ·
   `Sources/UtilLib/Vitals/BaselineReportWriter.swift`
-- [ ] T013 Writer tests — deterministic output across runs, populated
+- [x] T013 Writer tests — deterministic output across runs, populated
   tables, pending body, marker splicing preserves the maintainer top ·
-  `Tests/UtilLibTests/Vitals/BaselineReportWriterTests.swift`
+  `Tests/UtilLibTests/Vitals/BaselineReportWriterTests.swift`,
+  `Tests/UtilLibTests/Vitals/BaselineReportWriterSpliceTests.swift`,
+  `Tests/UtilLibTests/Vitals/BaselineReportWriterTestSupport.swift`
 
 **Checkpoint:** rendered output reproduces `contracts/baseline-schema.md`;
 maintainer-maintained `baseline.md` fields survive regeneration.
@@ -163,8 +169,22 @@ maintainer-maintained `baseline.md` fields survive regeneration.
 - [ ] T014 `VitalsCommand` (`baseline` subcommand) + `Util.swift`
   registration — `--site`/`--url`/`--max-pages`/`--region`/`--out-dir`/
   `--…-file`/`--dry-run`/`--json`; secrets via `--from-file`/stdin, never
-  arguments (FR-005–FR-008) · `Sources/util/Commands/VitalsCommand.swift`,
-  `Sources/util/Util.swift`
+  arguments (FR-005–FR-008). Artifact file handling lives in a separate
+  UtilLib type per ADR 0004, not in `VitalsCommand.swift` — it covers the
+  output-folder existence check (a missing folder is an error), seeding
+  a missing `baseline.md` in an existing folder from
+  `BaselineReportWriter.seedTemplate` with a printed notice, `--dry-run`
+  refusal to overwrite non-pending artifacts plus refusal when the
+  existing `baseline.json` can't be decoded, and the atomic writes —
+  `baseline.json` first, then `baseline.md`, reporting `baseline.md` as
+  out of date if the second write fails; every file check runs before
+  any network call. Error and note composition follows the schema's
+  concise-evidence rule: page-level Observatory errors pass through
+  `conciseDetail` *after* any prefix is added — the composite is re-capped,
+  tested with a 240-character vendor message — and any note built from
+  vendor text passes through `conciseDetail` ·
+  `Sources/util/Commands/VitalsCommand.swift`,
+  `Sources/util/Util.swift`, `Sources/UtilLib/Vitals/BaselineArtifactFiles.swift`
 - [ ] T015 `credentials store|show|delete` subcommands — separate file,
   `show` masks values; deleting one store leaves any copy in the other
   still resolving, and storing to the file is shadowed by a stale

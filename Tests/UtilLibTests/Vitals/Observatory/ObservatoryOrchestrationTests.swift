@@ -137,6 +137,92 @@ struct VitalsObservatoryOrchestrationTests {
         #expect(queryResult.detail?.isEmpty == false)
     }
 
+    @Test("a probe note joined with a capped vendor detail stays within the artifact's detail cap")
+    func joinedDetailStaysWithinCap() async throws {
+        // The probe note and the GraphQL-error detail are each bounded,
+        // but their composite can overflow the artifact's 240-character
+        // cap — and an over-cap detail fails artifact encoding, taking the
+        // run's whole evidence with it.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueueFailure(URLError(.cancelled))
+        let longMessage = String(repeating: "m", count: 400)
+        StubURLProtocol.enqueue(200, "{\"data\": null, \"errors\": [{\"message\": \"" + longMessage + "\"}]}")
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .unavailable)
+        let detail = try #require(result.detail)
+        #expect(detail.count <= 240)
+        // The refusal the row exists to record leads the composite; when
+        // the cap saturates, truncation sacrifices the probe note — window
+        // context — ahead of it.
+        #expect(detail.hasPrefix(String(repeating: "m", count: 100)))
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(result)
+        }
+    }
+
+    @Test("the probe note follows the primary detail even when its own text saturates the cap")
+    func probeNoteFollowsPrimaryDetail() async throws {
+        // The measurement outcome is the primary evidence; the settings-
+        // probe note is context about window resolution. A probe failure
+        // prepended ahead of a short refusal would eat the whole detail
+        // cap and hide the reason the row is unavailable.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueueFailure(VerboseTransportError.make( String(repeating: "p", count: 300)))
+        StubURLProtocol.enqueue(200, #"{"data": {"viewer": {"zones": [{"httpRequestsAdaptiveGroups": []}]}}}"#)
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .unavailable)
+        let detail = try #require(result.detail)
+        #expect(detail.count <= 240)
+        #expect(detail.hasPrefix("no data"))
+        #expect(detail.contains("settings probe failed"))
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(result)
+        }
+    }
+
+    @Test("the plan-fields note follows the primary detail when the query refuses")
+    func fieldsNoteFollowsPrimaryDetail() async throws {
+        // The same priority order governs the plan-fields note: refusal
+        // text first, supporting evidence after.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueue(200, #"""
+        {"data": {"viewer": {"zones": [{"settings": {"httpRequestsAdaptiveGroups":
+          {"enabled": true, "availableFields": ["avg_edgeTimeToFirstByteMs"],
+           "maxDuration": 259200, "notOlderThan": 2592000}}}]}}}
+        """#)
+        StubURLProtocol.enqueue(200, "{\"data\": null, \"errors\": [{\"message\": \"" + String(repeating: "m", count: 400) + "\"}]}")
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .unavailable)
+        let detail = try #require(result.detail)
+        #expect(detail.count <= 240)
+        #expect(detail.hasPrefix(String(repeating: "m", count: 100)))
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(result)
+        }
+    }
+
+    @Test("a transport-failure composite keeps the query failure ahead of the probe note")
+    func transportFailureKeepsPrimaryFirst() async throws {
+        // Both legs failing is the catch-path join: the data-query failure
+        // explains the unavailable row, so it leads the composite even
+        // though the settings probe failed first in time.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueueFailure(VerboseTransportError.make( "probe-" + String(repeating: "p", count: 200)))
+        StubURLProtocol.enqueueFailure(VerboseTransportError.make( "query-" + String(repeating: "q", count: 200)))
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .unavailable)
+        let detail = try #require(result.detail)
+        #expect(detail.count <= 240)
+        #expect(detail.hasPrefix("query-"))
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(result)
+        }
+    }
+
     @Test("a poll response for a different test id is rejected as attribution corruption")
     func pollTestIDMismatchRejected() async {
         StubURLProtocol.reset()
@@ -306,6 +392,17 @@ private final class ObservatoryCancellationGate: @unchecked Sendable {
         self.response = nil
         lock.unlock()
         response?()
+    }
+}
+
+/// A transport failure whose description length the test controls —
+/// system `URLError` descriptions are fixed short strings, useless for
+/// exercising cap-overflow composition. `NSError` with an explicit
+/// localized description survives the URLSession error bridge, which a
+/// pure Swift `LocalizedError`'s text does not.
+private enum VerboseTransportError {
+    static func make(_ text: String) -> Error {
+        NSError(domain: "VitalsTests", code: 1, userInfo: [NSLocalizedDescriptionKey: text])
     }
 }
 

@@ -600,6 +600,67 @@ struct VitalsBaselineTests {
         ) == control)
     }
 
+    @Test("gap identifiers are lowercase ASCII slugs — anything looser fails both coding boundaries")
+    func gapIdentifiersMustBeSlugs() throws {
+        // Gap ids render verbatim inside the digest's code spans and join
+        // the committed artifact's stable vocabulary, so the model pins
+        // their shape: lowercase alphanumeric segments joined by single
+        // hyphens. A looser id could carry an interior line break — a
+        // column-one marker in waiting — or a backtick ending the span.
+        for invalid in [
+            "Crux",                        // case noise
+            "crux field",                  // whitespace
+            "crux\r\ninjected",            // interior line break
+            "x\n<!-- GENERATED -->\ny",    // a marker in waiting
+            "cr`ux",                       // ends the digest's code span
+            "-crux", "crux-", "crux--in--field", // hyphen edges and doubles
+            "",
+        ] {
+            let baseline = VitalsBaseline(status: .pending, origins: ["https://21.dev"], gaps: [invalid])
+            #expect(throws: EncodingError.self, "gap id '\(invalid)' must not encode") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+        // The committed vocabulary — lowercase slugs, digits included —
+        // round-trips untouched.
+        let valid = VitalsBaseline(
+            status: .pending, origins: ["https://21.dev"],
+            gaps: ["crux", "gsc-cwv", "inp-field", "http2"])
+        let data = try VitalsJSON.encoder.encode(valid)
+        #expect(try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data) == valid)
+        // Decoding rejects what encoding refuses — the rule is symmetric.
+        let wire = Data("""
+        {"schemaVersion": 2, "generatedAt": null, "status": "pending", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": ["Crux"], "notes": []}
+        """.utf8)
+        #expect(throws: DecodingError.self) {
+            _ = try VitalsJSON.decoder.decode(VitalsBaseline.self, from: wire)
+        }
+    }
+
+    @Test("notes are unique nonempty findings without ragged edges")
+    func notesMustBeNonemptyUniqueCanonical() throws {
+        // Notes are maintainer-authored free text — interior line breaks
+        // are legitimate multi-line prose — but an empty note renders a
+        // degenerate bullet and a duplicate is a copy-paste error, so the
+        // artifact refuses both at the boundary.
+        for (name, notes) in [
+            ("leading or trailing whitespace", [" trailing"]),
+            ("empty", [""]),
+            ("whitespace-only", ["  \n "]),
+            ("duplicate", ["same finding", "same finding"]),
+        ] {
+            let baseline = VitalsBaseline(status: .pending, notes: notes)
+            #expect(throws: EncodingError.self, "\(name) notes must not encode") {
+                _ = try VitalsJSON.encoder.encode(baseline)
+            }
+        }
+        // Interior line breaks stay legal — multi-line notes are deliberate.
+        let multiLine = VitalsBaseline(status: .pending, notes: ["first\nsecond"])
+        #expect(throws: Never.self) {
+            _ = try VitalsJSON.encoder.encode(multiLine)
+        }
+    }
+
     @Test("a future schemaVersion is rejected, not silently read")
     func futureSchemaVersionRejected() throws {
         let data = Data(#"{"schemaVersion": 3, "generatedAt": null, "status": "pending", "origins": [], "fieldData": {"crux": [], "edgeTtfb": []}, "lab": {"observatory": [], "pagespeed": []}, "pageSet": [], "gaps": [], "notes": []}"#.utf8)

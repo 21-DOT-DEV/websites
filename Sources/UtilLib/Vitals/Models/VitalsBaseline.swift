@@ -219,9 +219,13 @@ public struct VitalsBaseline: Codable, Equatable, Sendable {
         guard Set(pageSet).count == pageSet.count else {
             return "baseline pageSet entries must not contain duplicates"
         }
-        guard gaps.allSatisfy(VitalsTextValidation.isValidRequiredCanonicalText),
+        guard gaps.allSatisfy(VitalsTextValidation.isValidStableIdentifier),
               Set(gaps).count == gaps.count else {
-            return "baseline gaps must be unique nonempty stable identifiers"
+            return "baseline gaps must be unique stable identifiers — lowercase ASCII alphanumeric segments joined by single hyphens"
+        }
+        guard notes.allSatisfy(VitalsTextValidation.isValidRequiredCanonicalText),
+              Set(notes).count == notes.count else {
+            return "baseline notes must be unique nonempty findings without leading or trailing whitespace"
         }
 
         // Rows are scoped evidence, not independent assertions: a row that
