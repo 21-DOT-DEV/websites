@@ -133,14 +133,75 @@ public struct LabMetricCoverage: Codable, Equatable, Sendable {
     }
 }
 
+/// Shared exact-evidence comparison for PSI samples. A timestamp-changing
+/// cache replay cannot be distinguished from an extraordinarily stable page,
+/// so exact repetition is conservatively counted once. Comparison requires
+/// at least one high-precision timing metric; two empty or coarse-only
+/// results do not prove a replay.
+package enum PageSpeedEvidenceDistinctness {
+    /// Whether the evidence carries any timing precise enough to make an
+    /// exact repeat suspicious: LCP, TBT, FCP, Speed Index, or TTFB. CLS
+    /// and the integer performance score are deliberately insufficient on
+    /// their own because genuine independent runs can share them commonly.
+    static func hasComparableTimings(_ evidence: PageSpeedRunEvidence) -> Bool {
+        evidence.metrics.lcpMs != nil
+            || evidence.metrics.tbtMs != nil
+            || evidence.metrics.fcpMs != nil
+            || evidence.metrics.speedIndexMs != nil
+            || evidence.metrics.ttfbMs != nil
+    }
+
+    /// Whether two evidence rows are identical in every retained field
+    /// except `analysisTimestamp`.
+    package static func sameEvidenceApartFromTimestamp(
+        _ lhs: PageSpeedRunEvidence,
+        _ rhs: PageSpeedRunEvidence
+    ) -> Bool {
+        lhs.lighthouseVersion == rhs.lighthouseVersion
+            && lhs.finalDisplayedUrl == rhs.finalDisplayedUrl
+            && lhs.userAgent == rhs.userAgent
+            && lhs.benchmarkIndex == rhs.benchmarkIndex
+            && lhs.warnings == rhs.warnings
+            && lhs.metrics == rhs.metrics
+            && lhs.metricErrors == rhs.metricErrors
+    }
+
+    /// The timestamp of the first accepted sample whose evidence exactly
+    /// matches `evidence` apart from the timestamp, or `nil` when the check
+    /// is inapplicable or no match exists.
+    static func matchingSampleTimestamp(
+        for evidence: PageSpeedRunEvidence,
+        among samples: [PageSpeedRunEvidence]
+    ) -> String? {
+        guard hasComparableTimings(evidence) else { return nil }
+        return samples.first { sample in
+            hasComparableTimings(sample) && sameEvidenceApartFromTimestamp(sample, evidence)
+        }?.analysisTimestamp
+    }
+
+    /// Whether a retained sample list already violates exact-evidence
+    /// distinctness. Models enforce this in addition to timestamp uniqueness
+    /// so a hand-written artifact cannot strengthen replayed evidence.
+    static func containsExactEvidenceDuplicate(_ samples: [PageSpeedRunEvidence]) -> Bool {
+        for (index, sample) in samples.enumerated() {
+            guard hasComparableTimings(sample) else { continue }
+            for earlier in samples[..<index] where hasComparableTimings(earlier) {
+                if sameEvidenceApartFromTimestamp(earlier, sample) { return true }
+            }
+        }
+        return false
+    }
+}
+
 /// Structured evidence for one distinct, non-fatal PSI analysis.
 ///
 /// This intentionally stores the measurements and concise provenance needed
 /// to audit the baseline, not Lighthouse's large raw report payload.
 public struct PageSpeedRunEvidence: Codable, Equatable, Sendable {
     /// PSI's analysis timestamp (`analysisUTCTimestamp`, with Lighthouse's
-    /// `fetchTime` as the compatibility fallback). This is the distinctness
-    /// key used to detect PSI's server-side response cache.
+    /// `fetchTime` as the compatibility fallback). Timestamp uniqueness is
+    /// necessary but not sufficient: exact repetition of every other retained
+    /// field is cache-replay evidence when timing values exist to compare.
     public let analysisTimestamp: String
     /// Lighthouse version reported inside the result, when present.
     public let lighthouseVersion: String?
@@ -295,8 +356,10 @@ public struct PageSpeedRejectedAttempt: Codable, Equatable, Sendable {
 
     /// Rejection categories needed to audit sampling integrity.
     public enum Kind: String, Codable, Sendable {
-        /// PSI returned the same analysis timestamp again, so the response
-        /// was cache evidence rather than a distinct measurement.
+        /// PSI returned the same analysis timestamp again, or returned a new
+        /// timestamp over byte-identical retained evidence when timings exist
+        /// to compare. Either shape is cache-replay evidence rather than a
+        /// distinct measurement.
         case duplicate
         /// A Lighthouse analysis was fatal or lacked the metadata required
         /// to trust it as a measurement sample.
@@ -497,6 +560,9 @@ public struct PageSpeedFormFactorResult: Codable, Equatable, Sendable {
               Set(distinctnessKeys).count == distinctnessKeys.count else {
             throw corrupt("retained samples must carry nonempty distinct ISO8601 analysis timestamps")
         }
+        guard !PageSpeedEvidenceDistinctness.containsExactEvidenceDuplicate(samples) else {
+            throw corrupt("retained samples must not exactly repeat non-timestamp evidence")
+        }
         guard rejectedAttempts.allSatisfy({
             $0.analysisTimestamp.map(VitalsISO8601.isValidTimestamp) != false
         }) else {
@@ -551,6 +617,9 @@ public struct PageSpeedFormFactorResult: Codable, Equatable, Sendable {
         guard timestamps.allSatisfy({ !$0.isEmpty && VitalsISO8601.isValidTimestamp($0) }),
               Set(distinctnessKeys).count == distinctnessKeys.count else {
             throw invalid("retained samples must carry nonempty distinct ISO8601 analysis timestamps")
+        }
+        guard !PageSpeedEvidenceDistinctness.containsExactEvidenceDuplicate(samples) else {
+            throw invalid("retained samples must not exactly repeat non-timestamp evidence")
         }
         guard rejectedAttempts.allSatisfy({
             $0.analysisTimestamp.map(VitalsISO8601.isValidTimestamp) != false

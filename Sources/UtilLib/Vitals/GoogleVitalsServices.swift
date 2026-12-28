@@ -54,7 +54,7 @@ public enum RejectionClass: String, Sendable, Equatable {
 public enum PageSpeedAttemptOutcome: Equatable, Sendable {
     /// A timestamped, non-fatal Lighthouse analysis that may contribute
     /// whatever finite metric values it validly produced. The coordinator —
-    /// not this one-shot outcome — proves timestamp distinctness.
+    /// not this one-shot outcome — proves timestamp and exact-evidence distinctness.
     case sample(PageSpeedRunEvidence)
     /// The attempt was rejected. A non-`permanent` classification means a
     /// bounded retry may be worthwhile; it never means success is guaranteed.

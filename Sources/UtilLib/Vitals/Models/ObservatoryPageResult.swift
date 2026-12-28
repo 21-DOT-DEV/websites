@@ -14,14 +14,15 @@ import Foundation
 /// single test, plus the test-level attribution the per-report shape
 /// can't carry.
 ///
-/// A refused trigger sets `testId` to `null` (a refused `POST` returns no
-/// `result.id`); a test that starts but never completes keeps its `testId`
+/// A refused trigger — or a test the availability preflight forbade
+/// triggering — sets `testId` to `null`; a test that starts but never
+/// completes keeps its `testId`
 /// and records the poll failure in `error`. Either way `error` records
 /// the reason and both form factors are `.failure`.
 public struct ObservatoryPageResult: Codable, Equatable, Sendable {
     /// The URL the test targeted.
     public let url: String
-    /// `null` when the trigger was refused.
+    /// `null` when no trigger was accepted.
     public let testId: String?
     /// The region the test ran (or was requested) in.
     public let region: String
@@ -37,7 +38,7 @@ public struct ObservatoryPageResult: Codable, Equatable, Sendable {
         case url, testId, region, error, mobile, desktop
     }
 
-    /// Creates a result; a refused trigger passes `testId: nil`, the page-
+    /// Creates a result; an untriggered or refused test passes `testId: nil`, the page-
     /// level `error`, and `.failure` for both form factors.
     public init(
         url: String,
@@ -94,7 +95,7 @@ public struct ObservatoryPageResult: Codable, Equatable, Sendable {
     /// The first attribution-invariant violation, if any.
     private var validationFailure: String? {
         guard VitalsURLValidation.isValidHTTPURL(url) else {
-            return "observatory page url must be an absolute HTTP(S) URL without userinfo"
+            return "observatory page url must be an absolute HTTP(S) URL without userinfo or fragment"
         }
         guard VitalsTextValidation.isValidRequiredCanonicalText(region) else {
             return "observatory page region must be nonempty canonical text"

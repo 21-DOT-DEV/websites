@@ -52,8 +52,9 @@ public enum SitemapPageSet {
     /// sitemaps need not list it (the docs site's does not). Any sitemap
     /// yielding no page URLs degrades to `[fallbackOrigin]` rather than
     /// erroring — absent or unreadable file (`nil`), an empty `<urlset>`,
-    /// or a sitemap index. The baseline records gaps; it does not fail on
-    /// them.
+    /// or a sitemap index. This primitive intentionally does not own the
+    /// strict-or-fallback policy; ``BaselineScope`` decides whether that
+    /// degradation is an authoritative-run error or a recorded narrowing.
     ///
     /// - Parameters:
     ///   - sitemapXML: The sitemap file's contents, or `nil` when the file is absent or unreadable
@@ -69,17 +70,16 @@ public enum SitemapPageSet {
         guard let sitemapXML else { return [fallbackOrigin] }
         var seen = Set<String>()
         let ordered = ([fallbackOrigin] + extractURLs(from: sitemapXML))
-            .filter { seen.insert(dedupKey($0, fallbackOrigin: fallbackOrigin)).inserted }
+            .filter { seen.insert(dedupKey($0)).inserted }
         return Array(ordered.prefix(maxPages))
     }
 
-    /// Dedup key — only the origin root's empty-path and `/` spellings name
-    /// the same page. Away from the root a trailing slash remains part of the
-    /// measured URL spelling; collapsing it could silently drop a distinct
-    /// sitemap entry. Exact duplicates still collapse through their unchanged
-    /// key.
-    private static func dedupKey(_ url: String, fallbackOrigin: String) -> String {
-        let root = fallbackOrigin.hasSuffix("/") ? String(fallbackOrigin.dropLast()) : fallbackOrigin
-        return url == root || url == root + "/" ? root : url
+    /// Dedup key — authority case and default-port spelling normalize away,
+    /// and the origin root's empty-path and `/` spellings name the same page.
+    /// Away from the root a trailing slash remains part of the measured URL
+    /// spelling; collapsing it could silently drop a distinct sitemap entry.
+    /// Exact duplicates likewise collapse through their unchanged key.
+    private static func dedupKey(_ url: String) -> String {
+        VitalsURLValidation.canonicalHTTPPageKey(url) ?? url
     }
 }

@@ -68,7 +68,7 @@ public enum BaselineReportWriter {
     public static let seedTemplate = """
     # CWV baseline — recorded observation
 
-    Regenerate with `swift run util vitals baseline`. Do not edit by
+    Regenerate with `nocorrect swift run util vitals baseline`. Do not edit by
     hand below the GENERATED marker — the writer owns everything below it;
     maintainer-maintained fields live above the marker.
 
@@ -121,9 +121,30 @@ public enum BaselineReportWriter {
         line.hasPrefix("<!-- GENERATED ") && line.hasSuffix("-->")
     }
 
+    /// Validates maintainer Markdown before a long measurement run starts.
+    /// The same marker and carriage-return rules are enforced again during
+    /// rendering; this preflight exists so a broken file fails before
+    /// credentials or network work rather than hours later.
+    public static func validateExistingMarkdown(_ existing: String) throws {
+        _ = try markerEnd(in: existing)
+    }
+
     /// Splices `body` below the single marker line, preserving everything
     /// through the marker byte for byte and replacing everything below it.
     private static func splice(body: String, into existing: String) throws -> String {
+        let markerEnd = try markerEnd(in: existing)
+        var prefix = String(existing[existing.startIndex..<markerEnd])
+        if !prefix.hasSuffix("\n") {
+            // A truncated file ending exactly at the marker still needs the
+            // line terminator so the splice stays idempotent.
+            prefix += "\n"
+        }
+        return prefix + body
+    }
+
+    /// The index immediately after the single valid marker line, including
+    /// its newline when present.
+    private static func markerEnd(in existing: String) throws -> String.Index {
         // Byte-level, like the generated-body scan: a pair-wise search
         // would miss lone carriage returns, whose lines the scan below
         // cannot split — and whose bytes byte-preservation would carry
@@ -152,14 +173,7 @@ public enum BaselineReportWriter {
         guard markerLines.count == 1 else {
             throw BaselineReportWriterError.multipleMarkers(lineNumbers: markerLines.map(\.number))
         }
-
-        var prefix = String(existing[existing.startIndex..<first.end])
-        if !prefix.hasSuffix("\n") {
-            // A truncated file ending exactly at the marker still needs the
-            // line terminator so the splice stays idempotent.
-            prefix += "\n"
-        }
-        return prefix + body
+        return first.end
     }
 
     // MARK: - Markdown body
@@ -216,8 +230,9 @@ public enum BaselineReportWriter {
         let header = """
         ## PageSpeed Insights — repeated lab measurements
 
-        Medians are upper medians over timestamp-distinct analyses, computed independently \
-        per metric. Cells read `median (coverage, min–max)` — coverage counts the finite values \
+        Medians are upper medians over distinct retained analyses, computed independently \
+        per metric. Matching results are counted once because a PSI cache replay cannot be \
+        ruled out. Cells read `median (coverage, min–max)` — coverage counts the finite values \
         behind that median against the cell's distinct-analysis target.
         """
         guard !pages.isEmpty else { return header + "\n\n*(no rows recorded)*" }

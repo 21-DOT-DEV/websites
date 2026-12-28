@@ -24,13 +24,13 @@ struct VitalsBaselineReportWriterTests {
         let baseline = VitalsBaseline(
             status: .pending,
             origins: ["https://21.dev"],
-            gaps: ["crux", "inp-field"],
+            gaps: ["gsc-cwv"],
             notes: ["run the credentialed baseline"]
         )
         let rendered = try render(baseline)
         #expect(rendered.markdown.contains("**Status: PENDING — no credentialed run yet.**"))
         #expect(rendered.markdown.contains("*(pending — no measurements yet)*"))
-        #expect(rendered.markdown.contains("- `crux`"))
+        #expect(rendered.markdown.contains("- `gsc-cwv`"))
         #expect(rendered.markdown.contains("- run the credentialed baseline"))
         // A pending artifact has no per-sample evidence to point at.
         #expect(!rendered.markdown.contains("[baseline.json](baseline.json)"))

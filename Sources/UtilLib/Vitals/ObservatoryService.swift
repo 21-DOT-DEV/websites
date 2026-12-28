@@ -21,6 +21,9 @@ public enum ObservatoryError: Error, Equatable, Sendable, LocalizedError {
     case invalidURL(String)
     /// The API returned an error envelope or HTTP failure.
     case apiError(Int, String)
+    /// Cloudflare rate-limited the request; `retryAfter` is the server's
+    /// numeric-second or HTTP-date delay when it supplied one.
+    case rateLimited(retryAfter: TimeInterval?, detail: String)
     /// A test-level operation failed end-to-end (e.g., the caller's poll
     /// loop timed out); per-report failures ride inside `ReportSnapshot`.
     case testFailed(String)
@@ -40,6 +43,7 @@ public enum ObservatoryError: Error, Equatable, Sendable, LocalizedError {
         switch self {
         case .invalidURL(let url): return "Cannot build Observatory request for URL: \(url)"
         case .apiError(let code, let msg): return "Cloudflare API error \(code): \(msg)"
+        case .rateLimited(_, let detail): return "Cloudflare API rate limited: \(detail)"
         case .testFailed(let msg): return "Observatory test failed: \(msg)"
         case .windowDaysExceedsMaximum(let days):
             return "Edge-TTFB window of \(days) days exceeds the artifact's \(EdgeTtfbResult.maximumWindowDays)-day maximum"
@@ -77,10 +81,10 @@ public struct ObservatoryAvailability: Sendable, Equatable {
 /// reported so a failed report's `error{code,detail}` stays attributable
 /// and its `jsonReportUrl` remains available as lightweight provenance.
 public struct ReportSnapshot: Sendable, Equatable {
-    /// The wire `state` — `RUNNING`/`COMPLETE`/`FAILED`, or `PENDING`
+    /// The wire `state` — `RUNNING`/`COMPLETE`/`COMPLETED`/`FAILED`, or `PENDING`
     /// when the report object is absent from the test result.
     public var state: String
-    /// Measured metrics — populated only on `COMPLETE` (any field may
+    /// Measured metrics — populated only on `COMPLETE`/`COMPLETED` (any field may
     /// still be absent). `nil` while running or on failure.
     public var metrics: LabMetrics?
     /// `"CODE: detail"` from the report's `error` object when present.
@@ -89,8 +93,9 @@ public struct ReportSnapshot: Sendable, Equatable {
     /// provenance reference, not a promise of permanent availability.
     public var jsonReportUrl: String?
 
-    /// `true` once the report can no longer change — `COMPLETE` or `FAILED`.
-    public var isTerminal: Bool { state == "COMPLETE" || state == "FAILED" }
+    /// `true` once the report can no longer change — `COMPLETE`, the older
+    /// documented `COMPLETED` spelling, or `FAILED`.
+    public var isTerminal: Bool { state == "COMPLETE" || state == "COMPLETED" || state == "FAILED" }
 
     /// Creates a report snapshot; `metrics` and `error` are mutually
     /// exclusive on the wire but independent here.
@@ -247,7 +252,7 @@ public enum ObservatoryService {
             // vendor blob would fail artifact encoding downstream.
             return ReportSnapshot(state: state, error: VitalsTextValidation.conciseDetail(text), jsonReportUrl: jsonReportUrl)
         }
-        guard state == "COMPLETE" else {
+        guard state == "COMPLETE" || state == "COMPLETED" else {
             return ReportSnapshot(state: state, jsonReportUrl: jsonReportUrl)
         }
         // The contract pins the score at 0–100 (the API's own example
@@ -266,6 +271,41 @@ public enum ObservatoryService {
                 return Int(exactly: rawScore.rounded())
             }
         ), jsonReportUrl: jsonReportUrl)
+    }
+
+    /// Throws the typed rate-limit error before endpoint-specific parsing
+    /// when Cloudflare answers HTTP 429. The response body is still used for
+    /// concise evidence, while the `Retry-After` header becomes machine-usable
+    /// retry policy for the measurement coordinator.
+    private static func throwIfRateLimited(data: Data, response: URLResponse, status: Int) throws {
+        guard status == 429 else { return }
+        let detail: String
+        if let envelope = try? JSONDecoder().decode(RESTEnvelope<EmptyRESTResult>.self, from: data) {
+            detail = envelope.errorMessage(status: status)
+        } else {
+            detail = "malformed JSON"
+        }
+        throw ObservatoryError.rateLimited(
+            retryAfter: retryAfterInterval(from: response),
+            detail: VitalsTextValidation.conciseDetail(detail)
+        )
+    }
+
+    /// Parse the standard numeric-seconds or HTTP-date `Retry-After` forms.
+    /// Invalid, negative, and already elapsed values carry no useful future
+    /// delay, so they are absent rather than negative evidence.
+    private static func retryAfterInterval(from response: URLResponse) -> TimeInterval? {
+        guard let http = response as? HTTPURLResponse,
+              let raw = http.value(forHTTPHeaderField: "Retry-After")?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else { return nil }
+        if let seconds = TimeInterval(raw), seconds >= 0 { return seconds }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        guard let date = formatter.date(from: raw) else { return nil }
+        let interval = date.timeIntervalSinceNow
+        return interval >= 0 ? interval : nil
     }
 
     // MARK: Async runners
@@ -296,7 +336,9 @@ public enum ObservatoryService {
     ) async throws -> ObservatoryAvailability {
         let request = try buildAvailabilitiesRequest(zoneID: zoneID, token: token)
         let (data, response) = try await performDataRequest(request, session: session)
-        return try parseAvailabilities(data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        try throwIfRateLimited(data: data, response: response, status: status)
+        return try parseAvailabilities(data: data, httpStatus: status)
     }
 
     /// Trigger a test; returns the new test id.
@@ -306,7 +348,9 @@ public enum ObservatoryService {
     ) async throws -> String {
         let request = try buildStartTestRequest(zoneID: zoneID, pageURL: pageURL, region: region, token: token)
         let (data, response) = try await performDataRequest(request, session: session)
-        return try parseTestID(data: data, httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        try throwIfRateLimited(data: data, response: response, status: status)
+        return try parseTestID(data: data, httpStatus: status)
     }
 
     /// Poll a test once; the caller loops until `isComplete`.
@@ -317,6 +361,7 @@ public enum ObservatoryService {
         let request = try buildGetTestRequest(zoneID: zoneID, pageURL: pageURL, testID: testID, token: token)
         let (data, response) = try await performDataRequest(request, session: session)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        try throwIfRateLimited(data: data, response: response, status: status)
         let result = try parseTestResult(data: data, httpStatus: status)
         guard result.testId == testID else {
             throw ObservatoryError.apiError(status, "poll response test id does not match the requested test")
@@ -401,6 +446,10 @@ public enum ObservatoryService {
 }
 
 // MARK: - REST wire shapes
+
+/// Empty payload used only to decode a REST error envelope when the endpoint
+/// result is irrelevant — notably HTTP 429 classification before parsing.
+private struct EmptyRESTResult: Decodable {}
 
 /// `{success, result, errors[]}` — the shared Cloudflare REST envelope,
 /// generic over the endpoint's `result` payload.

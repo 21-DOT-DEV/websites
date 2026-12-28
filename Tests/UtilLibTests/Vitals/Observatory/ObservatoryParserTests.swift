@@ -104,6 +104,22 @@ struct VitalsObservatoryParserTests {
         #expect(result.desktop.jsonReportUrl == "https://api.cloudflare.com/example/desktop.json")
     }
 
+    @Test("the older COMPLETED spelling is terminal and yields metrics")
+    func parsesCompletedSpelling() throws {
+        let data = Data(#"""
+        {"success": true, "result": {
+          "id": "t1-completed",
+          "mobileReport": {"state": "COMPLETED", "lcp": 900.0, "performanceScore": 88},
+          "desktopReport": {"state": "COMPLETED", "lcp": 600.0, "performanceScore": 95}
+        }, "errors": []}
+        """#.utf8)
+        let result = try ObservatoryService.parseTestResult(data: data)
+        #expect(result.isComplete)
+        #expect(result.mobile.isTerminal)
+        #expect(result.mobile.metrics?.lcpMs == 900)
+        #expect(result.desktop.metrics?.performanceScore == 95)
+    }
+
     @Test("a still-running report keeps the test incomplete without inventing metrics or errors")
     func parsesRunningTestResult() throws {
         let data = Data(#"""

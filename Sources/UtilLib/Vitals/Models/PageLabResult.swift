@@ -39,7 +39,7 @@ public struct PageLabResult: Codable, Equatable, Sendable {
         guard VitalsURLValidation.isValidHTTPURL(url) else {
             throw DecodingError.dataCorrupted(DecodingError.Context(
                 codingPath: container.codingPath,
-                debugDescription: "PageSpeed page url must be an absolute HTTP(S) URL without userinfo"
+                debugDescription: "PageSpeed page url must be an absolute HTTP(S) URL without userinfo or fragment"
             ))
         }
     }
@@ -48,7 +48,7 @@ public struct PageLabResult: Codable, Equatable, Sendable {
         guard VitalsURLValidation.isValidHTTPURL(url) else {
             throw EncodingError.invalidValue(url, EncodingError.Context(
                 codingPath: encoder.codingPath,
-                debugDescription: "PageSpeed page url must be an absolute HTTP(S) URL without userinfo"
+                debugDescription: "PageSpeed page url must be an absolute HTTP(S) URL without userinfo or fragment"
             ))
         }
         var container = encoder.container(keyedBy: CodingKeys.self)

@@ -34,7 +34,7 @@ struct VitalsBaselineTests {
         #expect(baseline.schemaVersion == 2)
         #expect(baseline.status == .pending)
         #expect(baseline.generatedAt == nil)
-        #expect(baseline.gaps == ["crux", "gsc-cwv", "inp-field"])
+        #expect(baseline.gaps == ["gsc-cwv"])
         #expect(baseline.fieldData.crux.isEmpty)
         #expect(baseline.lab.observatory.isEmpty)
     }
@@ -53,7 +53,12 @@ struct VitalsBaselineTests {
     @Test("generatedAt encodes as the ISO8601 string the writer produces")
     func generatedAtWireFormat() throws {
         let date = Date(timeIntervalSince1970: 1_763_500_000)
-        let object = try VitalsJSON.object(of: VitalsBaseline(generatedAt: date, status: .partial))
+        let object = try VitalsJSON.object(of: VitalsBaseline(
+            generatedAt: date,
+            status: .partial,
+            origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"]
+        ))
 
         #expect(object["generatedAt"] as? String == "2025-11-18T21:06:40Z")
     }
@@ -64,7 +69,12 @@ struct VitalsBaselineTests {
         // JSONEncoder() (no dateEncodingStrategy) must still produce the
         // contract's ISO8601 string, not a seconds-since-2001 number.
         let date = Date(timeIntervalSince1970: 1_763_500_000)
-        let data = try JSONEncoder().encode(VitalsBaseline(generatedAt: date, status: .partial))
+        let data = try JSONEncoder().encode(VitalsBaseline(
+            generatedAt: date,
+            status: .partial,
+            origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"]
+        ))
         let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
 
         #expect(object["generatedAt"] as? String == "2025-11-18T21:06:40Z")
@@ -76,7 +86,9 @@ struct VitalsBaselineTests {
         // in-memory baseline equals what a round-trip produces.
         let baseline = VitalsBaseline(
             generatedAt: Date(timeIntervalSince1970: 1_763_500_000.5),
-            status: .partial
+            status: .partial,
+            origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"]
         )
         #expect(baseline.generatedAt == Date(timeIntervalSince1970: 1_763_500_000))
 
@@ -87,14 +99,44 @@ struct VitalsBaselineTests {
 
     @Test("status encodes its wire value")
     func statusRawValues() throws {
-        for (status, wire) in [
-            (VitalsBaseline.Status.pending, "pending"),
-            (.partial, "partial"),
-            (.complete, "complete"),
+        // Object-level: the artifact's `status` key must carry the wire value,
+        // not merely round-trip — a wrong raw value paired with a matching
+        // decoder round-trips silently. The partial fixture mirrors
+        // `roundTrip`'s measured shape; the complete one is the shared
+        // artifact fixture.
+        let partial = VitalsBaseline(
+            generatedAt: Date(timeIntervalSince1970: 1_763_500_000),
+            status: .partial,
+            origins: ["https://21.dev"],
+            fieldData: VitalsBaseline.FieldData(
+                crux: [CruxOriginResult(origin: "https://21.dev", status: .insufficient, detail: "no record")],
+                edgeTtfb: [EdgeTtfbResult(host: "21.dev", status: .unavailable, detail: "plan-gated")]
+            ),
+            lab: VitalsBaseline.Lab(
+                observatory: [],
+                pagespeed: [PageLabResult(
+                    url: "https://21.dev/",
+                    mobile: PageSpeedFormFactorResult(
+                        targetSampleCount: 1,
+                        samples: [PageSpeedRunEvidence(
+                            analysisTimestamp: "2026-12-10T12:00:00Z",
+                            metrics: LabMetrics(lcpMs: 1_840)
+                        )]
+                    ),
+                    desktop: .failure("HTTP 500", targetSampleCount: 1)
+                )]
+            ),
+            pageSet: ["https://21.dev/"],
+            notes: ["edge TTFB plan-gated"]
+        )
+        for (baseline, wire) in [
+            (VitalsBaseline.pending(origins: ["https://21.dev"]), "pending"),
+            (partial, "partial"),
+            (artifactCompleteBaseline(), "complete"),
         ] {
-            let generatedAt = status == .pending ? nil : Date(timeIntervalSince1970: 1_763_500_000)
-            let object = try VitalsJSON.object(of: VitalsBaseline(generatedAt: generatedAt, status: status))
-            #expect(object["status"] as? String == wire)
+            let data = try VitalsJSON.encoder.encode(baseline)
+            let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            #expect(object["status"] as? String == wire, "status \(wire) encoded as \(object["status"] ?? "<absent>")")
         }
     }
 
@@ -302,7 +344,8 @@ struct VitalsBaselineTests {
         }
 
         let valid = try VitalsJSON.encoder.encode(VitalsBaseline(
-            status: .pending,
+            generatedAt: Date(timeIntervalSince1970: 1_763_500_000),
+            status: .partial,
             origins: ["https://21.dev"],
             pageSet: ["https://21.dev/"]
         ))
@@ -621,10 +664,13 @@ struct VitalsBaselineTests {
                 _ = try VitalsJSON.encoder.encode(baseline)
             }
         }
-        // The committed vocabulary — lowercase slugs, digits included —
-        // round-trips untouched.
+        // The measured-run vocabulary — lowercase slugs, digits included —
+        // round-trips untouched. Pending artifacts may carry only `gsc-cwv`,
+        // so this shape test uses a measured partial root.
         let valid = VitalsBaseline(
-            status: .pending, origins: ["https://21.dev"],
+            generatedAt: Date(timeIntervalSince1970: 1_763_500_000),
+            status: .partial, origins: ["https://21.dev"],
+            pageSet: ["https://21.dev/"],
             gaps: ["crux", "gsc-cwv", "inp-field", "http2"])
         let data = try VitalsJSON.encoder.encode(valid)
         #expect(try VitalsJSON.decoder.decode(VitalsBaseline.self, from: data) == valid)

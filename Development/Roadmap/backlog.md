@@ -11,13 +11,19 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   and reports success/skipped/failure accordingly. A path-filtered workflow
   cannot be required (skipped required checks stay "Pending" and block
   unrelated PRs). Advisory while the system beds in.
-- **CWV baseline live handoff** (`Specs/009`): after the CLI lands, the
-  maintainer provisions Cloudflare/Google credentials, runs the first live
+- **CWV baseline live handoff** (`Specs/009`): with the CLI now in tree,
+  the maintainer provisions Cloudflare/Google credentials, runs the first live
   baseline, and commits the generated artifacts. Implementation ordering is
   `README.md` Priority Tiers Now 1.
 - **Observatory recurring schedules** (optional `Specs/009` follow-up):
   the maintainer evaluates after the first live baseline; create schedules
   for key pages only if recurring synthetic measurements justify the plan quota.
+- **Resumable vitals measurement cache** (optional `Specs/009` follow-up):
+  preserve source-level evidence from an interrupted or failed multi-hour
+  live run so a retry can resume without re-spending Observatory/PageSpeed
+  quota. Deferred until after the first live baseline because cache
+  invalidation, partial-artifact provenance, and concurrent-run safety need
+  their own design.
 - **Header policy post-ship enhancements** (left over from
   `Specs/003-cloudflare-headers`): annotate `_headers.dev`/`_headers.prod`
   sources with inline guidance for extending CSP allowlists; emit structured

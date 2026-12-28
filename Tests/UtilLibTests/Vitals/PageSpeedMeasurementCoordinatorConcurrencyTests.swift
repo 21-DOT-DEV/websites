@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Synchronization
 import Testing
 import UtilLib
 
@@ -103,20 +104,15 @@ struct VitalsPageSpeedMeasurementCoordinatorConcurrencyTests {
     /// Observes the production permit pool's queued-waiter count so the
     /// cancellation test can prove that a cell is already parked before it
     /// is cancelled, rather than merely hoping scheduling reached that state.
-    private final class PermitWaiterProbe: @unchecked Sendable {
-        private let lock = NSLock()
-        private var queuedCount = 0
+    private final class PermitWaiterProbe: Sendable {
+        private let queuedCount = Mutex(0)
 
         private var currentQueuedCount: Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return queuedCount
+            queuedCount.withLock { $0 }
         }
 
         func record(_ count: Int) {
-            lock.lock()
-            queuedCount = count
-            lock.unlock()
+            queuedCount.withLock { $0 = count }
         }
 
         func waitForQueuedCount(_ count: Int) async throws {
@@ -131,26 +127,25 @@ struct VitalsPageSpeedMeasurementCoordinatorConcurrencyTests {
     /// A controllable operation seam whose calls stay in flight until the
     /// test finishes them. This makes concurrency ownership observable
     /// without relying on real network or wall-clock timing.
-    private final class BlockingOperations: @unchecked Sendable {
+    private final class BlockingOperations: Sendable {
         private struct Pending {
             var target: PageSpeedMeasurementTarget
             var continuation: CheckedContinuation<PageSpeedAttemptOutcome, Never>
         }
 
-        private let lock = NSLock()
-        private var started: [PageSpeedMeasurementTarget] = []
-        private var pending: [Pending] = []
+        private struct State {
+            var started: [PageSpeedMeasurementTarget] = []
+            var pending: [Pending] = []
+        }
+
+        private let state = Mutex(State())
 
         var startedCount: Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return started.count
+            state.withLock { $0.started.count }
         }
 
         var pendingCount: Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return pending.count
+            state.withLock { $0.pending.count }
         }
 
         func waitForStartedCount(_ count: Int) async throws {
@@ -163,21 +158,19 @@ struct VitalsPageSpeedMeasurementCoordinatorConcurrencyTests {
 
         func next(for target: PageSpeedMeasurementTarget) async throws -> PageSpeedAttemptOutcome {
             await withCheckedContinuation { continuation in
-                lock.lock()
-                started.append(target)
-                pending.append(Pending(target: target, continuation: continuation))
-                lock.unlock()
+                state.withLock {
+                    $0.started.append(target)
+                    $0.pending.append(Pending(target: target, continuation: continuation))
+                }
             }
         }
 
         func finishOldest() {
-            lock.lock()
-            guard !pending.isEmpty else {
-                lock.unlock()
-                return
+            let oldest = state.withLock { state -> Pending? in
+                guard !state.pending.isEmpty else { return nil }
+                return state.pending.removeFirst()
             }
-            let oldest = pending.removeFirst()
-            lock.unlock()
+            guard let oldest else { return }
             oldest.continuation.resume(returning: .sample(PageSpeedRunEvidence(
                 analysisTimestamp: "sample-\(oldest.target.pageURL)-\(oldest.target.strategy.rawValue)",
                 metrics: LabMetrics(lcpMs: 1_000)

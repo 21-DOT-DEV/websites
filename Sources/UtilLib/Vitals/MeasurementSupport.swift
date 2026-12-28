@@ -35,9 +35,11 @@ enum MeasurementTiming {
         return .nanoseconds(wholeNanoseconds)
     }
 
-    /// Truncated exponential backoff with multiplicative jitter. A bounded
-    /// server-supplied `Retry-After` acts as a floor after the exponential
-    /// delay has been jittered.
+    /// Truncated exponential backoff with multiplicative jitter. Negative
+    /// jitter never reduces the delay below the configured initial interval;
+    /// policies that declare a minimum poll interval therefore remain honest.
+    /// A bounded server-supplied `Retry-After` acts as a floor after the
+    /// exponential delay has been jittered.
     static func retryDelay(
         retryIndex: Int,
         retryAfter: TimeInterval?,
@@ -48,11 +50,13 @@ enum MeasurementTiming {
     ) -> Duration {
         let initial = seconds(initialBackoff)
         let maximum = seconds(maximumBackoff)
+        let floor = min(initial, maximum)
         let exponential = min(maximum, initial * pow(2.0, Double(retryIndex)))
         let jitterOffset = (min(1, max(0, jitter())) * 2 - 1) * jitterRatio
         // `maximumBackoff` bounds the backoff itself even after jitter;
-        // a bounded server `Retry-After` may then raise that capped delay.
-        let jittered = min(maximum, max(0, exponential * (1 + jitterOffset)))
+        // `initialBackoff` is the floor. A bounded server `Retry-After`
+        // may then raise that clamped delay.
+        let jittered = min(maximum, max(floor, exponential * (1 + jitterOffset)))
         return duration(seconds: max(jittered, retryAfter ?? 0))
     }
 }
@@ -147,11 +151,13 @@ enum VitalsTextValidation {
 }
 
 /// Shared validation for measurement input URLs. Artifact models and wire
-/// services use the same boundary: an absolute HTTP(S) URL without userinfo.
-/// Validation deliberately does not normalize semantically different input.
+/// services use the same boundary: an absolute HTTP(S) URL without userinfo
+/// or a fragment. Validation deliberately does not normalize semantically
+/// different input.
 enum VitalsURLValidation {
-    /// Whether input is an absolute HTTP(S) URL rather than a plausible-
-    /// looking query fragment.
+    /// Whether input is an absolute HTTP(S) page URL rather than a plausible-
+    /// looking query fragment. Fragments are rejected because they are
+    /// client-local input, not measurement evidence the baseline accepts.
     static func isValidHTTPURL(_ value: String) -> Bool {
         // `URLComponents` is deliberately permissive: it percent-encodes raw
         // spaces and control characters instead of rejecting them, and it
@@ -168,6 +174,7 @@ enum VitalsURLValidation {
               let host = components.host, isValidURLHost(host),
               components.port.map({ (0...65_535).contains($0) }) != false,
               !portDigitsOverflowed(value, components: components),
+              components.fragment == nil,
               components.user == nil, components.password == nil else { return false }
         return true
     }
@@ -226,6 +233,40 @@ enum VitalsURLValidation {
         return port == nil || port == defaultPort
             ? "\(scheme)://\(host)"
             : "\(scheme)://\(host):\(port!)"
+    }
+
+    /// The canonical HTTP(S) origin for a page URL, preserving the same
+    /// authority normalization as ``canonicalHTTPOriginKey(_:)``.
+    static func canonicalHTTPPageOriginKey(_ value: String) -> String? {
+        guard var components = URLComponents(string: value) else { return nil }
+        components.path = ""
+        components.query = nil
+        components.fragment = nil
+        guard let origin = components.string else { return nil }
+        return canonicalHTTPOriginKey(origin)
+    }
+
+    /// Semantic page identity for duplicate detection. Scheme/host case and
+    /// default-port spelling normalize away; path, percent escapes, query,
+    /// and non-default-port distinctions remain meaningful. The empty-path
+    /// and `/` spellings of one origin root are the single equivalent pair —
+    /// collapsed independently of any query string, since both spellings
+    /// address the same request target — and an empty query is treated as no
+    /// query at all.
+    static func canonicalHTTPPageKey(_ value: String) -> String? {
+        guard isValidHTTPURL(value),
+              let originKey = canonicalHTTPPageOriginKey(value),
+              let schemeEnd = value.range(of: "://") else { return nil }
+        let remainder = value[schemeEnd.upperBound...]
+        let authorityEnd = remainder.firstIndex(where: { "/?#".contains($0) }) ?? remainder.endIndex
+        let suffix = remainder[authorityEnd...]
+        let queryStart = suffix.firstIndex(of: "?")
+        let pathPart = queryStart.map { suffix[..<$0] } ?? suffix[...]
+        let queryPart = queryStart.map { suffix[suffix.index(after: $0)...] } ?? ""
+        let path = (pathPart.isEmpty || pathPart == "/") ? "/" : String(pathPart)
+        return queryPart.isEmpty
+            ? "\(originKey)|\(path)"
+            : "\(originKey)|\(path)?\(queryPart)"
     }
 
     /// Whether input is a DNS-style measurement host rather than a URL,

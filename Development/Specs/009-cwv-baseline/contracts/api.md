@@ -27,12 +27,42 @@ so Account-level Analytics Read does not cover it).
 |---|---|
 | `GET /zones/{zone}/speed_api/availabilities` | Plan quota + allowed regions |
 | `POST /zones/{zone}/speed_api/pages/{url}/tests` body `{"region": "<region>"}` | Start a test; `{url}` is the full page URL percent-encoded into the path. Returns `result.id` |
-| `GET /zones/{zone}/speed_api/pages/{url}/tests/{id}` | Poll until `desktopReport.state` and `mobileReport.state` are `COMPLETE`/`FAILED` |
+| `GET /zones/{zone}/speed_api/pages/{url}/tests/{id}` | Poll until `desktopReport.state` and `mobileReport.state` are `COMPLETE`/`COMPLETED`/`FAILED` |
 | `POST /zones/{zone}/speed_api/schedule/{url}` | (Optional) create a recurring schedule — dashboard equivalent |
 
 Envelope: `{"success": bool, "result": …, "errors": [{"code", "message"}]}`.
-Each `*Report` is a `LighthouseReport`: `cls`, `fcp`, `lcp`, `performanceScore`,
-`si`, `tbt`, `ttfb`, `deviceType`, `state`, `error{code,detail}`, `jsonReportUrl`.
+`COMPLETE` is the spelling shown by Cloudflare's current docs, while older
+examples use `COMPLETED`; both are terminal success spellings. A collection
+poll that reaches its deadline reports the last-seen report states rather
+than inventing failure text without evidence.
+
+Observatory orchestration is two-phase. Availability is checked first and
+compared with the total page count across both sites because both hosts
+share one zone. An answer explicitly below the needed count, or a nonempty
+allowed-region list omitting the requested region, is certain insufficiency;
+the region failure lists the allowed regions. Certain insufficiency stops a
+run writing the authoritative output before the expensive measurement
+phase, while output to any other destination warns and continues without
+triggering Observatory tests so Google and edge evidence can
+still be collected. An availability endpoint that still cannot answer after
+a brief retry also stops an authoritative-output run before any measurement;
+output to any other destination warns and continues without triggering
+Observatory tests.
+An answer that omits optional
+quota or region fields cannot prove sufficiency, so the run warns and
+records that uncertainty in the notes, but missing optional fields are not
+proof of failure; they neither stop measurement nor suppress Observatory
+starts. CrUX and edge probes finish
+before lab traffic starts; tests are then triggered together, PageSpeed's
+long repeated phase runs while Cloudflare measures, and Observatory
+collection begins only after PageSpeed finishes. Trigger network timeouts
+are terminal evidence; 429 responses are retried after `Retry-After` within
+a narrow bound, and refusals caused by simultaneous-test capacity defer the
+affected starts until after PageSpeed. Collection polls no faster than every
+five seconds with jittered backoff up to fifteen seconds and a five-minute
+deadline for the whole collection step; a 429 during collection honors
+`Retry-After` within that same deadline, while other transport failures are
+terminal evidence. Most completed tests should need only one request.
 
 ## Cloudflare GraphQL — `POST https://api.cloudflare.com/client/v4/graphql`
 
@@ -125,13 +155,28 @@ timestamp field; generic transport, quota, and service-overload
 failures do not by themselves start this window. The completion anchor is
 deliberately conservative because Google's public guidance does not specify
 whether its response-cache lifetime starts at request start or response
-generation. It accepts distinctness only from
+generation. Distinctness begins with
 `analysisUTCTimestamp` (`lighthouseResult.fetchTime` is the compatibility
 fallback). Timestamps must be parseable ISO8601 values. When both are present
 they are expected to denote the same instant — ISO8601 spelling differences
 such as `.000Z` versus `Z` are not a conflict. Different instants invalidate
-the response because distinctness is ambiguous. Malformed timestamps and responses
-without either timestamp cannot count as samples.
+the response because timestamp distinctness is ambiguous. Malformed timestamps
+and responses without either timestamp cannot count as samples.
+
+Timestamp distinctness is necessary but not sufficient evidence of a new
+analysis. A response whose retained evidence exactly matches an accepted
+sample for the same page/form-factor cell apart from the timestamp is treated
+as a cache replay: all seven metric values and their missingness, metric
+errors, warnings, final URL, Lighthouse version, browser agent, and benchmark
+index must match exactly, with no numeric tolerance. The duplicate detail
+names the matched analysis timestamp so the artifact can later be recounted
+under the older timestamp-only rule. The check is skipped when there are no
+timing values to compare — two empty results do not prove a replay. Exact
+evidence duplicates use the same bounded replacement attempts and reduced-
+coverage outcome as repeated timestamps. This rule is deliberately
+conservative: a genuinely stable page can lose one real measurement, which
+understates confidence rather than presenting one replay as several
+measurements.
 
 Reads per accepted analysis:
 
