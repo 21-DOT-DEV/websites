@@ -107,7 +107,7 @@ tests surface as per-page errors, not thrown failures.
   classification; CrUX all/phone/desktop requests with canonical-404
   recognition, collection-period provenance, and aggregate device mix;
   repeated-sampling artifact models; coordinator cache spacing,
-  duplicate-timestamp replacement, bounded retries, per-metric
+  duplicate-timestamp and exact-evidence replacement, bounded retries, per-metric
   upper-median aggregation, and CrUX transient-only lookup retries
   (FR-002, FR-003). **Completion evidence: authorized live access proved
   distinct PSI analysis timestamps without exposing credentials** (SC-003).
@@ -164,42 +164,65 @@ metric; repeated timestamps and failed attempts remain visible in evidence.
 **Checkpoint:** rendered output reproduces `contracts/baseline-schema.md`;
 maintainer-maintained `baseline.md` fields survive regeneration.
 
-## The command — two slices (~250 + ~100 authored lines)
+## The command — four implementation slices, then credentials and validation
 
-- [ ] T014 `VitalsCommand` (`baseline` subcommand) + `Util.swift`
-  registration — `--site`/`--url`/`--max-pages`/`--region`/`--out-dir`/
-  `--…-file`/`--dry-run`/`--json`; secrets via `--from-file`/stdin, never
-  arguments (FR-005–FR-008). Artifact file handling lives in a separate
-  UtilLib type per ADR 0004, not in `VitalsCommand.swift` — it covers the
-  output-folder existence check (a missing folder is an error), seeding
-  a missing `baseline.md` in an existing folder from
-  `BaselineReportWriter.seedTemplate` with a printed notice, `--dry-run`
-  refusal to overwrite non-pending artifacts plus refusal when the
-  existing `baseline.json` can't be decoded, and the atomic writes —
+- [x] T014 `VitalsCommand` (`baseline` subcommand) + `Util.swift`
+  registration - `--site`/`--url`/`--max-pages`/`--region`/`--out-dir`/
+  `--…-file`/`--write-pending`/`--json`; credential values resolve through
+  explicit files, the environment, and persistent stores — never positional
+  arguments (FR-005–FR-008). Land in four ordered review slices,
+  each with its tests: (1) `ObservatoryMeasurementCoordinator` - start and
+  post-PageSpeed collection phases, bounded backoff, simultaneous-start
+  deferral, terminal-state compatibility, and live-check seams; (2)
+  `BaselineScope` + `BaselineCollector` — validated site/URL scope,
+  exact-evidence PSI duplicate hardening, availability preflight (certain
+  insufficiency and unanswered-preflight stops for authoritative output;
+  other destinations continue, preserving other evidence without triggering
+  Observatory tests, leaving recorded per-page errors; missing-field
+  sufficiency warnings do not suppress starts, narrowed-scope warnings/notes),
+  ordered source orchestration, status/gap/note derivation; (3)
+  `BaselineArtifactFiles` — output-folder existence check (a missing folder
+  is an error), seeding a missing `baseline.md` in an existing folder from
+  `BaselineReportWriter.seedTemplate` with a printed notice,
+  `--write-pending` refusal to overwrite non-pending artifacts plus refusal
+  when the existing `baseline.json` can't be decoded, atomic writes —
   `baseline.json` first, then `baseline.md`, reporting `baseline.md` as
-  out of date if the second write fails; every file check runs before
-  any network call. Error and note composition follows the schema's
-  concise-evidence rule: page-level Observatory errors pass through
-  `conciseDetail` *after* any prefix is added — the composite is re-capped,
-  tested with a 240-character vendor message — and any note built from
-  vendor text passes through `conciseDetail` ·
+  out of date if the second write fails — complete-artifact protection,
+  and `partial/` quarantine; every file check runs before credentials or
+  any network call; (4) the thin command and registration. Error and note
+  composition follows the schema's concise-evidence rule: page-level
+  Observatory errors pass through `conciseDetail` *after* any prefix is
+  added — the composite is re-capped, tested with a 240-character vendor
+  message — and any note built from vendor text passes through
+  `conciseDetail` · `Sources/UtilLib/Vitals/ObservatoryMeasurementCoordinator.swift`,
+  `Sources/UtilLib/Vitals/BaselineScope.swift`,
+  `Sources/UtilLib/Vitals/BaselineCollector.swift`,
+  `Sources/UtilLib/Vitals/BaselineArtifactFiles.swift`,
   `Sources/util/Commands/VitalsCommand.swift`,
-  `Sources/util/Util.swift`, `Sources/UtilLib/Vitals/BaselineArtifactFiles.swift`
-- [ ] T015 `credentials store|show|delete` subcommands — separate file,
-  `show` masks values; deleting one store leaves any copy in the other
-  still resolving, and storing to the file is shadowed by a stale
-  Keychain item — surface both (all-stores delete and/or a shadowed
+  `Sources/util/Util.swift`
+- [x] T015 `credentials store|show|delete` subcommands — separate file,
+  `show` reports presence without values; deleting one store leaves any
+  copy in the other still resolving, and storing to the file is shadowed by
+  a stale Keychain item — surface both (all-stores delete and/or a shadowed
   warning) · `Sources/util/Commands/VitalsCredentialsCommand.swift`
-- [ ] T016 CLI validation tests — invalid site/keys, missing-credential
-  error names `credentials store`, `--dry-run` writes schema-valid
-  pending artifacts entirely offline and refuses to overwrite a
-  non-pending baseline (SC-002, SC-004, FR-006) ·
+- [x] T016 CLI validation tests — invalid site/keys, `--url` conflicts,
+  malformed/duplicate/out-of-zone URLs, narrowed-run output refusal,
+  missing-credential error names `credentials store` (resolution-layer
+  coverage in T007 because a CLI subprocess cannot isolate the maintainer's
+  real Keychain), `--write-pending`
+  writes schema-valid pending artifacts entirely offline and refuses to
+  overwrite a non-pending baseline, legacy `--dry-run` exits 64 and writes
+  nothing, `--json` stdout bytes match the artifact exactly on success,
+  non-JSON success prints a concise human summary, and stdout is empty on
+  refusal (SC-002, SC-004, FR-006, FR-008) ·
   `Tests/UtilIntegrationTests/VitalsCommandTests.swift` (command tests
   live with the other `util` CLI suites there)
 
-**Checkpoint:** `nocorrect swift run util vitals baseline --dry-run`
-emits valid pending artifacts; `credentials show` prints no values.
-(T014+T015 land as separate commits, each under the ~300-line ceiling.)
+**Checkpoint:** `nocorrect swift run util vitals baseline --write-pending
+--out-dir <existing-empty-directory>` emits valid pending artifacts;
+`credentials show` prints no values. The retired single ~250-line estimate
+becomes four review slices rather than compressed command glue; T015 still
+lands separately under the ~300-line ceiling.
 
 ## Gates & annotations — the live slice
 
@@ -209,13 +232,19 @@ emits valid pending artifacts; `credentials show` prints no values.
   `Development/Roadmap/phase-3-performance-delivery-optimization.md`
 - [ ] T018 **Maintainer** — provision CF token + Google key →
   `util vitals credentials store` → `util vitals baseline` → review +
-  commit generated artifacts. T010's env-gated Google proof has already
-  run green — spaced PSI samples carried distinct analysis timestamps and
+  commit generated artifacts. T010's env-gated Google proof previously
+  ran green — spaced PSI samples carried distinct analysis timestamps and
   CrUX's canonical no-data shape was verified against the live service,
-  without exposing credentials — so what remains is the first full
-  credentialed baseline, the writer/CLI proof. The writer owns everything
-  below the GENERATED marker, including the status line — the maintainer
-  drops the "(not yet in the tree)" note above it (SC-003) ·
+  without exposing credentials. The proof now also reports exact-evidence
+  fingerprint comparisons, so rerun
+  `RUN_LIVE_GOOGLE_CHECK=1 nocorrect swift test --filter
+  VitalsGoogleLiveVerificationTests` after provisioning and record whether
+  the spaced evidence matched. Before the full run, compare the
+  dashboard's real Observatory quota with the resolved page count and run
+  the opt-in two-test Observatory proof to verify state spelling, duration,
+  overlap behavior, and quota consumption. The writer owns everything
+  below the GENERATED marker, including the status line; the obsolete
+  "(not yet in the tree)" note has already been removed above it (SC-003) ·
   `baseline.json`, `baseline.md`
 
 **Checkpoint:** all plan `## Tasks` tick or move to backlog; `vale` and

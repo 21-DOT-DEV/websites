@@ -33,7 +33,7 @@ struct VitalsGoogleLiveVerificationTests {
     /// plus one cache replay — and can take several minutes if Lighthouse
     /// itself is slow.
     @Test(
-        "live PSI cache replay and spaced distinct-timestamp proof",
+        "live PSI cache replay and spaced-evidence proof",
         .enabled(
             if: ProcessInfo.processInfo.environment["RUN_LIVE_GOOGLE_CHECK"] == "1",
             "live Google check — set RUN_LIVE_GOOGLE_CHECK=1 (uses real API quota and waits through the PSI cache window)"
@@ -90,6 +90,15 @@ struct VitalsGoogleLiveVerificationTests {
         #expect(
             spacedInstant != firstInstant,
             "the PSI request spaced by 61 seconds still carried the first analysis instant"
+        )
+
+        // Timestamp-distinctness is necessary but not sufficient. Report the
+        // stronger observation for operator review without failing the proof:
+        // genuine stability and a timestamp-changing replay are not separable
+        // from the client side.
+        print(
+            "PSI spaced-evidence comparison: matchesFirst=\(sameEvidenceApartFromTimestamp(spaced, first)), "
+                + "matchesImmediate=\(sameEvidenceApartFromTimestamp(spaced, immediate))"
         )
     }
 
@@ -163,6 +172,17 @@ struct VitalsGoogleLiveVerificationTests {
                 "the canonical no-data CrUX query errored: \(missingOutcome.result.detail ?? "no detail")"
             )
         }
+    }
+
+    /// Compare the live responses using the same retained evidence vector
+    /// the coordinator fingerprints. This is observational output, not an
+    /// assertion: exact repetition after cache spacing is evidence to review,
+    /// not proof by itself that the measurement run is invalid.
+    private func sameEvidenceApartFromTimestamp(
+        _ lhs: PageSpeedRunEvidence,
+        _ rhs: PageSpeedRunEvidence
+    ) -> Bool {
+        PageSpeedEvidenceDistinctness.sameEvidenceApartFromTimestamp(lhs, rhs)
     }
 
     private func requireAnalysisInstant(_ timestamp: String, label: String) throws -> Date {

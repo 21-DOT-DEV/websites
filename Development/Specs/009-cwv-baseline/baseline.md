@@ -1,8 +1,7 @@
 # CWV baseline — recorded observation
 
-Regenerate with `nocorrect swift run util vitals baseline` *(lands with
-spec 009's implementation — not yet in the tree)*. Do not edit by hand
-below the GENERATED marker — the writer owns the status line there, so
+Regenerate with `nocorrect swift run util vitals baseline`. Do not edit by
+hand below the GENERATED marker — the writer owns the status line there, so
 this file can never disagree with `baseline.json`; maintainer-maintained
 fields live above the marker.
 
@@ -21,7 +20,7 @@ fields live above the marker.
 | Source | Type | Covers | Notes |
 |---|---|---|---|
 | Cloudflare Observatory | lab | LCP, CLS, FCP, SI, TBT, TTFB, score × mobile/desktop, one region per page (~21 available; `--region` override) | REST API, plan quota |
-| PageSpeed Insights | lab | same set, five timestamp-distinct analyses per page/form factor with per-metric medians + coverage | same API Ahrefs reads |
+| PageSpeed Insights | lab | same set, five distinct retained analyses per page/form factor; exact-evidence matches count once; per-metric medians + coverage | same API Ahrefs reads |
 | CrUX API | field probe | origin p75 LCP/INP/CLS/FCP/TTFB for all/phone/desktop + collection dates | expected `insufficient` |
 | Cloudflare GraphQL | field (edge) | TTFB + origin-response p50/p95/p99, 28-day | only edge-observable metric |
 
@@ -34,3 +33,11 @@ interactive. Thresholds judged at p75: LCP ≤ 2.5s · INP ≤ 200ms · CLS ≤ 
 **Status: PENDING — no credentialed run yet.**
 
 *(pending — no measurements yet)*
+
+## Gaps
+
+- `gsc-cwv`
+
+## Notes
+
+- Pending first credentialed run — see Development/Specs/009-cwv-baseline/plan.md

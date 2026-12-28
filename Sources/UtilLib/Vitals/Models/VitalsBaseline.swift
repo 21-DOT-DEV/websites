@@ -166,13 +166,15 @@ public struct VitalsBaseline: Codable, Equatable, Sendable {
         }
     }
 
-    /// A pending baseline for `--dry-run` and the committed placeholder —
-    /// `.pending`, no measurements, the recorded gaps.
+    /// A pending baseline for `--write-pending` and the committed placeholder —
+    /// `.pending`, no measurements, and only the structural Search Console
+    /// integration gap. CrUX/INP gaps are evidence-derived and must not be
+    /// asserted before the first measurement run.
     public static func pending(origins: [String]) -> VitalsBaseline {
         VitalsBaseline(
             status: .pending,
             origins: origins,
-            gaps: ["crux", "gsc-cwv", "inp-field"],
+            gaps: ["gsc-cwv"],
             notes: ["Pending first credentialed run — see Development/Specs/009-cwv-baseline/plan.md"]
         )
     }
@@ -202,22 +204,23 @@ public struct VitalsBaseline: Codable, Equatable, Sendable {
     }
 
     /// The first root artifact-invariant violation, if any. `pending` means
-    /// no credentialed measurement run happened, so measurement rows cannot
-    /// truthfully appear even though `origins`, a resolved `pageSet`, gaps,
-    /// and notes may already be known offline.
+    /// no credentialed measurement run happened, so measurement rows and a
+    /// measured `pageSet` cannot truthfully appear even though `origins`,
+    /// gaps, and notes may already be known offline.
     private var validationFailure: String? {
         guard origins.allSatisfy(VitalsURLValidation.isValidHTTPOrigin) else {
             return "baseline origins must be absolute HTTP(S) origin URLs without userinfo, page path, query, or fragment"
         }
         guard pageSet.allSatisfy(VitalsURLValidation.isValidHTTPURL) else {
-            return "baseline pageSet entries must be absolute HTTP(S) URLs without userinfo"
+            return "baseline pageSet entries must be absolute HTTP(S) URLs without userinfo or fragment"
         }
         guard origins.compactMap(VitalsURLValidation.canonicalHTTPOriginKey).count == origins.count,
               Set(origins.compactMap(VitalsURLValidation.canonicalHTTPOriginKey)).count == origins.count else {
             return "baseline origins must not contain duplicate or equivalent-spelling origins"
         }
-        guard Set(pageSet).count == pageSet.count else {
-            return "baseline pageSet entries must not contain duplicates"
+        let pageKeys = pageSet.compactMap(VitalsURLValidation.canonicalHTTPPageKey)
+        guard pageKeys.count == pageSet.count, Set(pageKeys).count == pageKeys.count else {
+            return "baseline pageSet entries must not contain duplicate or equivalent-spelling pages"
         }
         guard gaps.allSatisfy(VitalsTextValidation.isValidStableIdentifier),
               Set(gaps).count == gaps.count else {
@@ -283,9 +286,18 @@ public struct VitalsBaseline: Codable, Equatable, Sendable {
                   lab.observatory.isEmpty, lab.pagespeed.isEmpty else {
                 return "a pending baseline cannot carry measurement rows"
             }
+            guard pageSet.isEmpty else {
+                return "a pending baseline cannot carry a measured pageSet"
+            }
+            guard Set(gaps).isSubset(of: ["gsc-cwv"]) else {
+                return "a pending baseline must not carry subsystem-specific measurement gaps"
+            }
         case .partial, .complete:
             guard generatedAt != nil else {
                 return "baseline status and generatedAt are inconsistent"
+            }
+            guard !origins.isEmpty, !pageSet.isEmpty else {
+                return "a measured baseline requires nonempty origins and pageSet"
             }
         }
         if status == .complete {

@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Synchronization
 import Testing
 import UtilLib
 
@@ -21,6 +22,32 @@ func psiSample(_ timestamp: String, lcpMs: Double = 1_000) -> PageSpeedAttemptOu
     .sample(PageSpeedRunEvidence(
         analysisTimestamp: timestamp,
         metrics: LabMetrics(lcpMs: lcpMs)
+    ))
+}
+
+/// A richer PSI sample whose every non-timestamp field can be controlled.
+/// Exact-evidence distinctness tests use this helper rather than relying on
+/// the intentionally sparse `psiSample` fixture.
+func psiEvidence(
+    _ timestamp: String,
+    lcpMs: Double? = 1_000,
+    cls: Double? = nil,
+    benchmarkIndex: Double? = nil,
+    warnings: [String] = [],
+    userAgent: String? = nil,
+    finalDisplayedUrl: String? = nil,
+    lighthouseVersion: String? = nil,
+    metricErrors: [String: String] = [:]
+) -> PageSpeedAttemptOutcome {
+    .sample(PageSpeedRunEvidence(
+        analysisTimestamp: timestamp,
+        lighthouseVersion: lighthouseVersion,
+        finalDisplayedUrl: finalDisplayedUrl,
+        userAgent: userAgent,
+        benchmarkIndex: benchmarkIndex,
+        warnings: warnings,
+        metrics: LabMetrics(lcpMs: lcpMs, cls: cls),
+        metricErrors: metricErrors
     ))
 }
 
@@ -46,7 +73,11 @@ struct CoordinatorHarness {
     let operations: OperationStub
     let coordinator: PageSpeedMeasurementCoordinator
 
-    init(configuration: PageSpeedMeasurementConfiguration, operationElapsed: TimeInterval = 0) {
+    init(
+        configuration: PageSpeedMeasurementConfiguration,
+        operationElapsed: TimeInterval = 0,
+        progress: PageSpeedMeasurementCoordinator.ProgressObserver? = nil
+    ) {
         let clock = VirtualClock()
         let operations = OperationStub()
         self.clock = clock
@@ -66,7 +97,8 @@ struct CoordinatorHarness {
             },
             sleep: { duration in clock.advance(duration) },
             now: { clock.now },
-            jitter: { 0.5 }
+            jitter: { 0.5 },
+            progress: progress
         )
     }
 
@@ -78,73 +110,72 @@ struct CoordinatorHarness {
     }
 }
 
-final class VirtualClock: @unchecked Sendable {
-    private let lock = NSLock()
-    private var current = Date(timeIntervalSince1970: 1_765_000_000)
-    private var recordedSleeps: [TimeInterval] = []
+final class VirtualClock: Sendable {
+    private struct State {
+        var current = Date(timeIntervalSince1970: 1_765_000_000)
+        var recordedSleeps: [TimeInterval] = []
+    }
+
+    private let state = Mutex(State())
 
     var now: Date {
-        lock.lock()
-        defer { lock.unlock() }
-        return current
+        state.withLock { $0.current }
     }
 
     var sleeps: [TimeInterval] {
-        lock.lock()
-        defer { lock.unlock() }
-        return recordedSleeps
+        state.withLock { $0.recordedSleeps }
     }
 
     func elapse(_ interval: TimeInterval) {
-        lock.lock()
-        current += interval
-        lock.unlock()
+        state.withLock { $0.current += interval }
     }
 
     func advance(_ duration: Duration) {
         let components = duration.components
         let interval = TimeInterval(components.seconds)
             + TimeInterval(components.attoseconds) / 1_000_000_000_000_000_000
-        lock.lock()
-        current += interval
-        recordedSleeps.append(interval)
-        lock.unlock()
+        state.withLock {
+            $0.current += interval
+            $0.recordedSleeps.append(interval)
+        }
     }
 }
 
-final class OperationStub: @unchecked Sendable {
-    private let lock = NSLock()
-    private var queues: [PageSpeedMeasurementTarget: [PageSpeedAttemptOutcome]] = [:]
-    private var counts: [PageSpeedMeasurementTarget: Int] = [:]
-    var failWithCancellation = false
+final class OperationStub: Sendable {
+    private struct State {
+        var queues: [PageSpeedMeasurementTarget: [PageSpeedAttemptOutcome]] = [:]
+        var counts: [PageSpeedMeasurementTarget: Int] = [:]
+        var failWithCancellation = false
+    }
+
+    private let state = Mutex(State())
+
+    var failWithCancellation: Bool {
+        get { state.withLock { $0.failWithCancellation } }
+        set { state.withLock { $0.failWithCancellation = newValue } }
+    }
 
     func enqueue(
         _ outcomes: [PageSpeedAttemptOutcome],
         for target: PageSpeedMeasurementTarget
     ) {
-        lock.lock()
-        queues[target] = outcomes
-        lock.unlock()
+        state.withLock { $0.queues[target] = outcomes }
     }
 
     var totalCount: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return counts.values.reduce(0, +)
+        state.withLock { $0.counts.values.reduce(0, +) }
     }
 
     func callCount(for target: PageSpeedMeasurementTarget) -> Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return counts[target] ?? 0
+        state.withLock { $0.counts[target] ?? 0 }
     }
 
     func next(for target: PageSpeedMeasurementTarget) throws -> PageSpeedAttemptOutcome {
-        if failWithCancellation { throw CancellationError() }
-        lock.lock()
-        counts[target, default: 0] += 1
-        let outcome = queues[target]?.isEmpty == false ? queues[target]?.removeFirst() : nil
-        lock.unlock()
+        let outcome = try state.withLock { state -> PageSpeedAttemptOutcome? in
+            if state.failWithCancellation { throw CancellationError() }
+            state.counts[target, default: 0] += 1
+            return state.queues[target]?.isEmpty == false ? state.queues[target]?.removeFirst() : nil
+        }
         return outcome ?? .rejected(
             PageSpeedRejectedAttempt(kind: .failed, detail: "unstubbed measurement"),
             classification: .permanent,

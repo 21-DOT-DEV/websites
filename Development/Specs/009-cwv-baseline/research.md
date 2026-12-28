@@ -65,7 +65,7 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
   method during optimization (the standard baseline→budget ratchet:
   measure → derive thresholds + headroom → tighten-only). A hand-recorded
   snapshot can't re-measure; a command can. Repo rule: behavior lives in
-  `util` subcommands (ADR 0004). `--dry-run` keeps an offline-verifiable
+  `util` subcommands (ADR 0004). `--write-pending` keeps an offline-verifiable
   slice.
 - **Alternatives:** snapshot doc only (cheap, no ratchet path); scheduled
   CI refresh (belongs to the budgets feature, not a point-in-time baseline).
@@ -160,7 +160,7 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
 - **Alternatives:** root `budget.json` (misuses the format); markdown only
   (nothing machine-readable for re-measurement diffs).
 
-### D6 — PSI targets five timestamp-distinct analyses, not one response or five response counts
+### D6 — PSI targets five distinct retained analyses, not one response or five response counts
 
 - **Rationale:** Lighthouse's own variability guidance treats one lab run as
   a sample from a distribution; its documentation notes that a median of
@@ -184,10 +184,27 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
   instant more than one way, equality is semantic rather than string-based;
   a genuine instant conflict invalidates the response rather than guessing
   which clock keys the cache.
+
+  A later operational report showed a second, rarer cache shape: one URL's
+  replayed analysis allegedly returned with a new timestamp while repeating
+  First Contentful Paint to thirteen decimal places. That report is a single
+  observed pair rather than a Google guarantee, but the failure direction is
+  asymmetric. Exact equality across all retained evidence apart from the
+  timestamp — the seven timing/score values and their missingness, metric
+  errors, warnings, final URL, Lighthouse version, user agent, and benchmark
+  index — is therefore counted once because a timestamp-changing replay
+  cannot be ruled out. The duplicate detail names the analysis it matched so
+  a maintainer can recount under timestamp-only rules later. Two analyses
+  with no timing values are not compared: emptiness is not measurement
+  evidence. A genuinely stable page can lose a real repeat, which understates
+  confidence rather than inflating it.
 - **Alternatives:** one run per form factor (cheap but too noisy for a
   baseline); five immediate HTTP responses (can be five copies of one cached
   analysis); cache-busting query parameters (defeats cache but measures a
-  different URL); `computeMedianRun`-style selection of one representative
+  different URL); timestamp-only deduplication (simple but vulnerable to a
+  timestamp-changing replay); exact-match deduplication without replacement
+  (saves requests but sacrifices already budgeted coverage);
+  `computeMedianRun`-style selection of one representative
   report (useful for dashboards, but discards independent metric evidence).
 
 ### D7 — Store structured run-level evidence, not raw vendor payloads
@@ -305,11 +322,102 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
   (prevents cross-page scheduling and mixes API transport with measurement
   design).
 
+### D11 — Orchestrate measurement as evidence phases, not independent service calls
+
+- **Rationale:** The collector first checks Observatory availability against
+  the total requested page count across both sites because they share one
+  Cloudflare zone. Only an explicit insufficient count or a nonempty
+  allowed-region list omitting the region is certain insufficiency; the
+  region error lists the allowed regions. Certain insufficiency stops a
+  run bound for the authoritative output before consuming any measurement,
+  while a run writing anywhere else warns and continues without triggering
+  Observatory tests so Google and edge evidence remain
+  available to experimenters. An availability endpoint that still cannot
+  answer after a brief retry also stops an authoritative-output run because
+  the required preflight cannot succeed; other destinations warn and
+  continue,
+  again without triggering Observatory tests, and every page carries a
+  recorded Observatory error instead of disappearing from the artifact.
+  Missing optional quota or region fields are different: they cannot prove
+  sufficiency, so they produce operator and artifact warnings, but they are
+  uncertainty rather than proof of failure; they neither stop measurement
+  nor suppress Observatory starts.
+  CrUX and edge probes finish before any lab traffic so synthetic requests
+  cannot contaminate the edge measurement
+  window. Observatory starts then happen before the long PSI phase, their
+  IDs are retained, and collection begins after PSI finishes. Cloudflare
+  runs the browser tests server-side, so there is no reason to occupy this
+  client in a polling loop for the same minutes that PSI needs. Starts
+  refused for simultaneous-test capacity defer until after PSI; collection
+  uses jittered backoff no faster than five seconds with a five-minute
+  whole-step deadline, and a collection 429 honors `Retry-After` inside that
+  deadline rather than discarding an otherwise finished test. Both
+  `COMPLETE` and the older documented `COMPLETED`
+  spelling are accepted until the live two-test proof verifies the wire.
+- **Alternatives:** trigger and immediately poll each test (simple but
+  serializes an hour-scale run); collect PSI before starting Observatory
+  (avoids overlap but wastes server-side parallelism); skip the availability
+  gate (turns known-impossible authoritative-output runs into guaranteed
+  partials);
+  fail the whole run on any missing source (hides usable evidence).
+
+### D12 — Protect the authoritative artifact and give output streams one meaning
+
+- **Rationale:** Artifact completeness is judged only against the artifact's
+  own declared page set, so a narrowed artifact can validly be `complete`
+  while covering less than the authoritative two-site baseline. Narrowed
+  runs therefore require explicit `--out-dir`, warn before measurement, and
+  carry a fixed artifact note that they do not update the authoritative
+  baseline. Because a narrowed `complete` artifact must never masquerade as
+  the authoritative one, strictness follows the resolved output location
+  rather than the flag's presence: a narrowed run may not target the
+  authoritative directory however it is spelled, and an explicit spelling
+  of it keeps every authoritative gate. A live authoritative-output run
+  also treats a missing or unusable generated sitemap as an error rather
+  than silently becoming a root-only artifact. A partial result may replace
+  pending or partial evidence but never a complete artifact — even when the
+  cause is ordinary Google quota exhaustion — because replacing complete
+  evidence would convert a temporary collection problem into permanent
+  evidence loss. Because a measurement run can take hours, publication
+  revalidates the current artifacts instead of trusting the preflight
+  snapshot: a complete artifact that appears during the run still protects
+  the main paths, a measured artifact that appears before a pending write
+  still blocks it, and maintainer Markdown edits made during measurement
+  are preserved. Late partial output is quarantined as `partial/baseline.*`
+  so its relative evidence link still resolves to the partial JSON.
+
+  The offline placeholder mode is `--write-pending`, not `--dry-run`: it
+  writes deterministic pending artifacts with an empty `pageSet`, validates
+  inputs and files, uses no network or credentials, and prints a sitemap
+  page preview only to the terminal. `--dry-run` remains free for a future
+  true no-write preview. With `--json`, stdout carries exactly the written
+  JSON bytes only when the command exits zero; without it, successful
+  publication prints a concise human result summary instead. Finished
+  measurements and phase boundaries emit plain progress lines to stderr;
+  warnings, previews, and errors are stderr too. This preserves piping and
+  redirection semantics while making the exit code answer one question —
+  whether the requested artifact was published. Two ordinary shell traps
+  remain documented rather than hidden: redirecting stdout directly over an
+  input `baseline.json`
+  truncates that file before preflight reads it, so redirection belongs in a
+  temporary file followed by an explicit move; and a downstream pipe that
+  closes early can terminate the process with `SIGPIPE` after the guarded
+  files were written, so a broken consumer pipeline is not evidence about
+  whether publication already happened.
+- **Alternatives:** allow narrowed default writes (simple but corrupts the
+  authoritative baseline's meaning); overwrite a complete artifact with a
+  partial one (keeps latest output but loses stronger evidence); call the
+  placeholder mode `--dry-run` (familiar but violates the repository's
+  no-write meaning); wrap JSON in an envelope (machine-uniform but no
+  longer byte-identical to `baseline.json`); progress on stdout (human
+  convenient but corrupts pipes and can be hidden by full buffering).
+
 ## Recorded gaps (by design, not failure)
 
 | Gap | Why | Recheck |
 |---|---|---|
-| No real-user LCP/INP/CLS | No CrUX eligibility, no new first-party JS | Quarterly, via `util vitals baseline` CrUX probe |
-| INP is a TBT proxy | Passive lab can't measure interaction | WebPageTest scripted run if a page becomes interactive |
-| Search Console CWV | No API | Maintainer quarterly dashboard check |
+| CrUX eligibility (`crux`) | Every queried population canonically reports insufficient data; errored or unattempted queries are unknown, not proof of either state | Quarterly, via `util vitals baseline` CrUX probe |
+| Field INP (`inp-field`) | Available CrUX rows returned no usable INP value; absence of this id in a partial artifact does not prove the gap closed | Same probe; inspect row errors before reading the id list |
+| INP is a TBT proxy in lab | Passive lab can't measure interaction | WebPageTest scripted run if a page becomes interactive |
+| Search Console CWV (`gsc-cwv`) | No API; this structural gap is present even in pending artifacts | Maintainer quarterly dashboard check |
 | Edge TTFB | Timing fields are Pro+ only; the data query's own refusal is the verdict (no field-list gate) | Verify on first credentialed run |

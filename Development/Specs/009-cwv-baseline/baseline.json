@@ -1,11 +1,34 @@
 {
-  "schemaVersion": 2,
-  "generatedAt": null,
-  "status": "pending",
-  "origins": ["https://21.dev", "https://docs.21.dev"],
-  "fieldData": { "crux": [], "edgeTtfb": [] },
-  "lab": { "observatory": [], "pagespeed": [] },
-  "pageSet": [],
-  "gaps": ["crux", "gsc-cwv", "inp-field"],
-  "notes": ["Pending first credentialed run — see Development/Specs/009-cwv-baseline/plan.md"]
+  "fieldData" : {
+    "crux" : [
+
+    ],
+    "edgeTtfb" : [
+
+    ]
+  },
+  "gaps" : [
+    "gsc-cwv"
+  ],
+  "generatedAt" : null,
+  "lab" : {
+    "observatory" : [
+
+    ],
+    "pagespeed" : [
+
+    ]
+  },
+  "notes" : [
+    "Pending first credentialed run — see Development/Specs/009-cwv-baseline/plan.md"
+  ],
+  "origins" : [
+    "https://21.dev",
+    "https://docs.21.dev"
+  ],
+  "pageSet" : [
+
+  ],
+  "schemaVersion" : 2,
+  "status" : "pending"
 }

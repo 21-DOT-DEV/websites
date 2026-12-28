@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Synchronization
 import Testing
 import UtilLib
 
@@ -390,20 +391,21 @@ struct VitalsCruxMeasurementCoordinatorTests {
     /// A controllable query seam whose calls stay in flight until the test
     /// answers them, so permit ownership is observable rather than hoped
     /// for. Mirrors the PSI concurrency suite's blocking harness.
-    private final class OperationGate: @unchecked Sendable {
+    private final class OperationGate: Sendable {
         private struct Pending {
             var target: CruxMeasurementTarget
             var continuation: CheckedContinuation<CruxQueryOutcome, Never>
         }
 
-        private let lock = NSLock()
-        private var started: [CruxMeasurementTarget] = []
-        private var pending: [Pending] = []
+        private struct State {
+            var started: [CruxMeasurementTarget] = []
+            var pending: [Pending] = []
+        }
+
+        private let state = Mutex(State())
 
         var startedCount: Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return started.count
+            state.withLock { $0.started.count }
         }
 
         func waitForStartedCount(_ count: Int) async throws {
@@ -416,49 +418,43 @@ struct VitalsCruxMeasurementCoordinatorTests {
 
         func next(for target: CruxMeasurementTarget) async throws -> CruxQueryOutcome {
             await withCheckedContinuation { continuation in
-                lock.lock()
-                started.append(target)
-                pending.append(Pending(target: target, continuation: continuation))
-                lock.unlock()
+                state.withLock {
+                    $0.started.append(target)
+                    $0.pending.append(Pending(target: target, continuation: continuation))
+                }
             }
         }
 
         func finishOldest(with outcome: CruxQueryOutcome) {
-            lock.lock()
-            guard !pending.isEmpty else {
-                lock.unlock()
-                return
+            let oldest = state.withLock { state -> Pending? in
+                guard !state.pending.isEmpty else { return nil }
+                return state.pending.removeFirst()
             }
-            let oldest = pending.removeFirst()
-            lock.unlock()
-            oldest.continuation.resume(returning: outcome)
+            oldest?.continuation.resume(returning: outcome)
         }
     }
 
     /// A completion box for racing the measurement against a deadline: a
     /// deadlocked run produces no report, and the poll exhausts into a test
     /// failure instead of hanging the suite.
-    private final class CompletionBox: @unchecked Sendable {
-        private let lock = NSLock()
-        private var report: CruxMeasurementReport?
-        private var error: Error?
+    private final class CompletionBox: Sendable {
+        private struct State {
+            var report: CruxMeasurementReport?
+            var error: Error?
+        }
+
+        private let state = Mutex(State())
 
         func store(_ report: CruxMeasurementReport) {
-            lock.lock()
-            self.report = report
-            lock.unlock()
+            state.withLock { $0.report = report }
         }
 
         func store(_ error: Error) {
-            lock.lock()
-            self.error = error
-            lock.unlock()
+            state.withLock { $0.error = error }
         }
 
         private func snapshot() -> (CruxMeasurementReport?, Error?) {
-            lock.lock()
-            defer { lock.unlock() }
-            return (report, error)
+            state.withLock { ($0.report, $0.error) }
         }
 
         func waitForReport() async throws -> CruxMeasurementReport {
@@ -476,34 +472,31 @@ struct VitalsCruxMeasurementCoordinatorTests {
         case timedOut
     }
 
-    private final class OperationStub: @unchecked Sendable {
-        private let lock = NSLock()
-        private var queues: [CruxMeasurementTarget: [CruxQueryOutcome]] = [:]
-        private var counts: [CruxMeasurementTarget: Int] = [:]
+    private final class OperationStub: Sendable {
+        private struct State {
+            var queues: [CruxMeasurementTarget: [CruxQueryOutcome]] = [:]
+            var counts: [CruxMeasurementTarget: Int] = [:]
+        }
+
+        private let state = Mutex(State())
 
         var totalCallCount: Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return counts.values.reduce(0, +)
+            state.withLock { $0.counts.values.reduce(0, +) }
         }
 
         func enqueue(_ outcomes: [CruxQueryOutcome], for target: CruxMeasurementTarget) {
-            lock.lock()
-            queues[target] = outcomes
-            lock.unlock()
+            state.withLock { $0.queues[target] = outcomes }
         }
 
         func callCount(for target: CruxMeasurementTarget) -> Int {
-            lock.lock()
-            defer { lock.unlock() }
-            return counts[target] ?? 0
+            state.withLock { $0.counts[target] ?? 0 }
         }
 
         func next(for target: CruxMeasurementTarget) throws -> CruxQueryOutcome {
-            lock.lock()
-            counts[target, default: 0] += 1
-            let outcome = queues[target]?.isEmpty == false ? queues[target]?.removeFirst() : nil
-            lock.unlock()
+            let outcome = state.withLock { state -> CruxQueryOutcome? in
+                state.counts[target, default: 0] += 1
+                return state.queues[target]?.isEmpty == false ? state.queues[target]?.removeFirst() : nil
+            }
             if let outcome { return outcome }
             return CruxQueryOutcome(result: CruxOriginResult(
                 origin: target.origin,
@@ -514,23 +507,18 @@ struct VitalsCruxMeasurementCoordinatorTests {
         }
     }
 
-    private final class SleepRecorder: @unchecked Sendable {
-        private let lock = NSLock()
-        private var recorded: [TimeInterval] = []
+    private final class SleepRecorder: Sendable {
+        private let recorded = Mutex<[TimeInterval]>([])
 
         var intervals: [TimeInterval] {
-            lock.lock()
-            defer { lock.unlock() }
-            return recorded
+            recorded.withLock { $0 }
         }
 
         func sleep(_ duration: Duration) {
             let components = duration.components
             let interval = TimeInterval(components.seconds)
                 + TimeInterval(components.attoseconds) / 1_000_000_000_000_000_000
-            lock.lock()
-            recorded.append(interval)
-            lock.unlock()
+            recorded.withLock { $0.append(interval) }
         }
     }
 }

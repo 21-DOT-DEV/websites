@@ -3,7 +3,7 @@
 The machine-readable evidence record behind `baseline.md`'s human-readable
 digest — the digest summarizes medians, coverage, and spread, and links back
 here for per-sample evidence. Emitted by `util vitals baseline`
-(`--dry-run` emits `status: pending`). Not a `budget.json` — this file holds
+(`--write-pending` emits `status: pending`). Not a `budget.json` — this file holds
 **measured values and their evidence**, thresholds are derived later
 (Phase 3 F8). Schema v2 replaces v1's single-attempt PSI shape with
 repeated-measurement evidence before the first credentialed artifact.
@@ -48,9 +48,9 @@ repeated-measurement evidence before the first credentialed artifact.
         "desktop": { /* PageSpeedFormFactorResult */ } }
     ]
   },
-  "pageSet": ["…"],                          // resolved URL list actually measured
-  "gaps": ["crux", "gsc-cwv", "inp-field"],  // recorded, not failures
-  "notes": ["…"]                             // free-text findings
+  "pageSet": ["…"],                          // resolved URL list actually measured; empty while pending
+  "gaps": ["crux", "gsc-cwv", "inp-field"],  // evidence-derived reporting gaps
+  "notes": ["…"]                             // maintainer- or machine-authored findings
 }
 ```
 
@@ -71,7 +71,8 @@ form factor fails while the other completes. Both error fields are concise
 evidence text — vendor prose is whitespace-collapsed to one line, stripped
 of control characters, and capped at 240 characters before it is committed,
 and the artifact refuses to encode or decode anything looser. `testId` is
-`null` on a refused trigger. Each report's `jsonReportUrl` encodes as
+`null` when no trigger was accepted — either Cloudflare refused it or the
+availability preflight forbade triggering. Each report's `jsonReportUrl` encodes as
 explicit `null`
 when Cloudflare omits it; the URL is retained as a vendor reference only,
 not treated as a permanent archive.
@@ -79,8 +80,10 @@ not treated as a permanent archive.
 ## PageSpeed repeated-measurement shape
 
 PSI is different: one response is a noisy sample, not the measurement. Each
-form factor records structured evidence for distinct analyses plus the
-aggregate derived from them:
+form factor records structured evidence for distinct retained analyses plus
+the aggregate derived from them. “Distinct retained” is a conservative
+client-side integrity rule, not proof that Google's measurement backends
+were statistically independent:
 
 ```jsonc
 {
@@ -125,19 +128,27 @@ aggregate derived from them:
 
 Rules specific to this shape:
 
-- `targetSampleCount` is the number of logical distinct-analysis slots
-  requested — five at the default scale. A terminal failed attempt or a
+- `targetSampleCount` is the number of logical distinct-retained-analysis
+  slots requested — five at the default scale. A terminal failed attempt or a
   permanent invalid Lighthouse analysis consumes a slot; transient
   infrastructure failures may be retried as replacements within a slot.
-- `samples` contains only distinct, non-fatal analyses. Distinctness is
-  PSI's `analysisUTCTimestamp` (Lighthouse `fetchTime` is the compatibility
-  fallback), retained as a parseable ISO8601 string. Distinctness compares
-  the denoted instant rather than the ISO8601 spelling, so `.000Z` and `Z`
-  forms of one instant are duplicates. A repeated timestamp is
-  `rejectedAttempts[].kind:
-  "duplicate"` and never counts as a new sample. Duplicate responses are
-  replaced within their logical slot up to a bounded cap; reaching that cap
-  settles the slot with reduced coverage instead of retrying forever.
+- `samples` contains only distinct, non-fatal analyses. Timestamp
+  distinctness uses PSI's `analysisUTCTimestamp` (Lighthouse `fetchTime`
+  is the compatibility fallback), retained as a parseable ISO8601 string.
+  It compares the denoted instant rather than the ISO8601 spelling, so
+  `.000Z` and `Z` forms of one instant are duplicates. A repeated timestamp
+  is `rejectedAttempts[].kind: "duplicate"` and never counts as a new
+  sample. A new timestamp is still insufficient when every other retained
+  evidence field exactly matches an earlier sample — all seven metric
+  values and their missingness, metric errors, warnings, final URL,
+  Lighthouse version, browser agent, and benchmark index. Because a
+  timestamp-changing cache replay cannot be ruled out, that exact match is
+  also `kind: "duplicate"`; its detail names the matched analysis's
+  timestamp. The evidence comparison is skipped when both analyses have no
+  timing values at all — two empty results do not prove a replay.
+  Duplicate responses are replaced within their logical slot up to a
+  bounded cap; reaching that cap settles the slot with reduced coverage
+  instead of retrying forever.
 - `sampleCount` always equals `samples.count`; it is not a claim that every
   metric has that many values. Counts, coverage, and medians are derived
   evidence rather than independent facts: readers may reject a payload whose
@@ -148,7 +159,7 @@ Rules specific to this shape:
 - `metrics` contains independently computed upper medians — the ordinary
   middle value for five samples, and the upper observed middle value if a
   partial coverage set has an even count. Missing inputs never become zero.
-- `error` is non-null only when no distinct non-fatal analysis was
+- `error` is non-null only when no distinct retained non-fatal analysis was
   retained. Partial samples plus failures are represented by `samples`,
   `coverage`, and `rejectedAttempts`, not by pretending the whole cell
   failed.
@@ -168,10 +179,25 @@ Rules specific to this shape:
 
 ## General rules
 
+- `pageSet` is the URL list actually measured. A pending artifact measures
+  nothing, so pending requires an empty `pageSet`; a nonempty list there is
+  corruption rather than a plan. A partial or complete artifact comes from a
+  real measurement scope, so its `origins` and `pageSet` must both be
+  nonempty — an empty measured scope cannot claim coverage vacuously. Page
+  URLs carry no fragment: fragments are client-local input and cannot be
+  represented as measured baseline evidence. Equivalent spellings of one
+  page are duplicate rows, not two measurements: authority case and
+  default-port spelling normalize away, and the empty-path and `/` root
+  spellings collapse; other path and query spellings remain meaningful.
 - `generatedAt` is null exactly in the pending placeholder; `partial` and
-  `complete` artifacts carry the credentialed run's whole-second UTC time.
-- `status` is `complete` only when every requested section has data or a
-  recorded unavailability reason; `partial` when any page/section errored.
+  `complete` artifacts carry the whole-second UTC time at which collection
+  completed, not when a potentially hours-long run started.
+- `status` is `complete` only when every declared page and origin has full
+  row coverage in every requested section, no row carries a measurement
+  error, and each section either has data or a recorded unavailability
+  reason; `partial` when any measurement row errored. Completeness is
+  judged against this artifact's declared `pageSet` — narrowing it does not
+  make an artifact evidence about pages it never measured.
 - Missing/absent metrics are `null`, never `0` — zero is a measurement.
   Durations, percentile timings, and layout-shift values are finite and
   nonnegative; negative or non-finite wire values are malformed input and
@@ -187,15 +213,25 @@ Rules specific to this shape:
   materially overlapping fractions are corruption.
 - CrUX `collectionPeriod` is the API's inclusive rolling collection window.
   Its dates are provenance and must not be replaced by local run dates.
-- `gaps` uses stable ids — `crux` (no CrUX eligibility), `gsc-cwv` (no
-  Search Console API), `inp-field` (no field INP) today; new ids are added
-  as new gaps are recorded. An id is lowercase ASCII alphanumeric segments
+- `gaps` uses stable ids — `crux` (every queried population proves
+  insufficient), `gsc-cwv` (Search Console still has no CWV API), and
+  `inp-field` (no usable field INP value was returned) today; new ids are
+  added as new gaps are recorded. Pending artifacts carry only `gsc-cwv`.
+  Absence of an id does not prove the gap closed: an errored or
+  unattempted query makes the answer unknown, and partial-artifact readers
+  must inspect row statuses. When at least one origin has usable CrUX data,
+  notes name each origin that has none, distinguishing canonical
+  insufficiency from availability left unknown by errored or missing rows.
+  An id is lowercase ASCII alphanumeric segments
   joined by single hyphens — the digest renders ids verbatim in code spans,
   so they carry no whitespace, markup, or case noise.
-- `notes` are maintainer-authored findings: unique, nonempty, free of
-  leading or trailing whitespace. Interior line breaks are legitimate
-  multi-line prose; the digest indents continuation lines so they cannot
-  escape the bullet.
+- `notes` are maintainer- or machine-authored findings: unique, nonempty,
+  free of leading or trailing whitespace. Machine-authored notes derived
+  from run scope, availability preflight, vendor text, or coordinator text
+  carry a source label such as `Scope:`, `Observatory:`, `PageSpeed:`, or
+  `CrUX:` and apply the same concise-evidence cap after the label is
+  added. Interior line breaks are legitimate multi-line prose; the digest
+  indents continuation lines so they cannot escape the bullet.
 - Concise evidence text answers operator-facing diagnostics too — the
   pipeline keeps one copy of each vendor message, so the same collapse,
   strip, and truncation bound what the CLI prints, not only what the

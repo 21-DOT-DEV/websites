@@ -29,11 +29,13 @@ public struct PageSpeedMeasurementTarget: Hashable, Sendable {
 
 /// Execution policy for repeated PSI measurement.
 ///
-/// The defaults implement the baseline's statistical design: five distinct
-/// analysis slots per cell, at least 61 seconds after a cacheable Lighthouse
-/// response completes before the same cell is requested again (PSI's
-/// server-side response cache lasts about one minute), bounded transient
-/// retries, and bounded duplicate-cache replacement attempts.
+/// The defaults implement the baseline's evidence design: five distinct
+/// retained analyses per cell, at least 61 seconds after a cacheable
+/// Lighthouse response completes before the same cell is requested again
+/// (PSI's server-side response cache lasts about one minute), bounded
+/// transient retries, and bounded duplicate-cache replacement attempts. A
+/// retained analysis needs both a distinct timestamp and evidence that does
+/// not exactly repeat an accepted sample's non-timestamp fields.
 public struct PageSpeedMeasurementConfiguration: Sendable {
     /// Distinct logical analysis slots requested per page/form-factor cell.
     public let targetSampleCount: Int
@@ -49,7 +51,8 @@ public struct PageSpeedMeasurementConfiguration: Sendable {
     /// including the initial attempt.
     public let maximumTransientAttemptsPerSlot: Int
     /// Maximum duplicate-cache responses tolerated inside one logical slot
-    /// before the slot is recorded as unfillable.
+    /// before the slot is recorded as unfillable. Both repeated timestamps
+    /// and timestamp-changing exact-evidence matches count as duplicates.
     public let maximumDuplicateAttemptsPerSlot: Int
     /// Initial exponential-backoff delay for transient failures.
     public let initialBackoff: Duration
@@ -146,6 +149,9 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
     /// Observes the number of measurement operations queued for an HTTP
     /// concurrency permit; injectable for deterministic cancellation tests.
     public typealias PermitWaiterCountObserver = @Sendable (Int) -> Void
+    /// Receives one concise operator-progress line when a page/form-factor
+    /// measurement cell reaches its terminal outcome.
+    public typealias ProgressObserver = @Sendable (String) -> Void
 
     private let configuration: PageSpeedMeasurementConfiguration
     private let operation: AnalysisOperation
@@ -153,6 +159,7 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
     private let now: ClockOperation
     private let jitter: JitterOperation
     private let permitWaiterCountChanged: PermitWaiterCountObserver?
+    private let progress: ProgressObserver?
 
     /// Creates a coordinator. Production callers normally provide only the
     /// API key and optional session/configuration; the remaining seams exist
@@ -165,10 +172,12 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
         sleep: SleepOperation? = nil,
         now: ClockOperation? = nil,
         jitter: JitterOperation? = nil,
-        permitWaiterCountChanged: PermitWaiterCountObserver? = nil
+        permitWaiterCountChanged: PermitWaiterCountObserver? = nil,
+        progress: ProgressObserver? = nil
     ) {
         self.configuration = configuration
         self.permitWaiterCountChanged = permitWaiterCountChanged
+        self.progress = progress
         self.operation = operation ?? { target in
             try await PageSpeedService.runPagespeed(
                 pageURL: target.pageURL,
@@ -225,7 +234,9 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
         ) { group in
             for target in targets {
                 group.addTask {
-                    (target, try await self.measureCell(target, permits: permits, quotaStop: quotaStop))
+                    let result = try await self.measureCell(target, permits: permits, quotaStop: quotaStop)
+                    self.progress?(Self.progressLine(target: target, result: result))
+                    return (target, result)
                 }
             }
             var collected: [(PageSpeedMeasurementTarget, PageSpeedFormFactorResult)] = []
@@ -334,6 +345,20 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
                             kind: .duplicate,
                             analysisTimestamp: evidence.analysisTimestamp,
                             detail: "duplicate analysis timestamp"
+                        ))
+                        duplicateAttempts += 1
+                        if duplicateAttempts >= configuration.maximumDuplicateAttemptsPerSlot {
+                            settledSlots += 1
+                            slotSettled = true
+                        }
+                    } else if let matchedTimestamp = PageSpeedEvidenceDistinctness.matchingSampleTimestamp(
+                        for: evidence,
+                        among: samples
+                    ) {
+                        rejectedAttempts.append(PageSpeedRejectedAttempt(
+                            kind: .duplicate,
+                            analysisTimestamp: evidence.analysisTimestamp,
+                            detail: "same measurements as the analysis at \(matchedTimestamp)"
                         ))
                         duplicateAttempts += 1
                         if duplicateAttempts >= configuration.maximumDuplicateAttemptsPerSlot {
@@ -458,6 +483,27 @@ public struct PageSpeedMeasurementCoordinator: Sendable {
         )
     }
 
+    /// Compose one plain operator-progress line for a terminal measurement
+    /// cell. The detail is already concise artifact-safe text, and the line
+    /// contains no credential-bearing request material.
+    private static func progressLine(
+        target: PageSpeedMeasurementTarget,
+        result: PageSpeedFormFactorResult
+    ) -> String {
+        let strategy = target.strategy.rawValue.lowercased()
+        let status: String
+        if let error = result.error {
+            status = "failed — \(error)"
+        } else {
+            var text = "\(result.sampling.sampleCount)/\(result.sampling.targetSampleCount) distinct analyses retained"
+            if result.sampling.rejectedAttemptCount > 0 {
+                let noun = result.sampling.rejectedAttemptCount == 1 ? "attempt" : "attempts"
+                text += "; \(result.sampling.rejectedAttemptCount) rejected \(noun)"
+            }
+            status = text
+        }
+        return "PageSpeed measurement finished — \(target.pageURL) \(strategy): \(status)"
+    }
 
     /// Enforce the same-cell spacing window from completion of the most
     /// recent cacheable Lighthouse response. Google's guidance does not say whether

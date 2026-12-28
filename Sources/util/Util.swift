@@ -15,8 +15,8 @@ import UtilLib
 ///
 /// Provides commands for sitemap generation, headers validation,
 /// canonical URL management, deployment comments, Search Console
-/// submission, agent directives, internal link checking, and redirects
-/// verification.
+/// submission, vitals measurement, agent directives, internal link
+/// checking, and redirects verification.
 @main
 struct Util: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
@@ -32,6 +32,7 @@ struct Util: AsyncParsableCommand {
             AgentDirectiveCommand.self,
             LinksCommand.self,
             RedirectsCommand.self,
+            VitalsCommand.self,
         ]
     )
 }

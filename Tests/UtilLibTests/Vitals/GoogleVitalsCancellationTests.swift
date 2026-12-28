@@ -12,6 +12,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import Synchronization
 import Testing
 import UtilLib
 
@@ -113,28 +114,29 @@ struct VitalsGoogleVitalsCancellationTests {
 /// releases only after cancelling the task under measurement. Polling uses
 /// lock-protected state and suspending sleeps, so the test never blocks a
 /// Swift concurrency worker thread while waiting for URL loading machinery.
-private final class CancellationGate: @unchecked Sendable {
+private final class CancellationGate: Sendable {
     let failure: URLError
 
-    private let lock = NSLock()
-    private var started = false
-    private var response: (() -> Void)?
+    private struct State {
+        var started = false
+        var response: (@Sendable () -> Void)?
+    }
+
+    private let state = Mutex(State())
 
     init(failure: URLError) {
         self.failure = failure
     }
 
     private var isStarted: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return started
+        state.withLock { $0.started }
     }
 
-    func requestStarted(response: @escaping () -> Void) {
-        lock.lock()
-        started = true
-        self.response = response
-        lock.unlock()
+    func requestStarted(response: @escaping @Sendable () -> Void) {
+        state.withLock {
+            $0.started = true
+            $0.response = response
+        }
     }
 
     func waitForStart() async -> Bool {
@@ -148,11 +150,11 @@ private final class CancellationGate: @unchecked Sendable {
     }
 
     func allowResponse() {
-        let response: (() -> Void)?
-        lock.lock()
-        response = self.response
-        self.response = nil
-        lock.unlock()
+        let response = state.withLock { state -> (@Sendable () -> Void)? in
+            let response = state.response
+            state.response = nil
+            return response
+        }
         response?()
     }
 }
@@ -186,8 +188,12 @@ private final class CancelledRequestSentinelURLProtocol: URLProtocol {
         Self.requestCount += 1
         if let gate = Self.responseGate {
             Self.responseGate = nil
+            // nonisolated(unsafe) is required at this seam: the closure
+            // deliberately fires the client callback from the test thread,
+            // which the compiler cannot verify against URL loading machinery.
+            nonisolated(unsafe) let unsafeSelf = self
             gate.requestStarted {
-                self.client?.urlProtocol(self, didFailWithError: gate.failure)
+                unsafeSelf.client?.urlProtocol(unsafeSelf, didFailWithError: gate.failure)
             }
             return
         }

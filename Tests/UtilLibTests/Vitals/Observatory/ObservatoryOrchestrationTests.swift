@@ -12,6 +12,7 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import Synchronization
 import Testing
 import UtilLib
 
@@ -239,6 +240,26 @@ struct VitalsObservatoryOrchestrationTests {
         }
     }
 
+    @Test("HTTP 429 becomes a typed rate limit carrying Retry-After")
+    func startTestRateLimitCarriesRetryAfter() async {
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueue(429, #"""
+        {"success":false,"errors":[{"code":1001,"message":"too many test starts"}]}
+        """#, headers: ["Retry-After": "7"])
+
+        do {
+            _ = try await ObservatoryService.startTest(
+                zoneID: zone, pageURL: "https://21.dev/", region: "us-central1",
+                token: token, session: StubURLProtocol.session())
+            Issue.record("expected rateLimited")
+        } catch ObservatoryError.rateLimited(let retryAfter, let detail) {
+            #expect(retryAfter == 7)
+            #expect(detail.contains("too many test starts"))
+        } catch {
+            Issue.record("expected rateLimited, got \(error)")
+        }
+    }
+
     @Test("a cancelled REST availability request throws rather than surfacing as an API failure")
     func restAvailabilityCancellationPropagates() async {
         StubURLProtocol.reset()
@@ -351,28 +372,29 @@ struct VitalsObservatoryOrchestrationTests {
 
 /// Coordinates a started stub request with a failure released only after
 /// the task under measurement has been cancelled.
-private final class ObservatoryCancellationGate: @unchecked Sendable {
+private final class ObservatoryCancellationGate: Sendable {
     let failure: URLError
 
-    private let lock = NSLock()
-    private var started = false
-    private var response: (() -> Void)?
+    private struct State {
+        var started = false
+        var response: (@Sendable () -> Void)?
+    }
+
+    private let state = Mutex(State())
 
     init(failure: URLError) {
         self.failure = failure
     }
 
     private var isStarted: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return started
+        state.withLock { $0.started }
     }
 
-    func requestStarted(response: @escaping () -> Void) {
-        lock.lock()
-        started = true
-        self.response = response
-        lock.unlock()
+    func requestStarted(response: @escaping @Sendable () -> Void) {
+        state.withLock {
+            $0.started = true
+            $0.response = response
+        }
     }
 
     func waitForStart() async -> Bool {
@@ -386,11 +408,11 @@ private final class ObservatoryCancellationGate: @unchecked Sendable {
     }
 
     func allowResponse() {
-        let response: (() -> Void)?
-        lock.lock()
-        response = self.response
-        self.response = nil
-        lock.unlock()
+        let response = state.withLock { state -> (@Sendable () -> Void)? in
+            let response = state.response
+            state.response = nil
+            return response
+        }
         response?()
     }
 }
@@ -414,7 +436,7 @@ private final class StubURLProtocol: URLProtocol {
     // `.serialized` — the queue, counter, and body log are shared mutable
     // state by design, and no test may run while a stub request is live.
     private enum Stub {
-        case http(status: Int, body: Data)
+        case http(status: Int, body: Data, headers: [String: String])
         case failure(Error)
     }
     nonisolated(unsafe) private static var responses: [Stub] = []
@@ -430,8 +452,8 @@ private final class StubURLProtocol: URLProtocol {
         responseGate = gate
     }
 
-    static func enqueue(_ status: Int, _ json: String) {
-        responses.append(.http(status: status, body: Data(json.utf8)))
+    static func enqueue(_ status: Int, _ json: String, headers: [String: String] = [:]) {
+        responses.append(.http(status: status, body: Data(json.utf8), headers: headers))
     }
 
     /// Queue a transport-level failure instead of an HTTP response.
@@ -455,7 +477,7 @@ private final class StubURLProtocol: URLProtocol {
 
     override func startLoading() {
         let next = Self.responses.isEmpty
-            ? Stub.http(status: 500, body: Data(#"{"errors":[{"message":"unstubbed"}]}"#.utf8))
+            ? Stub.http(status: 500, body: Data(#"{"errors":[{"message":"unstubbed"}]}"#.utf8), headers: [:])
             : Self.responses.removeFirst()
         Self.requestCount += 1
         if let logged = try? JSONDecoder().decode(LoggedBody.self, from: requestBody(request)) {
@@ -463,17 +485,21 @@ private final class StubURLProtocol: URLProtocol {
         }
         if let gate = Self.responseGate {
             Self.responseGate = nil
+            // nonisolated(unsafe) is required at this seam: the closure
+            // deliberately fires the client callback from the test thread,
+            // which the compiler cannot verify against URL loading machinery.
+            nonisolated(unsafe) let unsafeSelf = self
             gate.requestStarted {
-                self.client?.urlProtocol(self, didFailWithError: gate.failure)
+                unsafeSelf.client?.urlProtocol(unsafeSelf, didFailWithError: gate.failure)
             }
             return
         }
         switch next {
         case .failure(let error):
             client?.urlProtocol(self, didFailWithError: error)
-        case .http(let status, let body):
+        case .http(let status, let body, let headers):
             if let url = request.url,
-               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) {
+               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: headers) {
                 client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             }
             client?.urlProtocol(self, didLoad: body)

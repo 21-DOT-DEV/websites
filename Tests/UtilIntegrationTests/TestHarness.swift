@@ -47,12 +47,25 @@ struct TestHarness {
     /// - Parameters:
     ///   - arguments: Command-line arguments to pass to util
     ///   - workingDirectory: Optional working directory for command
+    ///   - environmentUpdates: Environment values to set, or remove when nil
+    ///   - input: Standard input supplied to the command; empty by default
     /// - Returns: Command result with stdout, stderr, and exit code
-    func run(arguments: [String], workingDirectory: FilePath? = nil) async throws -> CommandResult {
+    func run(
+        arguments: [String],
+        workingDirectory: FilePath? = nil,
+        environmentUpdates: [String: String?] = [:],
+        input: String = ""
+    ) async throws -> CommandResult {
+        var convertedEnvironment: [Environment.Key: String?] = [:]
+        for (key, value) in environmentUpdates {
+            convertedEnvironment[Environment.Key(stringLiteral: key)] = value
+        }
         let result = try await Subprocess.run(
             .path(executablePath),
             arguments: .init(arguments),
+            environment: convertedEnvironment.isEmpty ? .inherit : .inherit.updating(convertedEnvironment),
             workingDirectory: workingDirectory,
+            input: .string(input),
             output: .string(limit: 65536),
             error: .string(limit: 65536)
         )
