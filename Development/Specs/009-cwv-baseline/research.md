@@ -103,24 +103,25 @@ Evidence behind the decisions in `plan.md`. Each entry: Decision / Rationale
 - **Backend edge semantics — verified against `security(1)`
   implementations:**
   - *Delete:* `delete-generic-password` removes only the FIRST matching
-    item, so delete loops until exit 44. Same mechanism as RubyGems'
+    item, so delete loops until the item-not-found exit. Same mechanism as RubyGems'
     `MacOSBackend.delete_all` (`lib/rubygems/credential_store/native/
     macos.rb` — "security deletes one entry per call") and
     zalando/go-keyring's `DeleteAll`. Framework-based helpers
     (docker-credential-osxkeychain, aws-vault via 99designs/keyring)
     skip the loop — `SecItemDelete` removes all matches at once. Within
     one keychain a `-a`/`-s` pair is unique (`add-generic-password`
-    answers exit 45, `errSecDuplicateItem`, verified), so duplicates
-    arise only across the default search list — the case the loop
-    exists for.
-  - *Can't-answer classification:* a missing keychain file reports exit
-    44 with the *item* not-found phrase (verified), indistinguishable
-    from an absent item downstream — go-keyring's broad `"could not be
-    found"` substring and RubyGems' exit-44-alone check share the same
-    misclassification. The `requireKeychainFile` pre-check exceeds the
-    cited precedent. aws-vault surfaces raw `OSStatus` (-25300) rather
-    than reporting "not set" — the same typed-error direction as
-    `exists` throwing on can't-answer.
+    answers with the `errSecDuplicateItem` error — 8-bit exit 45,
+    verified), so duplicates arise only across the default search list
+    — the case the loop exists for.
+  - *Can't-answer classification:* a missing keychain file answers with
+    the item-not-found exit status and the *item* not-found phrase
+    (verified), indistinguishable from an absent item downstream —
+    go-keyring's broad `"could not be found"` substring and RubyGems'
+    exit-44-alone check share the same misclassification. The
+    `requireKeychainFile` pre-check exceeds the cited precedent.
+    aws-vault surfaces raw `OSStatus` (-25300) rather than reporting
+    "not set" — the same typed-error direction as `exists` throwing on
+    can't-answer.
   - *Write transport:* RubyGems' backend documents both constraints
     verbatim — a newline "would start a second command in the
     `security -i` batch" and `-w` "prints any non-printable byte back as
