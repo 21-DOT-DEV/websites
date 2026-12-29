@@ -2,7 +2,7 @@
 
 **Status:** In Progress
 **Priority:** Medium-High
-**Last Updated:** 2026-12-08
+**Last Updated:** 2026-12-29
 
 ## Phase Goal
 
@@ -44,7 +44,7 @@ Optimize caching, delivery, and site structure to achieve excellent Core Web Vit
   - INP is assessed only where a valid measurement source exists; missing field data is recorded explicitly rather than assumed
   - Lighthouse/PageSpeed Insights performance score ≥ 95 for measured key pages
 - **Dependencies:** Cloudflare _headers Optimization (caching needed for LCP improvement); Specs/009 — CWV baseline; Performance Budgets & CI Enforcement (Feature 8).
-- **Notes:** Specs/009 supplies the baseline measurements for this work; the absence of eligible CrUX field data is recorded as a finding rather than filled in with assumptions.
+- **Notes:** Specs/009 supplies the baseline measurements for this work; the first live baseline recorded CrUX field data available for both origins, so real-user populations exist alongside the synthetic rows. Where a metric lacks a valid measurement source the gap is recorded explicitly rather than filled in with assumptions.
 
 ### Feature 4 — HTML `<head>` Hygiene & SEO
 - **Name:** HTML `<head>` Hygiene & SEO

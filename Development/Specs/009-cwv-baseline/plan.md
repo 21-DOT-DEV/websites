@@ -2,7 +2,7 @@
 feature: 009
 title: Core Web Vitals baseline via synthetic + edge measurement
 phase: 3 · Performance & Delivery Optimization
-status: In Progress
+status: Implemented
 updated: 2026-12-29
 adrs: [0004]
 ---
@@ -13,17 +13,18 @@ adrs: [0004]
 
 Produce a recorded, reproducible performance baseline for `21.dev` and
 `docs.21.dev` before CWV optimization work (Phase 3 Feature 3) and CI
-performance budgets (Feature 8). This is the roadmap's Priority Tiers Now 1
+performance budgets (Feature 8). This was the roadmap's Priority Tiers Now 1
 item. It originated as the "CWV field baseline" candidate ranked #4 in
 `Development/Research/roadmap-prioritization-2026-11.md`, and is rescoped on
-measured reality: neither origin qualifies for CrUX field data
-(traffic below the unpublished eligibility threshold — verified against the
-public dataset, which renders both origins empty), Search Console's CWV
-report has no API, and first-party/RUM JavaScript is ruled out (SC-005 —
+measured reality: CrUX field data could not be confirmed at design time
+(traffic presumed below the unpublished eligibility threshold — the public
+dataset rendered both origins empty; the first live measurement later
+showed both origins eligible after all, so the recorded baseline carries
+real field data), Search Console's CWV report has no API, and first-party/RUM JavaScript is ruled out (SC-005 —
 the sites still serve DocC's JS bundle and a platform-injected Cloudflare
 beacon today; `research.md` D2). The baseline therefore records
 **synthetic (controlled-lab) measurements plus edge-measured timing**,
-with the missing field data recorded as a first-class finding rather than
+with unavailable data recorded as a first-class finding rather than
 assumed.
 
 ## Approach
@@ -167,39 +168,11 @@ score.
   and orchestration, artifact preflight/quarantine/atomic publication,
   command output streams, and JSON/markdown report rendering.
 
-## Tasks
-
-- [ ] **Maintainer** — provision a Cloudflare API token (**Zone →
-  Settings → Write** + **Zone → Analytics → Read** for the `21.dev` zone —
-  `httpRequestsAdaptiveGroups` is zone-scoped, so Account-level Analytics
-  does not cover it) and a Google API key (PageSpeed Insights API +
-  Chrome UX Report API enabled). Exit: `nocorrect swift run util vitals
-  credentials store` per secret, then `credentials show` reports presence
-  for all three keys without printing values.
-- [ ] **Maintainer** — first live baseline run. An earlier Google proof
-  passed against the live service with the provisioned key, proving spaced
-  distinct PSI timestamps and CrUX's canonical no-data shape. The proof now
-  also reports exact-evidence fingerprint comparisons, so rerun
-  `RUN_LIVE_GOOGLE_CHECK=1 nocorrect swift test --filter
-  VitalsGoogleLiveVerificationTests` before the full run and record whether
-  the spaced evidence matched. Also check the dashboard's real
-  Observatory quota against the resolved page count and run the opt-in
-  two-test Observatory proof. Exit: `nocorrect swift run util vitals baseline`
-  exits 0; `baseline.json` shows `status: complete|partial` covering both
-  sites; retained PSI samples prove distinct retained analyses or record
-  reduced coverage; commit the generated artifacts.
-- [ ] **Maintainer** — paste the PSI key into Ahrefs Site Audit crawl
-  settings for both projects and enable scheduled crawls. Exit: the date
-  is recorded in `baseline.md`'s maintainer table.
-- [ ] **Maintainer** — record the Search Console CWV report status for
-  both properties in `baseline.md` (dashboard check, no API). Exit:
-  `baseline.md`'s GSC rows are ticked with a date; quarterly recheck noted.
-
 ## Companion files
 
 - `spec.md` — numbered requirements (FR-NNN) and success criteria (SC-NNN).
 - `research.md` — the evidence behind the synthetic + edge design.
 - `contracts/api.md` — the four external API surfaces and their auth.
 - `contracts/baseline-schema.md` — the `baseline.json` shape.
-- `baseline.md` / `baseline.json` — the recorded observation (pending until
-  the first credentialed run).
+- `baseline.md` / `baseline.json` — the recorded observation (complete as
+  of the first credentialed run, 2026-12-29).

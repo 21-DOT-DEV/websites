@@ -230,7 +230,7 @@ lands separately under the ~300-line ceiling.
   Feature-3 note pointing at spec 009 (minimal, per convention) ·
   `Development/Roadmap/backlog.md`,
   `Development/Roadmap/phase-3-performance-delivery-optimization.md`
-- [ ] T018 **Maintainer** — provision CF token + Google key →
+- [x] T018 **Maintainer** — provision CF token + Google key →
   `util vitals credentials store` → `util vitals baseline` → review +
   commit generated artifacts. T010's env-gated Google proof previously
   ran green — spaced PSI samples carried distinct analysis timestamps and
@@ -247,5 +247,23 @@ lands separately under the ~300-line ceiling.
   "(not yet in the tree)" note has already been removed above it (SC-003) ·
   `baseline.json`, `baseline.md`
 
-**Checkpoint:** all plan `## Tasks` tick or move to backlog; `vale` and
-`plans --check` green; first live baseline committed.
+**Checkpoint (owner: maintainer):** first live baseline executed
+2026-12-29 — both live proofs rerun green immediately beforehand (Google:
+spaced distinct timestamps with distinct evidence fingerprints;
+Observatory: `COMPLETE` state spelling, ~37s tests, simultaneous starts
+accepted, exactly 2 quota consumed for 2 tests). The first full run
+measured 14 pages cleanly, but artifact review caught presigned report
+URLs and vendor-quoted zone IDs committed into the evidence — credential
+material the spec's data-flow rule forbids — so those artifacts were never
+committed. The generator was fixed (scrub-before-cap at every composition
+point, unsigned report references, the `edge-ttfb` gap id) and the
+measurement re-run: the first re-run quarantined as `partial` when three
+Observatory form-factor cells hit terminal vendor `UNKNOWN` collection
+errors, and the second re-run completed clean — 28/28 PSI cells with five
+distinct retained analyses each (zero duplicates), all 28 Observatory
+form-factor cells measured across the 14 pages,
+CrUX `available` for both origins across all three device populations,
+edge TTFB recorded `unavailable` (the free plan does not expose the
+percentile fields). Artifacts committed with `status: complete`; the
+remaining dashboard operations (Ahrefs PSI key, Search Console readings)
+moved to `Roadmap/backlog.md`; `vale` and `plans --check` green.
