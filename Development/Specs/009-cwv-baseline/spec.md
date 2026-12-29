@@ -117,8 +117,16 @@ Defines WHAT the feature delivers. Mechanism lives in `plan.md`; evidence in
   warnings, and errors go to stderr.
 - **FR-007 — Manual readings recorded, not automated.** Search Console's CWV
   report status and the Ahrefs Site Audit configuration state are recorded
-  in `baseline.md` as maintainer-maintained fields — neither exposes a
-  usable API.
+  in `baseline.md` as maintainer-maintained fields. The CWV report exposes
+  no API; its substance is CrUX data, which FR-003 already collects
+  directly — for these data-poor origins the dashboard reading is
+  confirmatory, and the report's URL-group classification is the part no
+  API or probe reproduces. Ahrefs Site Audit
+  results are machine-readable through the read-only v3 `site-audit`
+  endpoints, but installing the PSI key and enabling scheduled crawls are
+  dashboard write operations with no API surface — automating verification
+  of the configured state is a possible follow-up, not part of this
+  feature.
 - **FR-008 — Page set.** The default page set per site is the origin root
   followed by the local generated sitemap's remaining URLs in document
   order, capped at `--max-pages` (default 10) per site — the root is
