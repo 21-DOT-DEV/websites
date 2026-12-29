@@ -171,9 +171,12 @@ extension ObservatoryService {
     /// throws — `errors`, plan-gated fields, empty groups, and malformed
     /// payloads all land as `unavailable` + detail (FR-004). A non-2xx
     /// `httpStatus` prefixes the recorded detail so a 429-with-HTML
-    /// doesn't masquerade as a plain parse failure.
+    /// doesn't masquerade as a plain parse failure. When `zoneID` is
+    /// given, vendor messages are scrubbed of it before any truncation
+    /// — resolved credentials never reach the artifact.
     public static func parseEdgeTtfb(
-        data: Data, host: String, windowDays: Int, httpStatus: Int = 200
+        data: Data, host: String, windowDays: Int, httpStatus: Int = 200,
+        zoneID: String? = nil
     ) -> EdgeTtfbResult {
         // JSON decode and `errors` check stay separate here — an errors
         // envelope carries the plan-gate reason the result must record,
@@ -187,7 +190,14 @@ extension ObservatoryService {
             return EdgeTtfbResult(host: host, windowDays: windowDays, status: .unavailable, detail: "\(statusNote)malformed JSON")
         }
         if let errors = envelope.errors, !errors.isEmpty {
+            // Scrub the zone ID from the raw vendor text before any cap
+            // lands — redacting after truncation could leave a fragment
+            // straddling the cut, and the vendor quotes the ID verbatim.
             let message = errors.compactMap { nonEmpty($0.message) }.first
+                .map { raw in
+                    guard let zoneID, !zoneID.isEmpty else { return raw }
+                    return raw.replacingOccurrences(of: zoneID, with: "<zone>")
+                }
                 .flatMap { GoogleWire.conciseDetail($0) }
                 ?? "GraphQL errors present (no message)"
             // The status prefix and the vendor message are each bounded, but
@@ -334,10 +344,14 @@ extension ObservatoryService {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            // Scrub before any cap: a zone ID straddling the truncation
+            // boundary survives only as a fragment no post-cap replacement
+            // can match, and the vendor quotes the ID back verbatim.
+            let scrubbed = scrubbingZoneID(error.localizedDescription, zoneID: zoneID)
             // The prefix and the vendor text are each bounded, but their
             // composite can overflow the artifact's detail cap — cap the
             // composition so the row stays encodable.
-            probeDetail = VitalsTextValidation.conciseDetail("settings probe failed: \(GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure")")
+            probeDetail = VitalsTextValidation.conciseDetail("settings probe failed: \(GoogleWire.conciseDetail(scrubbed) ?? "transport failure")")
         }
         try Task.checkCancellation()
         // `availableFields` never gates; on a refused/empty query the
@@ -359,20 +373,31 @@ extension ObservatoryService {
             let (data, response) = try await performDataRequest(request, session: session)
             let parsed = parseEdgeTtfb(
                 data: data, host: host, windowDays: days,
-                httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0
-            ).recordingProbe(probeDetail)
-            return parsed.status == .unavailable ? parsed.appendingNote(fieldsNote) : parsed
+                httpStatus: (response as? HTTPURLResponse)?.statusCode ?? 0,
+                zoneID: zoneID
+            ).recordingProbe(probeDetail, zoneID: zoneID)
+            // Redaction is terminal: notes appended after parsing still
+            // pass through the scrubber, so nothing vendor-derived can
+            // bypass it.
+            let noted = parsed.status == .unavailable ? parsed.appendingNote(fieldsNote, zoneID: zoneID) : parsed
+            return noted.redactingZoneID(zoneID)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            let failureDetail = GoogleWire.conciseDetail(error.localizedDescription) ?? "transport failure"
+            // Same ordering as the settings probe — scrub the raw vendor
+            // text first, then cap, so no straddling fragment can survive.
+            let scrubbed = scrubbingZoneID(error.localizedDescription, zoneID: zoneID)
+            let failureDetail = GoogleWire.conciseDetail(scrubbed) ?? "transport failure"
             // The query failure explains the unavailable row, so it leads
             // the composite even though the settings probe failed first in
-            // time — supporting evidence follows the primary reason.
+            // time — supporting evidence follows the primary reason. The
+            // join is scrubbed before its own cap too: the invariant is
+            // uniform, not dependent on each part having been clean.
             let detail = VitalsTextValidation.conciseDetail(
-                [failureDetail, probeDetail, fieldsNote].compactMap { $0 }.joined(separator: "; ")
+                scrubbingZoneID([failureDetail, probeDetail, fieldsNote].compactMap { $0 }.joined(separator: "; "), zoneID: zoneID)
             )
             return EdgeTtfbResult(host: host, windowDays: days, status: .unavailable, detail: detail)
+                .redactingZoneID(zoneID)
         }
     }
 
@@ -548,26 +573,56 @@ private extension EdgeTtfbResult {
     /// `detail` — the measurement outcome is the primary evidence; the
     /// probe note is context about window resolution, and truncation
     /// sacrifices the tail. `EdgeTtfbResult`'s fields are `let`, so the
-    /// merge rebuilds.
-    func recordingProbe(_ note: String?) -> EdgeTtfbResult {
+    /// merge rebuilds. The composite is scrubbed before capping so the
+    /// cut can never fragment a zone ID into an unmatchable prefix.
+    func recordingProbe(_ note: String?, zoneID: String) -> EdgeTtfbResult {
         guard let note else { return self }
         return EdgeTtfbResult(
             host: host, windowDays: windowDays, sampleCount: sampleCount, status: status,
             p50Ms: p50Ms, p95Ms: p95Ms, p99Ms: p99Ms,
             originP50Ms: originP50Ms, originP95Ms: originP95Ms, originP99Ms: originP99Ms,
-            detail: VitalsTextValidation.conciseDetail([detail, note].compactMap { $0 }.joined(separator: "; "))
+            detail: VitalsTextValidation.conciseDetail(
+                scrubbingZoneID([detail, note].compactMap { $0 }.joined(separator: "; "), zoneID: zoneID))
         )
     }
 
     /// A copy with `note` appended after any existing `detail` —
-    /// supporting evidence follows the primary reason.
-    func appendingNote(_ note: String?) -> EdgeTtfbResult {
+    /// supporting evidence follows the primary reason. Same ordering as
+    /// `recordingProbe` — scrub, then cap.
+    func appendingNote(_ note: String?, zoneID: String) -> EdgeTtfbResult {
         guard let note else { return self }
         return EdgeTtfbResult(
             host: host, windowDays: windowDays, sampleCount: sampleCount, status: status,
             p50Ms: p50Ms, p95Ms: p95Ms, p99Ms: p99Ms,
             originP50Ms: originP50Ms, originP95Ms: originP95Ms, originP99Ms: originP99Ms,
-            detail: VitalsTextValidation.conciseDetail([detail, note].compactMap { $0 }.joined(separator: "; "))
+            detail: VitalsTextValidation.conciseDetail(
+                scrubbingZoneID([detail, note].compactMap { $0 }.joined(separator: "; "), zoneID: zoneID))
         )
     }
+
+    /// A copy with the configured zone identifier scrubbed from `detail`.
+    /// The parser already scrubs vendor messages before truncation; this
+    /// is the composition-boundary backstop for notes and diagnostics
+    /// appended after parsing — resolved credentials must never reach the
+    /// committed artifact (the spec's data-flow rule). The result is
+    /// re-capped: a configured ID shorter than its `<zone>` placeholder
+    /// would otherwise grow the text past the encoding cap.
+    func redactingZoneID(_ zoneID: String) -> EdgeTtfbResult {
+        guard let detail, !zoneID.isEmpty, detail.contains(zoneID) else { return self }
+        return EdgeTtfbResult(
+            host: host, windowDays: windowDays, sampleCount: sampleCount, status: status,
+            p50Ms: p50Ms, p95Ms: p95Ms, p99Ms: p99Ms,
+            originP50Ms: originP50Ms, originP95Ms: originP95Ms, originP99Ms: originP99Ms,
+            detail: VitalsTextValidation.conciseDetail(detail.replacingOccurrences(of: zoneID, with: "<zone>"))
+        )
+    }
+}
+
+/// The zone-ID scrub shared by every edge-analytics composition point:
+/// vendor text is cleaned of the configured identifier before any cap
+/// can fragment it — a partial prefix is still credential-shaped
+/// material and no post-cap replacement can match it.
+private func scrubbingZoneID(_ text: String, zoneID: String) -> String {
+    guard !zoneID.isEmpty else { return text }
+    return text.replacingOccurrences(of: zoneID, with: "<zone>")
 }

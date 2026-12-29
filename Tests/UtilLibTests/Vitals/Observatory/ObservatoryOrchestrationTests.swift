@@ -361,6 +361,51 @@ struct VitalsObservatoryOrchestrationTests {
         }
     }
 
+    @Test("the configured zone ID never reaches recorded vendor detail")
+    func zoneIDIsScrubbedFromVendorDetail() async throws {
+        // The plan-gate error quotes the zone identifier back verbatim —
+        // recorded as evidence it would carry a resolved credential into
+        // the committed artifact, which the spec's data-flow rule forbids.
+        StubURLProtocol.reset()
+        StubURLProtocol.enqueue(200, #"""
+        {"data": {"viewer": {"zones": [{"settings": {"httpRequestsAdaptiveGroups":
+          {"enabled": true, "availableFields": ["quantiles_originResponseDurationMs"]}}}]}}}
+        """#)
+        StubURLProtocol.enqueue(200, """
+        {"errors": [{"message": "zone '\(zone)' does not have access to the field 'edgetimetofirstbytemsp99' from the path"}], "data": {"viewer": {"zones": []}}}
+        """)
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .unavailable)
+        #expect(result.detail?.contains(zone) == false)
+        #expect(result.detail?.contains("<zone>") == true)
+        // The reason survives the redaction — scrubbed, not silenced.
+        #expect(result.detail?.contains("does not have access") == true)
+    }
+
+    @Test("a settings-probe vendor error quoting the zone ID is scrubbed end to end")
+    func settingsProbeErrorIsScrubbed() async throws {
+        // The probe path composes through two caps, so this pins the
+        // wiring rather than cap arithmetic: vendor text carrying the ID
+        // must reach the artifact scrubbed, with the reason intact.
+        StubURLProtocol.reset()
+        let filler = String(repeating: "x", count: 100)
+        StubURLProtocol.enqueue(200, """
+        {"data": null, "errors": [{"message": "\(filler) zone '\(zone)' in path \(filler)"}]}
+        """)
+        StubURLProtocol.enqueue(200, #"""
+        {"data": {"viewer": {"zones": [{"httpRequestsAdaptiveGroups": [{
+          "count": 10, "quantiles": {"edgeTimeToFirstByteMsP50": 100.0}}]}]}}}
+        """#)
+        let result = try await ObservatoryService.fetchEdgeTtfb(
+            zoneID: zone, host: "21.dev", token: token, session: StubURLProtocol.session())
+        #expect(result.status == .available)
+        #expect(result.detail?.contains("settings probe") == true)
+        #expect(result.detail?.contains(zone) == false)
+        #expect(result.detail?.contains("023e105f") == false)
+        #expect(result.detail?.contains("<zone>") == true)
+    }
+
     /// Whole UTC days between a `yyyy-MM-dd` string and a timestamp.
     static func wholeDays(between dateString: String, and date: Date) -> Int {
         let formatter = ISO8601DateFormatter()

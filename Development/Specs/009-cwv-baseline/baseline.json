@@ -1,34 +1,5452 @@
 {
   "fieldData" : {
     "crux" : [
-
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : {
+          "desktop" : 0.8078,
+          "phone" : 0.1922,
+          "tablet" : 0
+        },
+        "formFactor" : "all",
+        "origin" : "https://21.dev",
+        "p75" : {
+          "cls" : 0,
+          "fcpMs" : 1241,
+          "inpMs" : 72,
+          "lcpMs" : 1242,
+          "ttfbMs" : 742
+        },
+        "status" : "available"
+      },
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : null,
+        "formFactor" : "phone",
+        "origin" : "https://21.dev",
+        "p75" : {
+          "cls" : 0,
+          "fcpMs" : 1688,
+          "inpMs" : 113,
+          "lcpMs" : 1658,
+          "ttfbMs" : 891
+        },
+        "status" : "available"
+      },
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : null,
+        "formFactor" : "desktop",
+        "origin" : "https://21.dev",
+        "p75" : {
+          "cls" : 0,
+          "fcpMs" : 1115,
+          "inpMs" : 58,
+          "lcpMs" : 1116,
+          "ttfbMs" : 695
+        },
+        "status" : "available"
+      },
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : {
+          "desktop" : 0.7675,
+          "phone" : 0.2325,
+          "tablet" : 0
+        },
+        "formFactor" : "all",
+        "origin" : "https://docs.21.dev",
+        "p75" : {
+          "cls" : 0,
+          "fcpMs" : 1027,
+          "inpMs" : 71,
+          "lcpMs" : 1931,
+          "ttfbMs" : 382
+        },
+        "status" : "available"
+      },
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : null,
+        "formFactor" : "phone",
+        "origin" : "https://docs.21.dev",
+        "p75" : {
+          "cls" : 0,
+          "fcpMs" : 1334,
+          "inpMs" : null,
+          "lcpMs" : 2385,
+          "ttfbMs" : 496
+        },
+        "status" : "available"
+      },
+      {
+        "collectionPeriod" : {
+          "firstDate" : "2026-11-30",
+          "lastDate" : "2026-12-27"
+        },
+        "detail" : null,
+        "deviceMix" : null,
+        "formFactor" : "desktop",
+        "origin" : "https://docs.21.dev",
+        "p75" : {
+          "cls" : 0.03,
+          "fcpMs" : 915,
+          "inpMs" : 61,
+          "lcpMs" : 1750,
+          "ttfbMs" : 347
+        },
+        "status" : "available"
+      }
     ],
     "edgeTtfb" : [
-
+      {
+        "detail" : "zone '<zone>' does not have access to the field 'edgetimetofirstbytemsp50' from the path; plan reports timing fields: avg_originResponseDurationMs, dimensions_originResponseDurationMs, quantiles_originResponseDurationMsP25, quantiles_origi…",
+        "host" : "21.dev",
+        "originP50Ms" : null,
+        "originP95Ms" : null,
+        "originP99Ms" : null,
+        "p50Ms" : null,
+        "p95Ms" : null,
+        "p99Ms" : null,
+        "sampleCount" : null,
+        "status" : "unavailable",
+        "windowDays" : 28
+      },
+      {
+        "detail" : "zone '<zone>' does not have access to the field 'edgetimetofirstbytemsp50' from the path; plan reports timing fields: avg_originResponseDurationMs, dimensions_originResponseDurationMs, quantiles_originResponseDurationMsP25, quantiles_origi…",
+        "host" : "docs.21.dev",
+        "originP50Ms" : null,
+        "originP95Ms" : null,
+        "originP99Ms" : null,
+        "p50Ms" : null,
+        "p95Ms" : null,
+        "p99Ms" : null,
+        "sampleCount" : null,
+        "status" : "unavailable",
+        "windowDays" : 28
+      }
     ]
   },
   "gaps" : [
+    "edge-ttfb",
     "gsc-cwv"
   ],
-  "generatedAt" : null,
+  "generatedAt" : "2026-12-29T09:17:25Z",
   "lab" : {
     "observatory" : [
-
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/8f0749c3-7460-45f1-a7bb-810800c485c1_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 258,
+            "lcpMs" : 269,
+            "performanceScore" : 100,
+            "speedIndexMs" : 307,
+            "tbtMs" : 0,
+            "ttfbMs" : 52
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/8f0749c3-7460-45f1-a7bb-810800c485c1_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 839,
+            "lcpMs" : 839,
+            "performanceScore" : 100,
+            "speedIndexMs" : 839,
+            "tbtMs" : 0,
+            "ttfbMs" : 24
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "8f0749c3-7460-45f1-a7bb-810800c485c1",
+        "url" : "https://21.dev"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/708810d0-aeab-4bf4-8bff-104c970004f8_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 240,
+            "lcpMs" : 261,
+            "performanceScore" : 100,
+            "speedIndexMs" : 255,
+            "tbtMs" : 0,
+            "ttfbMs" : 22
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/708810d0-aeab-4bf4-8bff-104c970004f8_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 862,
+            "lcpMs" : 862,
+            "performanceScore" : 100,
+            "speedIndexMs" : 862,
+            "tbtMs" : 0,
+            "ttfbMs" : 22
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "708810d0-aeab-4bf4-8bff-104c970004f8",
+        "url" : "https://21.dev/blog/hello-world/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/39347cdf-3693-4999-b3a6-d167b2a61190_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 237,
+            "lcpMs" : 260,
+            "performanceScore" : 100,
+            "speedIndexMs" : 237,
+            "tbtMs" : 0,
+            "ttfbMs" : 19
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/39347cdf-3693-4999-b3a6-d167b2a61190_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 898,
+            "lcpMs" : 898,
+            "performanceScore" : 100,
+            "speedIndexMs" : 898,
+            "tbtMs" : 22,
+            "ttfbMs" : 36
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "39347cdf-3693-4999-b3a6-d167b2a61190",
+        "url" : "https://21.dev/packages/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/f99b8ce1-6faf-49cf-90ad-da688ddb42cc_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 315,
+            "lcpMs" : 315,
+            "performanceScore" : 100,
+            "speedIndexMs" : 399,
+            "tbtMs" : 0,
+            "ttfbMs" : 32
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/f99b8ce1-6faf-49cf-90ad-da688ddb42cc_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1080,
+            "lcpMs" : 1080,
+            "performanceScore" : 100,
+            "speedIndexMs" : 1080,
+            "tbtMs" : 28,
+            "ttfbMs" : 33
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "f99b8ce1-6faf-49cf-90ad-da688ddb42cc",
+        "url" : "https://21.dev/packages/p256k/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/bcf4e3b1-a6db-4b85-a56c-d4e5b06a46d8_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 302,
+            "lcpMs" : 732,
+            "performanceScore" : 100,
+            "speedIndexMs" : 690,
+            "tbtMs" : 59,
+            "ttfbMs" : 42
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/bcf4e3b1-a6db-4b85-a56c-d4e5b06a46d8_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1134,
+            "lcpMs" : 3027,
+            "performanceScore" : 75,
+            "speedIndexMs" : 1850,
+            "tbtMs" : 807,
+            "ttfbMs" : 22
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "bcf4e3b1-a6db-4b85-a56c-d4e5b06a46d8",
+        "url" : "https://docs.21.dev"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/e1d96f24-6943-4cfa-babd-e448ad9980ef_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 348,
+            "lcpMs" : 823,
+            "performanceScore" : 95,
+            "speedIndexMs" : 886,
+            "tbtMs" : 158,
+            "ttfbMs" : 54
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/e1d96f24-6943-4cfa-babd-e448ad9980ef_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1228,
+            "lcpMs" : 3873,
+            "performanceScore" : 60,
+            "speedIndexMs" : 2649,
+            "tbtMs" : 1953,
+            "ttfbMs" : 24
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "e1d96f24-6943-4cfa-babd-e448ad9980ef",
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/ed7f0766-773b-478a-a98a-2a10221fc012_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 297,
+            "lcpMs" : 676,
+            "performanceScore" : 99,
+            "speedIndexMs" : 651,
+            "tbtMs" : 65,
+            "ttfbMs" : 22
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/ed7f0766-773b-478a-a98a-2a10221fc012_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1123,
+            "lcpMs" : 2884,
+            "performanceScore" : 72,
+            "speedIndexMs" : 1838,
+            "tbtMs" : 1118,
+            "ttfbMs" : 23
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "ed7f0766-773b-478a-a98a-2a10221fc012",
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/f6ee7175-e74b-45d2-9322-dd13d9e4da4d_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 297,
+            "lcpMs" : 722,
+            "performanceScore" : 98,
+            "speedIndexMs" : 671,
+            "tbtMs" : 126,
+            "ttfbMs" : 21
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/f6ee7175-e74b-45d2-9322-dd13d9e4da4d_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1165,
+            "lcpMs" : 3484,
+            "performanceScore" : 64,
+            "speedIndexMs" : 2172,
+            "tbtMs" : 1582,
+            "ttfbMs" : 40
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "f6ee7175-e74b-45d2-9322-dd13d9e4da4d",
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/bd461f5e-de8f-4e22-bd06-2cca7342e7cd_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 300,
+            "lcpMs" : 828,
+            "performanceScore" : 86,
+            "speedIndexMs" : 947,
+            "tbtMs" : 302,
+            "ttfbMs" : 20
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/bd461f5e-de8f-4e22-bd06-2cca7342e7cd_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1126,
+            "lcpMs" : 2834,
+            "performanceScore" : 73,
+            "speedIndexMs" : 1719,
+            "tbtMs" : 1078,
+            "ttfbMs" : 19
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "bd461f5e-de8f-4e22-bd06-2cca7342e7cd",
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/d5077ec0-2081-4c5f-a517-4c906b62958d_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 297,
+            "lcpMs" : 718,
+            "performanceScore" : 97,
+            "speedIndexMs" : 725,
+            "tbtMs" : 135,
+            "ttfbMs" : 22
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/d5077ec0-2081-4c5f-a517-4c906b62958d_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1219,
+            "lcpMs" : 3515,
+            "performanceScore" : 63,
+            "speedIndexMs" : 2456,
+            "tbtMs" : 1802,
+            "ttfbMs" : 24
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "d5077ec0-2081-4c5f-a517-4c906b62958d",
+        "url" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/7f3607eb-6151-4716-ae7d-c461340397ee_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 313,
+            "lcpMs" : 893,
+            "performanceScore" : 88,
+            "speedIndexMs" : 967,
+            "tbtMs" : 271,
+            "ttfbMs" : 21
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/7f3607eb-6151-4716-ae7d-c461340397ee_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1132,
+            "lcpMs" : 3204,
+            "performanceScore" : 68,
+            "speedIndexMs" : 2016,
+            "tbtMs" : 1324,
+            "ttfbMs" : 43
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "7f3607eb-6151-4716-ae7d-c461340397ee",
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/59ae9b0b-3d74-4700-a2e9-f646ecfca4bb_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 298,
+            "lcpMs" : 750,
+            "performanceScore" : 98,
+            "speedIndexMs" : 845,
+            "tbtMs" : 125,
+            "ttfbMs" : 50
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/59ae9b0b-3d74-4700-a2e9-f646ecfca4bb_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1121,
+            "lcpMs" : 2649,
+            "performanceScore" : 81,
+            "speedIndexMs" : 1567,
+            "tbtMs" : 612,
+            "ttfbMs" : 59
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "59ae9b0b-3d74-4700-a2e9-f646ecfca4bb",
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/4b3f8d35-fa55-4f9a-9328-887a263d755f_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0.02,
+            "fcpMs" : 301,
+            "lcpMs" : 796,
+            "performanceScore" : 93,
+            "speedIndexMs" : 926,
+            "tbtMs" : 204,
+            "ttfbMs" : 23
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/4b3f8d35-fa55-4f9a-9328-887a263d755f_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0.03,
+            "fcpMs" : 1129,
+            "lcpMs" : 3323,
+            "performanceScore" : 66,
+            "speedIndexMs" : 2377,
+            "tbtMs" : 1477,
+            "ttfbMs" : 56
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "4b3f8d35-fa55-4f9a-9328-887a263d755f",
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/489cc08b-1b84-4b33-8eab-05f207250133_ControlDesktop.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 296,
+            "lcpMs" : 667,
+            "performanceScore" : 100,
+            "speedIndexMs" : 582,
+            "tbtMs" : 50,
+            "ttfbMs" : 20
+          }
+        },
+        "error" : null,
+        "mobile" : {
+          "error" : null,
+          "jsonReportUrl" : "https://speed-api-lighthouse-results-prod.6bf9a4aaa894d38962d0bd8fd4a98f10.r2.cloudflarestorage.com/2026/12/29/09/489cc08b-1b84-4b33-8eab-05f207250133_ControlMobile.json",
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1122,
+            "lcpMs" : 2743,
+            "performanceScore" : 77,
+            "speedIndexMs" : 1560,
+            "tbtMs" : 764,
+            "ttfbMs" : 21
+          }
+        },
+        "region" : "us-central1",
+        "testId" : "489cc08b-1b84-4b33-8eab-05f207250133",
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/"
+      }
     ],
     "pagespeed" : [
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 241,
+            "performanceScore" : 100,
+            "speedIndexMs" : 241,
+            "tbtMs" : 0,
+            "ttfbMs" : 19
+          },
+          "rejectedAttempts" : [
+            {
+              "analysisTimestamp" : null,
+              "detail" : "The request timed out.",
+              "kind" : "failed"
+            }
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:33.206Z",
+              "benchmarkIndex" : 1312,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
 
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 249.4870167116324,
+                "tbtMs" : 0,
+                "ttfbMs" : 31
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:43.377Z",
+              "benchmarkIndex" : 1244,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:05.636Z",
+              "benchmarkIndex" : 1278.5,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 54
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:15.888Z",
+              "benchmarkIndex" : 1190,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 242,
+                "performanceScore" : 100,
+                "speedIndexMs" : 242,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:26.586Z",
+              "benchmarkIndex" : 858,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 19
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 249.4870167116324,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 54,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 1,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901,
+            "lcpMs" : 901,
+            "performanceScore" : 100,
+            "speedIndexMs" : 901,
+            "tbtMs" : 0,
+            "ttfbMs" : 18
+          },
+          "rejectedAttempts" : [
+            {
+              "analysisTimestamp" : null,
+              "detail" : "The request timed out.",
+              "kind" : "failed"
+            }
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:33.637Z",
+              "benchmarkIndex" : 719,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 28
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:00.582Z",
+              "benchmarkIndex" : 1227.5,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 902,
+                "performanceScore" : 100,
+                "speedIndexMs" : 902,
+                "tbtMs" : 0,
+                "ttfbMs" : 231
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:16.780Z",
+              "benchmarkIndex" : 1222,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:25.197Z",
+              "benchmarkIndex" : 709.5,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:32.624Z",
+              "benchmarkIndex" : 879,
+              "finalDisplayedUrl" : "https://21.dev/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 231,
+                "min" : 16,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 1,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://21.dev"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 241,
+            "performanceScore" : 100,
+            "speedIndexMs" : 241,
+            "tbtMs" : 0,
+            "ttfbMs" : 17
+          },
+          "rejectedAttempts" : [
+            {
+              "analysisTimestamp" : null,
+              "detail" : "The request timed out.",
+              "kind" : "failed"
+            }
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:33.126Z",
+              "benchmarkIndex" : 1312.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 289.8226916710536,
+                "tbtMs" : 0,
+                "ttfbMs" : 36
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:02.183Z",
+              "benchmarkIndex" : 515.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:15.966Z",
+              "benchmarkIndex" : 679,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:26.515Z",
+              "benchmarkIndex" : 1229,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:41.131Z",
+              "benchmarkIndex" : 1173.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 241,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 241,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 289.8226916710536,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 36,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 1,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901,
+            "lcpMs" : 901,
+            "performanceScore" : 100,
+            "speedIndexMs" : 901,
+            "tbtMs" : 0,
+            "ttfbMs" : 19
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:33.827Z",
+              "benchmarkIndex" : 1007.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1005.7427620956637,
+                "tbtMs" : 0,
+                "ttfbMs" : 31
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:55.454Z",
+              "benchmarkIndex" : 724,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 19
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:11.750Z",
+              "benchmarkIndex" : 1327.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:19.656Z",
+              "benchmarkIndex" : 1303.5,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:26.500Z",
+              "benchmarkIndex" : 785,
+              "finalDisplayedUrl" : "https://21.dev/blog/hello-world/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 32
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 901,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 901,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1005.7427620956637,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 32,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://21.dev/blog/hello-world/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 241,
+            "performanceScore" : 100,
+            "speedIndexMs" : 242,
+            "tbtMs" : 0,
+            "ttfbMs" : 26
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:38.890Z",
+              "benchmarkIndex" : 416.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 250.535241685311,
+                "tbtMs" : 0,
+                "ttfbMs" : 26
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:55.237Z",
+              "benchmarkIndex" : 1304,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 242,
+                "performanceScore" : 100,
+                "speedIndexMs" : 242,
+                "tbtMs" : 0,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:06.033Z",
+              "benchmarkIndex" : 652.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 28
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:16.152Z",
+              "benchmarkIndex" : 411.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 241,
+                "performanceScore" : 100,
+                "speedIndexMs" : 241,
+                "tbtMs" : 0,
+                "ttfbMs" : 19
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:26.305Z",
+              "benchmarkIndex" : 1266,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 242,
+                "performanceScore" : 100,
+                "speedIndexMs" : 242,
+                "tbtMs" : 0,
+                "ttfbMs" : 34
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 250.535241685311,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 34,
+                "min" : 17,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901,
+            "lcpMs" : 901,
+            "performanceScore" : 100,
+            "speedIndexMs" : 901,
+            "tbtMs" : 0,
+            "ttfbMs" : 18
+          },
+          "rejectedAttempts" : [
+            {
+              "analysisTimestamp" : null,
+              "detail" : "The request timed out.",
+              "kind" : "failed"
+            }
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:38.564Z",
+              "benchmarkIndex" : 1023,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 21
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:47.276Z",
+              "benchmarkIndex" : 1367.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 45
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:05.661Z",
+              "benchmarkIndex" : 1334,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:21.275Z",
+              "benchmarkIndex" : 1204,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:31.388Z",
+              "benchmarkIndex" : 1340.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 901,
+                "performanceScore" : 100,
+                "speedIndexMs" : 901,
+                "tbtMs" : 0,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 901,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 901,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 901,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 45,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 1,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://21.dev/packages/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 282,
+            "lcpMs" : 282,
+            "performanceScore" : 100,
+            "speedIndexMs" : 282,
+            "tbtMs" : 0,
+            "ttfbMs" : 20
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:43.799Z",
+              "benchmarkIndex" : 1263.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 282,
+                "lcpMs" : 282,
+                "performanceScore" : 100,
+                "speedIndexMs" : 282,
+                "tbtMs" : 0,
+                "ttfbMs" : 32
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:55.475Z",
+              "benchmarkIndex" : 885.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 282,
+                "lcpMs" : 282,
+                "performanceScore" : 100,
+                "speedIndexMs" : 282,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:10.770Z",
+              "benchmarkIndex" : 1334.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 282,
+                "lcpMs" : 282,
+                "performanceScore" : 100,
+                "speedIndexMs" : 282,
+                "tbtMs" : 0,
+                "ttfbMs" : 21
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:21.713Z",
+              "benchmarkIndex" : 1225.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281.5,
+                "lcpMs" : 281.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 281.5,
+                "tbtMs" : 0,
+                "ttfbMs" : 20
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:41.273Z",
+              "benchmarkIndex" : 1227,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281.5,
+                "lcpMs" : 281.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 281.5,
+                "tbtMs" : 0,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 282,
+                "min" : 281.5,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 282,
+                "min" : 281.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 282,
+                "min" : 281.5,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 32,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1051.5,
+            "lcpMs" : 1051.5,
+            "performanceScore" : 100,
+            "speedIndexMs" : 1051.5,
+            "tbtMs" : 0,
+            "ttfbMs" : 23
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:39.537Z",
+              "benchmarkIndex" : 1269,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051.5,
+                "lcpMs" : 1051.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1051.5,
+                "tbtMs" : 0,
+                "ttfbMs" : 38
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:55.373Z",
+              "benchmarkIndex" : 779.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051.5,
+                "lcpMs" : 1051.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1051.5,
+                "tbtMs" : 0,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:06.197Z",
+              "benchmarkIndex" : 653.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1052,
+                "lcpMs" : 1052,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1052,
+                "tbtMs" : 0,
+                "ttfbMs" : 20
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:16.020Z",
+              "benchmarkIndex" : 423.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051.5,
+                "lcpMs" : 1051.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1051.5,
+                "tbtMs" : 0,
+                "ttfbMs" : 23
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:26.628Z",
+              "benchmarkIndex" : 822.5,
+              "finalDisplayedUrl" : "https://21.dev/packages/p256k/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051,
+                "lcpMs" : 1051,
+                "performanceScore" : 100,
+                "speedIndexMs" : 1051,
+                "tbtMs" : 0,
+                "ttfbMs" : 30
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 1052,
+                "min" : 1051,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 1052,
+                "min" : 1051,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1052,
+                "min" : 1051,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 38,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://21.dev/packages/p256k/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 281,
+            "lcpMs" : 635,
+            "performanceScore" : 100,
+            "speedIndexMs" : 539.24393216202,
+            "tbtMs" : 3,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:44.746Z",
+              "benchmarkIndex" : 1234,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281,
+                "lcpMs" : 635,
+                "performanceScore" : 100,
+                "speedIndexMs" : 572.4032287840777,
+                "tbtMs" : 4,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:01.863Z",
+              "benchmarkIndex" : 1082,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281,
+                "lcpMs" : 638,
+                "performanceScore" : 100,
+                "speedIndexMs" : 539.24393216202,
+                "tbtMs" : 4,
+                "ttfbMs" : 19
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:12.732Z",
+              "benchmarkIndex" : 1304,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 282,
+                "lcpMs" : 629,
+                "performanceScore" : 100,
+                "speedIndexMs" : 503.770741191079,
+                "tbtMs" : 3,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:22.178Z",
+              "benchmarkIndex" : 923.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281,
+                "lcpMs" : 645,
+                "performanceScore" : 100,
+                "speedIndexMs" : 569.9779128621689,
+                "tbtMs" : 2,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:41.066Z",
+              "benchmarkIndex" : 1259,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 281,
+                "lcpMs" : 628,
+                "performanceScore" : 100,
+                "speedIndexMs" : 461.61237948094094,
+                "tbtMs" : 2,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 282,
+                "min" : 281,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 645,
+                "min" : 628,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 100,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 572.4032287840777,
+                "min" : 461.61237948094094,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 4,
+                "min" : 2,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 19,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 1051,
+            "lcpMs" : 2619,
+            "performanceScore" : 96,
+            "speedIndexMs" : 1505.2755999346105,
+            "tbtMs" : 117,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:07.525Z",
+              "benchmarkIndex" : 410,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051,
+                "lcpMs" : 2824,
+                "performanceScore" : 87,
+                "speedIndexMs" : 1983.9511032422006,
+                "tbtMs" : 352,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:26.021Z",
+              "benchmarkIndex" : 746.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051,
+                "lcpMs" : 2619,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1505.2755999346105,
+                "tbtMs" : 117,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:41.275Z",
+              "benchmarkIndex" : 1308,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051,
+                "lcpMs" : 2572,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1273.5455252961622,
+                "tbtMs" : 27,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:52.158Z",
+              "benchmarkIndex" : 434.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1051,
+                "lcpMs" : 2630,
+                "performanceScore" : 91,
+                "speedIndexMs" : 1780.4260457462424,
+                "tbtMs" : 279,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:06.525Z",
+              "benchmarkIndex" : 774,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 1052,
+                "lcpMs" : 2592,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1344.4772091176474,
+                "tbtMs" : 61,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+                "The page may not be loading as expected because your test URL (https://docs.21.dev/) was redirected to https://docs.21.dev/documentation/. Try testing the second URL directly."
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 1052,
+                "min" : 1051,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2824,
+                "min" : 2572,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 97,
+                "min" : 87,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1983.9511032422006,
+                "min" : 1273.5455252961622,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 352,
+                "min" : 27,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 17,
+                "min" : 16,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0.003395826935193069,
+            "fcpMs" : 242,
+            "lcpMs" : 759,
+            "performanceScore" : 97,
+            "speedIndexMs" : 723.3247072917626,
+            "tbtMs" : 141,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:49.191Z",
+              "benchmarkIndex" : 1273.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.003395826935193069,
+                "fcpMs" : 241,
+                "lcpMs" : 759,
+                "performanceScore" : 97,
+                "speedIndexMs" : 761.2583389857751,
+                "tbtMs" : 143,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:01.783Z",
+              "benchmarkIndex" : 1331.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.003395826935193069,
+                "fcpMs" : 242,
+                "lcpMs" : 728,
+                "performanceScore" : 98,
+                "speedIndexMs" : 717.9618791516372,
+                "tbtMs" : 124,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:16.337Z",
+              "benchmarkIndex" : 1040.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.003395826935193069,
+                "fcpMs" : 241,
+                "lcpMs" : 762.5,
+                "performanceScore" : 97,
+                "speedIndexMs" : 723.3247072917626,
+                "tbtMs" : 141,
+                "ttfbMs" : 68
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:28.558Z",
+              "benchmarkIndex" : 1345,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.003395826935193069,
+                "fcpMs" : 242,
+                "lcpMs" : 724,
+                "performanceScore" : 98,
+                "speedIndexMs" : 636.8165668984964,
+                "tbtMs" : 113,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:46.320Z",
+              "benchmarkIndex" : 1286.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.003395826935193069,
+                "fcpMs" : 242,
+                "lcpMs" : 809,
+                "performanceScore" : 95,
+                "speedIndexMs" : 792.2181942736886,
+                "tbtMs" : 179,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0.003395826935193069,
+                "min" : 0.003395826935193069,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 809,
+                "min" : 724,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 98,
+                "min" : 95,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 792.2181942736886,
+                "min" : 636.8165668984964,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 179,
+                "min" : 113,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 68,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 902,
+            "lcpMs" : 2782,
+            "performanceScore" : 85,
+            "speedIndexMs" : 2166.96344396351,
+            "tbtMs" : 434,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:45.320Z",
+              "benchmarkIndex" : 860.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2816,
+                "performanceScore" : 86,
+                "speedIndexMs" : 2419.926956165064,
+                "tbtMs" : 411,
+                "ttfbMs" : 29
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:08.458Z",
+              "benchmarkIndex" : 1305,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2766,
+                "performanceScore" : 85,
+                "speedIndexMs" : 2166.96344396351,
+                "tbtMs" : 434,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:22.516Z",
+              "benchmarkIndex" : 532,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2920,
+                "performanceScore" : 79,
+                "speedIndexMs" : 2566.8854945913745,
+                "tbtMs" : 630,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:36.406Z",
+              "benchmarkIndex" : 1249,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2611,
+                "performanceScore" : 94,
+                "speedIndexMs" : 1603.7195234581873,
+                "tbtMs" : 193,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:50.397Z",
+              "benchmarkIndex" : 713,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2782,
+                "performanceScore" : 85,
+                "speedIndexMs" : 2147.728739062221,
+                "tbtMs" : 439,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2920,
+                "min" : 2611,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 94,
+                "min" : 79,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 2566.8854945913745,
+                "min" : 1603.7195234581873,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 630,
+                "min" : 193,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 29,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241.5,
+            "lcpMs" : 638,
+            "performanceScore" : 100,
+            "speedIndexMs" : 532.6177888196409,
+            "tbtMs" : 57.5,
+            "ttfbMs" : 14
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:51.500Z",
+              "benchmarkIndex" : 595.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 734,
+                "performanceScore" : 92,
+                "speedIndexMs" : 774.7918577718378,
+                "tbtMs" : 231.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:10.022Z",
+              "benchmarkIndex" : 1302.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 640,
+                "performanceScore" : 100,
+                "speedIndexMs" : 532.6177888196409,
+                "tbtMs" : 55.5,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:21.890Z",
+              "benchmarkIndex" : 1354.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 537,
+                "performanceScore" : 100,
+                "speedIndexMs" : 467.7671217477107,
+                "tbtMs" : 40,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:31.242Z",
+              "benchmarkIndex" : 1239.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 638,
+                "performanceScore" : 99,
+                "speedIndexMs" : 549.3068170022472,
+                "tbtMs" : 63.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:46.630Z",
+              "benchmarkIndex" : 1357.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 580.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 512.7047018878521,
+                "tbtMs" : 57.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 734,
+                "min" : 537,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 92,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 774.7918577718378,
+                "min" : 467.7671217477107,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 231.5,
+                "min" : 40,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 15,
+                "min" : 13,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0.0002462106671942291,
+            "fcpMs" : 901.5,
+            "lcpMs" : 2431,
+            "performanceScore" : 97,
+            "speedIndexMs" : 1283.9816220320977,
+            "tbtMs" : 96,
+            "ttfbMs" : 14
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:50.443Z",
+              "benchmarkIndex" : 518,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2477,
+                "performanceScore" : 93,
+                "speedIndexMs" : 2026.6983768245775,
+                "tbtMs" : 250,
+                "ttfbMs" : 142
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:08.116Z",
+              "benchmarkIndex" : 1331,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.0002462106671942291,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2421.5,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1209.4550195252252,
+                "tbtMs" : 48,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:18.834Z",
+              "benchmarkIndex" : 1341.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.0002462106671942291,
+                "fcpMs" : 902,
+                "lcpMs" : 2431,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1265.2865006473494,
+                "tbtMs" : 96,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:27.170Z",
+              "benchmarkIndex" : 1336,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.0002462106671942291,
+                "fcpMs" : 901,
+                "lcpMs" : 2428,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1283.9816220320977,
+                "tbtMs" : 55,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:41.710Z",
+              "benchmarkIndex" : 556,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2481.5,
+                "performanceScore" : 89,
+                "speedIndexMs" : 1724.184072983327,
+                "tbtMs" : 357,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0.0002462106671942291,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2481.5,
+                "min" : 2421.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 98,
+                "min" : 89,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 2026.6983768245775,
+                "min" : 1209.4550195252252,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 357,
+                "min" : 48,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 142,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241.5,
+            "lcpMs" : 650,
+            "performanceScore" : 99,
+            "speedIndexMs" : 588.6928765279292,
+            "tbtMs" : 76.5,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:58.691Z",
+              "benchmarkIndex" : 778.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 727.5,
+                "performanceScore" : 96,
+                "speedIndexMs" : 642.6813013830144,
+                "tbtMs" : 162.5,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:13.993Z",
+              "benchmarkIndex" : 1303,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 632,
+                "performanceScore" : 100,
+                "speedIndexMs" : 588.6928765279292,
+                "tbtMs" : 62,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:32.455Z",
+              "benchmarkIndex" : 1068,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 650,
+                "performanceScore" : 99,
+                "speedIndexMs" : 528.2972412548336,
+                "tbtMs" : 76.5,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:47.937Z",
+              "benchmarkIndex" : 1349,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 633.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 473.76144600622615,
+                "tbtMs" : 50,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:03.450Z",
+              "benchmarkIndex" : 548.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 814,
+                "performanceScore" : 85,
+                "speedIndexMs" : 795.291625206411,
+                "tbtMs" : 338,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 814,
+                "min" : 632,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 85,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 795.291625206411,
+                "min" : 473.76144600622615,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 338,
+                "min" : 50,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 16,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901.5,
+            "lcpMs" : 2427,
+            "performanceScore" : 97,
+            "speedIndexMs" : 1446.8265304583015,
+            "tbtMs" : 73,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:57.532Z",
+              "benchmarkIndex" : 1068,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2427,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1271.6110398672822,
+                "tbtMs" : 73,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:10.808Z",
+              "benchmarkIndex" : 1274,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2421.5,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1446.1935235843134,
+                "tbtMs" : 50,
+                "ttfbMs" : 166
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:25.385Z",
+              "benchmarkIndex" : 788.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2448.5,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1446.8265304583015,
+                "tbtMs" : 141,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:34.069Z",
+              "benchmarkIndex" : 1254,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2422,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1507.5881212230072,
+                "tbtMs" : 64,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:47.396Z",
+              "benchmarkIndex" : 425.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2456,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1517.0896614002183,
+                "tbtMs" : 137,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2456,
+                "min" : 2421.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 98,
+                "min" : 96,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1517.0896614002183,
+                "min" : 1271.6110398672822,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 141,
+                "min" : 50,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 166,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241.5,
+            "lcpMs" : 652,
+            "performanceScore" : 99,
+            "speedIndexMs" : 591.439222761424,
+            "tbtMs" : 96,
+            "ttfbMs" : 13
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:01.075Z",
+              "benchmarkIndex" : 636,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 772,
+                "performanceScore" : 90,
+                "speedIndexMs" : 792.498966496089,
+                "tbtMs" : 245.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:16.777Z",
+              "benchmarkIndex" : 710.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 722,
+                "performanceScore" : 92,
+                "speedIndexMs" : 748.7284049817608,
+                "tbtMs" : 231,
+                "ttfbMs" : 12
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:32.894Z",
+              "benchmarkIndex" : 1303,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 645.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 553.7158418216902,
+                "tbtMs" : 60.5,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:41.102Z",
+              "benchmarkIndex" : 1229,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 652,
+                "performanceScore" : 99,
+                "speedIndexMs" : 591.439222761424,
+                "tbtMs" : 96,
+                "ttfbMs" : 12
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:00.013Z",
+              "benchmarkIndex" : 1319,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 633,
+                "performanceScore" : 100,
+                "speedIndexMs" : 531.7875618174054,
+                "tbtMs" : 61.5,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 772,
+                "min" : 633,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 90,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 792.498966496089,
+                "min" : 531.7875618174054,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 245.5,
+                "min" : 60.5,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 18,
+                "min" : 12,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901,
+            "lcpMs" : 2440,
+            "performanceScore" : 97,
+            "speedIndexMs" : 1406.8686120244608,
+            "tbtMs" : 123,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:11:59.019Z",
+              "benchmarkIndex" : 1350,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2421,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1229.9818863667372,
+                "tbtMs" : 73,
+                "ttfbMs" : 33
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:16.354Z",
+              "benchmarkIndex" : 814,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2452.5,
+                "performanceScore" : 95,
+                "speedIndexMs" : 1431.0343080355638,
+                "tbtMs" : 174,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:25.733Z",
+              "benchmarkIndex" : 777.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2447,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1406.8686120244608,
+                "tbtMs" : 149,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:34.222Z",
+              "benchmarkIndex" : 832,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2440,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1422.6614248088608,
+                "tbtMs" : 123,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:52.842Z",
+              "benchmarkIndex" : 1313.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2429,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1267.0372248801452,
+                "tbtMs" : 50,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 901.5,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2452.5,
+                "min" : 2421,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 98,
+                "min" : 95,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1431.0343080355638,
+                "min" : 1229.9818863667372,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 174,
+                "min" : 50,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 33,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 684,
+            "performanceScore" : 99,
+            "speedIndexMs" : 630.2096416699509,
+            "tbtMs" : 106,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:05.195Z",
+              "benchmarkIndex" : 1055.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 684,
+                "performanceScore" : 99,
+                "speedIndexMs" : 611.2469569504074,
+                "tbtMs" : 106,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:17.281Z",
+              "benchmarkIndex" : 769.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 754.5,
+                "performanceScore" : 95,
+                "speedIndexMs" : 701.9997826125644,
+                "tbtMs" : 180.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:28.122Z",
+              "benchmarkIndex" : 1077.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 669.5,
+                "performanceScore" : 99,
+                "speedIndexMs" : 665.7898963485177,
+                "tbtMs" : 83.5,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:37.545Z",
+              "benchmarkIndex" : 1281,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 670.5,
+                "performanceScore" : 99,
+                "speedIndexMs" : 566.2409763771436,
+                "tbtMs" : 78.5,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:55.035Z",
+              "benchmarkIndex" : 864.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 689,
+                "performanceScore" : 98,
+                "speedIndexMs" : 630.2096416699509,
+                "tbtMs" : 125.5,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 241.5,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 754.5,
+                "min" : 669.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 99,
+                "min" : 95,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 701.9997826125644,
+                "min" : 566.2409763771436,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 180.5,
+                "min" : 78.5,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 17,
+                "min" : 13,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901.5,
+            "lcpMs" : 2453,
+            "performanceScore" : 96,
+            "speedIndexMs" : 1583.9617622108003,
+            "tbtMs" : 155,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:04.259Z",
+              "benchmarkIndex" : 605.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2641.5,
+                "performanceScore" : 87,
+                "speedIndexMs" : 1929.965922554074,
+                "tbtMs" : 409,
+                "ttfbMs" : 28
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:23.397Z",
+              "benchmarkIndex" : 1307,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2429,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1294.2901157822628,
+                "tbtMs" : 74,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:33.658Z",
+              "benchmarkIndex" : 656,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2463.5,
+                "performanceScore" : 89,
+                "speedIndexMs" : 1746.0648295484675,
+                "tbtMs" : 375,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:44.023Z",
+              "benchmarkIndex" : 731.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2453,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1583.9617622108003,
+                "tbtMs" : 155,
+                "ttfbMs" : 75
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:58.853Z",
+              "benchmarkIndex" : 852.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2441.5,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1420.5456905381125,
+                "tbtMs" : 125,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2641.5,
+                "min" : 2429,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 97,
+                "min" : 87,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1929.965922554074,
+                "min" : 1294.2901157822628,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 409,
+                "min" : 74,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 75,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/blocktemplate/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 629.5,
+            "performanceScore" : 100,
+            "speedIndexMs" : 510.62793948250896,
+            "tbtMs" : 56,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:11.935Z",
+              "benchmarkIndex" : 1349,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 628,
+                "performanceScore" : 100,
+                "speedIndexMs" : 503.62524009175826,
+                "tbtMs" : 49,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:29.626Z",
+              "benchmarkIndex" : 1149.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 669.5,
+                "performanceScore" : 99,
+                "speedIndexMs" : 571.6029022975317,
+                "tbtMs" : 76.5,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:47.201Z",
+              "benchmarkIndex" : 1325,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 629.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 510.62793948250896,
+                "tbtMs" : 56,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:57.671Z",
+              "benchmarkIndex" : 1342,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 626,
+                "performanceScore" : 100,
+                "speedIndexMs" : 504.9525437424071,
+                "tbtMs" : 51,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:12.245Z",
+              "benchmarkIndex" : 1166,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 695.5,
+                "performanceScore" : 99,
+                "speedIndexMs" : 629.84400180392,
+                "tbtMs" : 96.5,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 695.5,
+                "min" : 626,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 99,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 629.84400180392,
+                "min" : 503.62524009175826,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 96.5,
+                "min" : 49,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 18,
+                "min" : 13,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 901,
+            "lcpMs" : 2432,
+            "performanceScore" : 98,
+            "speedIndexMs" : 1295.4243995514375,
+            "tbtMs" : 79,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:09.492Z",
+              "benchmarkIndex" : 818,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2151,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1337.9831311636667,
+                "tbtMs" : 90.5,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:25.096Z",
+              "benchmarkIndex" : 1336,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2442.5,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1295.4243995514375,
+                "tbtMs" : 79,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:35.270Z",
+              "benchmarkIndex" : 1251.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2432,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1239.441028182003,
+                "tbtMs" : 59,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:43.804Z",
+              "benchmarkIndex" : 1286,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2132,
+                "performanceScore" : 99,
+                "speedIndexMs" : 1235.7798633645123,
+                "tbtMs" : 64,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:55.440Z",
+              "benchmarkIndex" : 734.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2452,
+                "performanceScore" : 94,
+                "speedIndexMs" : 1548.6582784508976,
+                "tbtMs" : 218,
+                "ttfbMs" : 12
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2452,
+                "min" : 2132,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 99,
+                "min" : 94,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1548.6582784508976,
+                "min" : 1235.7798633645123,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 218,
+                "min" : 59,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 17,
+                "min" : 12,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 241,
+            "lcpMs" : 651,
+            "performanceScore" : 100,
+            "speedIndexMs" : 550.2110049738396,
+            "tbtMs" : 59.5,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:13.194Z",
+              "benchmarkIndex" : 1344.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 584.5,
+                "performanceScore" : 100,
+                "speedIndexMs" : 503.7710528203515,
+                "tbtMs" : 43,
+                "ttfbMs" : 30
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:25.436Z",
+              "benchmarkIndex" : 1157.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 651,
+                "performanceScore" : 100,
+                "speedIndexMs" : 550.2110049738396,
+                "tbtMs" : 59.5,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:39.515Z",
+              "benchmarkIndex" : 1313.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 631,
+                "performanceScore" : 100,
+                "speedIndexMs" : 529.4064464792376,
+                "tbtMs" : 51,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:50.176Z",
+              "benchmarkIndex" : 847,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241.5,
+                "lcpMs" : 741,
+                "performanceScore" : 96,
+                "speedIndexMs" : 724.1568014120785,
+                "tbtMs" : 159.5,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:03.371Z",
+              "benchmarkIndex" : 488,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 692.5,
+                "performanceScore" : 98,
+                "speedIndexMs" : 615.6979144151512,
+                "tbtMs" : 132.5,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 241.5,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 741,
+                "min" : 584.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 100,
+                "min" : 96,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 724.1568014120785,
+                "min" : 503.7710528203515,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 159.5,
+                "min" : 43,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 30,
+                "min" : 13,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 902,
+            "lcpMs" : 2440.5,
+            "performanceScore" : 97,
+            "speedIndexMs" : 1338.8848908083032,
+            "tbtMs" : 107,
+            "ttfbMs" : 14
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:24.101Z",
+              "benchmarkIndex" : 1000.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902.5,
+                "lcpMs" : 2449.5,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1416.5765460180114,
+                "tbtMs" : 135,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:40.088Z",
+              "benchmarkIndex" : 711,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2440.5,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1390.7088543228833,
+                "tbtMs" : 169,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:51.429Z",
+              "benchmarkIndex" : 1299.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2431.5,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1256.9376018670525,
+                "tbtMs" : 107,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:00.410Z",
+              "benchmarkIndex" : 1223.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2437,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1293.9421196505,
+                "tbtMs" : 71,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:12.862Z",
+              "benchmarkIndex" : 961,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2445,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1338.8848908083032,
+                "tbtMs" : 90,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902.5,
+                "min" : 901.5,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2449.5,
+                "min" : 2431.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 97,
+                "min" : 96,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1416.5765460180114,
+                "min" : 1256.9376018670525,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 169,
+                "min" : 71,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 16,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0.02169294119859141,
+            "fcpMs" : 241,
+            "lcpMs" : 664,
+            "performanceScore" : 99,
+            "speedIndexMs" : 624.0370735229952,
+            "tbtMs" : 81.5,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:17.160Z",
+              "benchmarkIndex" : 1342,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.02169294119859141,
+                "fcpMs" : 241,
+                "lcpMs" : 654,
+                "performanceScore" : 99,
+                "speedIndexMs" : 701.354676439345,
+                "tbtMs" : 69.5,
+                "ttfbMs" : 167
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:31.380Z",
+              "benchmarkIndex" : 970,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.02169294119859141,
+                "fcpMs" : 241,
+                "lcpMs" : 685,
+                "performanceScore" : 98,
+                "speedIndexMs" : 671.5166747073733,
+                "tbtMs" : 113,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:42.090Z",
+              "benchmarkIndex" : 1323,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.02169294119859141,
+                "fcpMs" : 242,
+                "lcpMs" : 664,
+                "performanceScore" : 99,
+                "speedIndexMs" : 624.0370735229952,
+                "tbtMs" : 81.5,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:52.562Z",
+              "benchmarkIndex" : 1342,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.02169294119859141,
+                "fcpMs" : 241,
+                "lcpMs" : 649,
+                "performanceScore" : 99,
+                "speedIndexMs" : 589.0679126516909,
+                "tbtMs" : 76.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:05.575Z",
+              "benchmarkIndex" : 1274,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.02169294119859141,
+                "fcpMs" : 241,
+                "lcpMs" : 671,
+                "performanceScore" : 99,
+                "speedIndexMs" : 619.1885170274618,
+                "tbtMs" : 83.5,
+                "ttfbMs" : 13
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0.02169294119859141,
+                "min" : 0.02169294119859141,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 685,
+                "min" : 649,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 99,
+                "min" : 98,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 701.354676439345,
+                "min" : 589.0679126516909,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 113,
+                "min" : 69.5,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 167,
+                "min" : 13,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 902,
+            "lcpMs" : 2458,
+            "performanceScore" : 95,
+            "speedIndexMs" : 1737.409005975926,
+            "tbtMs" : 192,
+            "ttfbMs" : 15
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:16.533Z",
+              "benchmarkIndex" : 762.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2460,
+                "performanceScore" : 93,
+                "speedIndexMs" : 1716.4575799778231,
+                "tbtMs" : 234,
+                "ttfbMs" : 41
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:33.615Z",
+              "benchmarkIndex" : 1203,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.03017635504806308,
+                "fcpMs" : 902,
+                "lcpMs" : 2435,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1426.7770317667337,
+                "tbtMs" : 102,
+                "ttfbMs" : 28
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:44.267Z",
+              "benchmarkIndex" : 896,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2458,
+                "performanceScore" : 95,
+                "speedIndexMs" : 1737.409005975926,
+                "tbtMs" : 192,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:54.561Z",
+              "benchmarkIndex" : 676.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 901,
+                "lcpMs" : 2625,
+                "performanceScore" : 89,
+                "speedIndexMs" : 1833.2265565350501,
+                "tbtMs" : 350,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:10.807Z",
+              "benchmarkIndex" : 1107,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 902,
+                "lcpMs" : 2425,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1755.5835172116203,
+                "tbtMs" : 159,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0.03017635504806308,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 902,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2625,
+                "min" : 2425,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 97,
+                "min" : 89,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1833.2265565350501,
+                "min" : 1426.7770317667337,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 350,
+                "min" : 102,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 41,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/"
+      },
+      {
+        "desktop" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0,
+            "fcpMs" : 242,
+            "lcpMs" : 722.5,
+            "performanceScore" : 96,
+            "speedIndexMs" : 660.5216026273342,
+            "tbtMs" : 164.5,
+            "ttfbMs" : 14
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:19.593Z",
+              "benchmarkIndex" : 750,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 722.5,
+                "performanceScore" : 97,
+                "speedIndexMs" : 660.5216026273342,
+                "tbtMs" : 150,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:39.020Z",
+              "benchmarkIndex" : 733.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 730,
+                "performanceScore" : 95,
+                "speedIndexMs" : 676.9585760974426,
+                "tbtMs" : 181,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:49.531Z",
+              "benchmarkIndex" : 463,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 241,
+                "lcpMs" : 762,
+                "performanceScore" : 84,
+                "speedIndexMs" : 852.6897291777266,
+                "tbtMs" : 365.5,
+                "ttfbMs" : 14
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:16:03.005Z",
+              "benchmarkIndex" : 1268.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 638.5,
+                "performanceScore" : 99,
+                "speedIndexMs" : 517.77621536243,
+                "tbtMs" : 68,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:18.033Z",
+              "benchmarkIndex" : 750.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0,
+                "fcpMs" : 242,
+                "lcpMs" : 692,
+                "performanceScore" : 96,
+                "speedIndexMs" : 651.9591165958108,
+                "tbtMs" : 164.5,
+                "ttfbMs" : 18
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0,
+                "min" : 0,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 242,
+                "min" : 241,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 762,
+                "min" : 638.5,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 99,
+                "min" : 84,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 852.6897291777266,
+                "min" : 517.77621536243,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 365.5,
+                "min" : 68,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 18,
+                "min" : 14,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "mobile" : {
+          "error" : null,
+          "metrics" : {
+            "cls" : 0.00495184947049366,
+            "fcpMs" : 901,
+            "lcpMs" : 2457,
+            "performanceScore" : 96,
+            "speedIndexMs" : 1524.1588177131648,
+            "tbtMs" : 127,
+            "ttfbMs" : 16
+          },
+          "rejectedAttempts" : [
+
+          ],
+          "samples" : [
+            {
+              "analysisTimestamp" : "2026-12-29T09:12:17.946Z",
+              "benchmarkIndex" : 1307,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.00495184947049366,
+                "fcpMs" : 901,
+                "lcpMs" : 2421,
+                "performanceScore" : 97,
+                "speedIndexMs" : 1244.5190547810662,
+                "tbtMs" : 78,
+                "ttfbMs" : 17
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:13:32.367Z",
+              "benchmarkIndex" : 696,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.00495184947049366,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2460.5,
+                "performanceScore" : 93,
+                "speedIndexMs" : 1524.1588177131648,
+                "tbtMs" : 235,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:14:46.354Z",
+              "benchmarkIndex" : 644.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.00495184947049366,
+                "fcpMs" : 901.5,
+                "lcpMs" : 2473.5,
+                "performanceScore" : 94,
+                "speedIndexMs" : 1533.5047370478376,
+                "tbtMs" : 223,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:15:59.471Z",
+              "benchmarkIndex" : 773.5,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.00495184947049366,
+                "fcpMs" : 901,
+                "lcpMs" : 2457,
+                "performanceScore" : 96,
+                "speedIndexMs" : 1542.1869496230463,
+                "tbtMs" : 127,
+                "ttfbMs" : 16
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            },
+            {
+              "analysisTimestamp" : "2026-12-29T09:17:13.076Z",
+              "benchmarkIndex" : 1338,
+              "finalDisplayedUrl" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/",
+              "lighthouseVersion" : "13.9.0",
+              "metricErrors" : {
+
+              },
+              "metrics" : {
+                "cls" : 0.00495184947049366,
+                "fcpMs" : 901,
+                "lcpMs" : 2423,
+                "performanceScore" : 98,
+                "speedIndexMs" : 1196.707398412575,
+                "tbtMs" : 47,
+                "ttfbMs" : 15
+              },
+              "userAgent" : "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.58 Safari/537.36",
+              "warnings" : [
+
+              ]
+            }
+          ],
+          "sampling" : {
+            "coverage" : {
+              "cls" : {
+                "max" : 0.00495184947049366,
+                "min" : 0.00495184947049366,
+                "sampleCount" : 5
+              },
+              "fcpMs" : {
+                "max" : 901.5,
+                "min" : 901,
+                "sampleCount" : 5
+              },
+              "lcpMs" : {
+                "max" : 2473.5,
+                "min" : 2421,
+                "sampleCount" : 5
+              },
+              "performanceScore" : {
+                "max" : 98,
+                "min" : 93,
+                "sampleCount" : 5
+              },
+              "speedIndexMs" : {
+                "max" : 1542.1869496230463,
+                "min" : 1196.707398412575,
+                "sampleCount" : 5
+              },
+              "tbtMs" : {
+                "max" : 235,
+                "min" : 47,
+                "sampleCount" : 5
+              },
+              "ttfbMs" : {
+                "max" : 17,
+                "min" : 15,
+                "sampleCount" : 5
+              }
+            },
+            "method" : "upper-median-per-metric",
+            "rejectedAttemptCount" : 0,
+            "sampleCount" : 5,
+            "targetSampleCount" : 5
+          }
+        },
+        "url" : "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/"
+      }
     ]
   },
   "notes" : [
-    "Pending first credentialed run — see Development/Specs/009-cwv-baseline/plan.md"
+
   ],
   "origins" : [
     "https://21.dev",
     "https://docs.21.dev"
   ],
   "pageSet" : [
-
+    "https://21.dev",
+    "https://21.dev/blog/hello-world/",
+    "https://21.dev/packages/",
+    "https://21.dev/packages/p256k/",
+    "https://docs.21.dev",
+    "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/",
+    "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/prune(_:)/",
+    "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/testnet()/",
+    "https://docs.21.dev/documentation/bitcoin/bitcoinconfig/validate()/",
+    "https://docs.21.dev/documentation/bitcoin/blocktemplate/",
+    "https://docs.21.dev/documentation/bitcoin/btcamount/*(_:_:)/",
+    "https://docs.21.dev/documentation/bitcoin/btcamount/-(_:_:)/",
+    "https://docs.21.dev/documentation/bitcoin/btcamount/",
+    "https://docs.21.dev/documentation/bitcoin/btcamount/init(btc:)/"
   ],
   "schemaVersion" : 2,
-  "status" : "pending"
+  "status" : "complete"
 }

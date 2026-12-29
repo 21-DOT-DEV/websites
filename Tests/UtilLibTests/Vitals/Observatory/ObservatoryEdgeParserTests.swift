@@ -329,4 +329,29 @@ struct VitalsObservatoryEdgeParserTests {
         #expect(!detail.contains("\n"))
         #expect(!detail.contains("  "))
     }
+
+    @Test("a zone ID straddling the detail cap is scrubbed before truncation, not after")
+    func zoneIDIsScrubbedBeforeTruncation() {
+        // Position the ID so the 240-character cap would cut through it:
+        // redacting after truncation would miss the fragment and leak the
+        // leading bytes into the artifact.
+        let zoneID = "0123456789abcdef0123456789abcdef"
+        let filler = String(repeating: "x", count: 235)
+        let object: [String: Any] = ["data": NSNull(), "errors": [["message": "\(filler)\(zoneID) trailing"]]]
+        let data = try! JSONSerialization.data(withJSONObject: object)
+
+        let result = ObservatoryService.parseEdgeTtfb(data: data, host: "21.dev", windowDays: 28, zoneID: zoneID)
+
+        #expect(result.status == .unavailable)
+        #expect(result.detail?.contains(zoneID) != true)
+        // The discriminating assertion: a cap-first regression leaves
+        // exactly the fragment "0123" (239 kept chars minus 235 filler),
+        // so the test must look for the fragment itself — a longer probe
+        // passes even when the bug is present.
+        #expect(result.detail?.contains("0123") != true)
+        // Without the zoneID parameter the parser cannot scrub — the
+        // fragment inside the cap leaks into the recorded detail.
+        let unscrubbed = ObservatoryService.parseEdgeTtfb(data: data, host: "21.dev", windowDays: 28)
+        #expect(unscrubbed.detail?.contains("0123") == true)
+    }
 }

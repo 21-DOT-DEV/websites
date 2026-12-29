@@ -59,17 +59,52 @@ public struct SecurityCLIKeychainBackend: KeychainBackend {
         keychainPath.map { [$0] } ?? []
     }
 
-    /// A configured keychain file that doesn't exist is a can't-answer
-    /// error, not an absent item — `security` reports a missing keychain
-    /// file as exit 44 with the *item* not-found phrase (verified), which
-    /// the classifier would otherwise mistake for "not stored" and let
-    /// `delete` claim success on a store it never reached.
+    /// A configured keychain path that isn't a readable keychain file is
+    /// a can't-answer error, not an absent item — `security` answers a
+    /// missing, junk, unreadable, or directory path alike with the
+    /// item-not-found exit and the *item* not-found phrase (verified),
+    /// which the classifier would otherwise mistake for "not stored" and
+    /// let `delete` claim success on a store it never reached. Keychain
+    /// files open with the `kych` magic; the four-byte probe discriminates
+    /// readable keychains from junk, directories, and unreadable files.
+    /// The regular-file requirement comes first: opening a FIFO would
+    /// block in `open()` until a writer arrived — outside the bounded
+    /// timeout the subprocess transport carries.
+    ///
+    /// Residual, accepted: a file carrying the magic but corrupt beyond
+    /// it passes this screen while still failing to open inside
+    /// `security` as the same not-found answer (verified — a truncated
+    /// header behaves this way). File inspection cannot prove a keychain
+    /// opens; only opening it can, and `security show-keychain-info`
+    /// can't discriminate either — it answers valid-but-locked with yet
+    /// another exit (152), so no accept-set separates locked from
+    /// corrupt. The screen therefore covers misconfiguration, not
+    /// corruption — still a strict improvement over the existence-only
+    /// check, which admitted junk and directories outright.
     private func requireKeychainFile() throws {
         // Only a caller-supplied path is screened — the default search
         // list's login keychain exists in every live user session.
-        if let keychainPath,
-           !FileManager.default.fileExists(atPath: keychainPath) {
+        guard let keychainPath else { return }
+        guard FileManager.default.fileExists(atPath: keychainPath) else {
             throw CredentialError.storeFailed("keychain file does not exist: \(keychainPath)")
+        }
+        // `stat` follows symlinks — a symlinked keychain is the regular
+        // file it points at. `attributesOfItem` would report the symlink
+        // itself and refuse a configuration that worked before.
+        var info = stat()
+        guard stat(keychainPath, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else {
+            throw CredentialError.storeFailed("keychain path is not a regular file: \(keychainPath)")
+        }
+        let head: Data?
+        do {
+            let handle = try FileHandle(forReadingFrom: URL(fileURLWithPath: keychainPath))
+            defer { try? handle.close() }
+            head = try handle.read(upToCount: 4)
+        } catch {
+            throw CredentialError.storeFailed("keychain file is not readable: \(keychainPath)")
+        }
+        guard head == Data("kych".utf8) else {
+            throw CredentialError.storeFailed("keychain file is not a keychain: \(keychainPath)")
         }
     }
 
@@ -183,16 +218,29 @@ public struct SecurityCLIKeychainBackend: KeychainBackend {
             self.standardError = standardError
         }
 
-        /// An absent item is reported by exit code 44
-        /// (`errSecItemNotFound` — the locale-independent signal,
-        /// verified against live `security` output). The stderr phrase
-        /// alone is *not* sufficient: can't-answer states can emit it
-        /// with other codes, and "absent" is the one answer that must
-        /// never be a guess. A *missing keychain file* produces the same
-        /// 44 + phrase pair — `requireKeychainFile` screens the
-        /// configured-path case before this runs.
+        /// An absent item exits with `errSecItemNotFound` (-25300), the
+        /// locale-independent signal — but how much of that value survives
+        /// depends on the reaping API: shells, `Foundation.Process`, and
+        /// `WEXITSTATUS`-based `waitpid` callers observe the 8-bit form
+        /// (44), while swift-subprocess reaps through `waitid` and delivers
+        /// the wider truncation (observed 16751916 — the low 24 bits — on
+        /// macOS 26).
+        /// The classification exact-matches the three representations
+        /// rather than masking the low byte: where the reaper preserves
+        /// enough bits to discriminate, a congruent low byte is not
+        /// proof — `errSecInvalidAttributeAccessCredentials` (-67796)
+        /// shares it — and "absent" is the one answer that must never be
+        /// a guess. On an 8-bit-masking reaper the congruence collapses
+        /// before classification; the 44 arm is the best such a reaper
+        /// can offer.
+        /// The stderr phrase alone is likewise insufficient: can't-answer
+        /// states can emit it with other codes. A keychain path that is
+        /// missing, junk, unreadable, or a directory produces the same
+        /// not-found exit + phrase pair — `requireKeychainFile` screens
+        /// the configured-path case before this runs.
         package var notFound: Bool {
-            exitCode == 44
+            guard let exitCode else { return false }
+            return exitCode == 44 || exitCode == 16751916 || exitCode == -25300
         }
     }
 
