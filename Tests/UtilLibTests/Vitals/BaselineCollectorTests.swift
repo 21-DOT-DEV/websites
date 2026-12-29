@@ -307,8 +307,30 @@ struct VitalsBaselineCollectorTests {
             scope: harness.scope,
             stopOnCertainObservatoryInsufficiency: true
         )
-        #expect(report.baseline.gaps == ["crux", "gsc-cwv", "inp-field"])
+        #expect(report.baseline.gaps == ["crux", "edge-ttfb", "gsc-cwv", "inp-field"])
         #expect(report.baseline.notes.allSatisfy { !$0.contains("eligibility unknown") })
+    }
+
+    @Test("a host with usable edge evidence suppresses the edge-ttfb gap")
+    func availableEdgeSuppressesGap() async throws {
+        let harness = BaselineCollectorHarness { stub in
+            stub.edgeImpl = { hosts in
+                hosts.enumerated().map { index, host in
+                    EdgeTtfbResult(
+                        host: host,
+                        sampleCount: index == 0 ? 1_000 : nil,
+                        status: index == 0 ? .available : .unavailable,
+                        p50Ms: index == 0 ? 120 : nil,
+                        detail: index == 0 ? nil : "edge analytics unavailable on this plan"
+                    )
+                }
+            }
+        }
+        let report = try await harness.collector.collect(
+            scope: harness.scope,
+            stopOnCertainObservatoryInsufficiency: true
+        )
+        #expect(!report.baseline.gaps.contains("edge-ttfb"))
     }
 
     @Test("usable CrUX data with INP clears both real-user gaps")
@@ -325,7 +347,7 @@ struct VitalsBaselineCollectorTests {
             scope: harness.scope,
             stopOnCertainObservatoryInsufficiency: true
         )
-        #expect(report.baseline.gaps == ["gsc-cwv"])
+        #expect(report.baseline.gaps == ["edge-ttfb", "gsc-cwv"])
     }
 
     @Test("usable CrUX data without INP keeps only the field-INP gap")
@@ -342,7 +364,7 @@ struct VitalsBaselineCollectorTests {
             scope: harness.scope,
             stopOnCertainObservatoryInsufficiency: true
         )
-        #expect(report.baseline.gaps == ["gsc-cwv", "inp-field"])
+        #expect(report.baseline.gaps == ["edge-ttfb", "gsc-cwv", "inp-field"])
     }
 
     @Test("mixed-origin CrUX availability names the origin without usable data")
@@ -363,7 +385,7 @@ struct VitalsBaselineCollectorTests {
             scope: harness.scope,
             stopOnCertainObservatoryInsufficiency: true
         )
-        #expect(report.baseline.gaps == ["gsc-cwv"])
+        #expect(report.baseline.gaps == ["edge-ttfb", "gsc-cwv"])
         #expect(report.baseline.notes.contains("CrUX: no usable data for https://docs.21.dev"))
     }
 
@@ -418,7 +440,7 @@ struct VitalsBaselineCollectorTests {
             stopOnCertainObservatoryInsufficiency: true
         )
         #expect(report.baseline.status == .partial)
-        #expect(report.baseline.gaps == ["gsc-cwv"])
+        #expect(report.baseline.gaps == ["edge-ttfb", "gsc-cwv"])
         #expect(report.baseline.notes.contains {
             $0.hasPrefix("CrUX: eligibility unknown because 1 queried population errored")
         })

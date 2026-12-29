@@ -214,7 +214,8 @@ Rules specific to this shape:
 - CrUX `collectionPeriod` is the API's inclusive rolling collection window.
   Its dates are provenance and must not be replaced by local run dates.
 - `gaps` uses stable ids — `crux` (every queried population proves
-  insufficient), `gsc-cwv` (Search Console still has no CWV API), and
+  insufficient), `edge-ttfb` (no host produced a usable edge measurement),
+  `gsc-cwv` (Search Console still has no CWV API), and
   `inp-field` (no usable field INP value was returned) today; new ids are
   added as new gaps are recorded. Pending artifacts carry only `gsc-cwv`.
   Absence of an id does not prove the gap closed: an errored or

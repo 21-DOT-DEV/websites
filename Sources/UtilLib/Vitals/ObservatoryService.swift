@@ -239,7 +239,10 @@ public enum ObservatoryService {
     private static func parseReport(_ report: PollResult.Report?) -> ReportSnapshot {
         guard let report else { return ReportSnapshot(state: "PENDING") }
         let state = report.state ?? "PENDING"
+        // The strip can empty a degenerate value (a bare query string),
+        // and an empty string fails artifact encoding — nil it instead.
         let jsonReportUrl = nonEmpty(report.jsonReportUrl)
+            .flatMap { nonEmpty(Self.strippingVendorCredentials($0)) }
         // An error object counts only when it carries text — a decoded
         //-but-empty `error: {}` must not drop a COMPLETE report's
         // metrics.
@@ -417,6 +420,20 @@ public enum ObservatoryService {
         guard let value else { return nil }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Presigned vendor report URLs are credential-shaped bearer tokens —
+    /// the X-Amz query signs one object for a few minutes and then expires
+    /// into dead weight inside a committed artifact, which the spec's
+    /// data-flow rule forbids credentials from reaching in the first
+    /// place. The unsigned reference — scheme, host, and object path — is
+    /// the same provenance without the credential material, so the query
+    /// and fragment are stripped at ingestion rather than carried through
+    /// to the writer. `package` — pure transform, unit-tested without
+    /// `@testable`.
+    package static func strippingVendorCredentials(_ urlString: String) -> String {
+        let end = urlString.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? urlString.endIndex
+        return String(urlString[urlString.startIndex..<end])
     }
 
     /// The `result` object of a Cloudflare REST envelope — `success:

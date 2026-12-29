@@ -120,6 +120,46 @@ struct VitalsObservatoryParserTests {
         #expect(result.desktop.metrics?.performanceScore == 95)
     }
 
+    @Test("presigned report URLs are stripped to their unsigned object reference at ingestion")
+    func presignedReportURLIsStripped() throws {
+        // A presigned URL is a bearer credential for its object —
+        // credential-shaped material the spec's data-flow rule keeps out
+        // of committed artifacts, and dead weight within minutes anyway.
+        let data = Data(#"""
+        {"success": true, "result": {
+          "id": "t1-signed",
+          "mobileReport": {"state": "COMPLETE", "lcp": 900.0, "performanceScore": 88,
+                           "jsonReportUrl": "https://speed-api-lighthouse-results-prod.example.r2.cloudflarestorage.com/2026/01/01/report.json?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=abcdef&X-Amz-Signature=deadbeef&X-Amz-Expires=600"},
+          "desktopReport": {"state": "COMPLETE", "lcp": 600.0, "performanceScore": 95,
+                            "jsonReportUrl": "https://speed-api-lighthouse-results-prod.example.r2.cloudflarestorage.com/2026/01/01/report-desktop.json"}
+        }, "errors": []}
+        """#.utf8)
+        let result = try ObservatoryService.parseTestResult(data: data)
+        #expect(result.mobile.jsonReportUrl == "https://speed-api-lighthouse-results-prod.example.r2.cloudflarestorage.com/2026/01/01/report.json")
+        #expect(result.mobile.jsonReportUrl?.contains("X-Amz") == false)
+        // Already-unsigned references pass through untouched.
+        #expect(result.desktop.jsonReportUrl == "https://speed-api-lighthouse-results-prod.example.r2.cloudflarestorage.com/2026/01/01/report-desktop.json")
+        // The pure transform: query and fragment both terminate the keep.
+        #expect(ObservatoryService.strippingVendorCredentials("https://a/b/c") == "https://a/b/c")
+        #expect(ObservatoryService.strippingVendorCredentials("https://a/b#frag") == "https://a/b")
+        #expect(ObservatoryService.strippingVendorCredentials("https://a/b?q=1#f") == "https://a/b")
+        // A degenerate value that is nothing but query string strips to
+        // empty — and the parser drops it to nil rather than encoding an
+        // empty string that would fail artifact validation.
+        #expect(ObservatoryService.strippingVendorCredentials("?X-Amz-Signature=deadbeef").isEmpty)
+        let degenerate = Data(#"""
+        {"success": true, "result": {
+          "id": "t1-degenerate",
+          "mobileReport": {"state": "COMPLETE", "lcp": 900.0, "performanceScore": 88,
+                           "jsonReportUrl": "?X-Amz-Signature=deadbeef"},
+          "desktopReport": {"state": "COMPLETE", "lcp": 600.0, "performanceScore": 95}
+        }, "errors": []}
+        """#.utf8)
+        let degenerateResult = try ObservatoryService.parseTestResult(data: degenerate)
+        #expect(degenerateResult.mobile.jsonReportUrl == nil)
+        #expect(degenerateResult.mobile.metrics != nil)
+    }
+
     @Test("a still-running report keeps the test incomplete without inventing metrics or errors")
     func parsesRunningTestResult() throws {
         let data = Data(#"""

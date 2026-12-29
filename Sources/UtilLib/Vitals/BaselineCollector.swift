@@ -372,6 +372,14 @@ public struct BaselineCollector: Sendable {
 
         let gapDerivation = deriveCruxGapsAndNotes(results: cruxReport.results, scope: scope)
         notes.append(contentsOf: gapDerivation.notes)
+        var gaps = gapDerivation.gaps
+        // Whole-source field outages group ahead of the standing gsc-cwv
+        // id, symmetric with `crux`: when no host produced a usable edge
+        // measurement the artifact records the gap rather than letting
+        // row-level statuses carry it alone.
+        if !edgeResults.isEmpty, edgeResults.allSatisfy({ $0.status == .unavailable }) {
+            gaps.insert("edge-ttfb", at: gaps.firstIndex(of: "gsc-cwv") ?? gaps.count)
+        }
         let status = deriveStatus(
             scope: scope,
             hosts: hosts,
@@ -387,7 +395,7 @@ public struct BaselineCollector: Sendable {
             fieldData: VitalsBaseline.FieldData(crux: cruxReport.results, edgeTtfb: edgeResults),
             lab: VitalsBaseline.Lab(observatory: observatoryResults, pagespeed: pageSpeedReport.results),
             pageSet: scope.pages,
-            gaps: gapDerivation.gaps,
+            gaps: gaps,
             notes: uniqueNotes(notes)
         )
         return BaselineCollectionReport(
