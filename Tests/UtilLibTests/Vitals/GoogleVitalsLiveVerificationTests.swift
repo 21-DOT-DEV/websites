@@ -23,17 +23,23 @@ struct VitalsGoogleLiveVerificationTests {
 
     private static let cacheSpacingSeconds: TimeInterval = 61
 
-    /// Proves the two cache facts the coordinator relies on: an immediate
-    /// repeated exact PSI request is the same analysis, while a request
-    /// spaced from that repeated response's completion by the coordinator's
-    /// conservative 61-second policy is distinct. Override
-    /// the measured page with `LIVE_PSI_TEST_URL` when a lighter authorized
-    /// page is preferable; the default is the production site's small home
-    /// page. This costs three PSI API calls — normally two fresh analyses
-    /// plus one cache replay — and can take several minutes if Lighthouse
-    /// itself is slow.
+    /// Proves the cache fact the coordinator relies on — a request spaced
+    /// from the repeated response's completion by the coordinator's
+    /// conservative 61-second policy is distinct evidence — while
+    /// reporting what an immediate repeat does. Replay is probabilistic
+    /// across Google's distributed frontends, not guaranteed: immediate
+    /// repeats have been observed both carrying the byte-identical
+    /// analysis instant and re-analyzing fresh within the nominal cache
+    /// window (verified 2026-12-29). The asymmetry is safe in both
+    /// directions — a replay is a cache convenience, a fresh analysis is
+    /// never a threat — so the immediate behavior is an observation, not
+    /// an invariant. Override the measured page with `LIVE_PSI_TEST_URL`
+    /// when a lighter authorized page is preferable; the default is the
+    /// production site's small home page. This costs three PSI API calls
+    /// — up to three fresh analyses when nothing replays — and can take
+    /// several minutes if Lighthouse itself is slow.
     @Test(
-        "live PSI cache replay and spaced-evidence proof",
+        "live PSI cache observation and spaced-evidence proof",
         .enabled(
             if: ProcessInfo.processInfo.environment["RUN_LIVE_GOOGLE_CHECK"] == "1",
             "live Google check — set RUN_LIVE_GOOGLE_CHECK=1 (uses real API quota and waits through the PSI cache window)"
@@ -66,9 +72,13 @@ struct VitalsGoogleLiveVerificationTests {
             immediate.analysisTimestamp,
             label: "immediate repeated PSI analysis"
         )
-        #expect(
-            immediateInstant == firstInstant,
-            "the immediate repeated exact PSI request was not served as the same analysis instant"
+        // Observation, not a gate: replay is probabilistic across
+        // Google's distributed frontends. An immediate repeat may carry
+        // the first analysis instant (cache hit) or a fresh one (miss)
+        // — neither direction is guaranteed, and neither threatens the
+        // measurement, whose samples are always spaced.
+        print(
+            "PSI immediate-replay observation: replayed=\(immediateInstant == firstInstant)"
         )
 
         let elapsed = Date().timeIntervalSince(repeatedCompletedAt)
@@ -87,9 +97,17 @@ struct VitalsGoogleLiveVerificationTests {
             spaced.analysisTimestamp,
             label: "cache-spaced PSI analysis"
         )
+        // The invariant the measurement depends on: the spaced request is
+        // distinct evidence from everything that came before it — the
+        // first analysis and the immediate repeat alike, since the 61
+        // seconds are counted from the repeat's completion.
         #expect(
             spacedInstant != firstInstant,
             "the PSI request spaced by 61 seconds still carried the first analysis instant"
+        )
+        #expect(
+            spacedInstant != immediateInstant,
+            "the PSI request spaced by 61 seconds still carried the immediate analysis instant"
         )
 
         // Timestamp-distinctness is necessary but not sufficient. Report the

@@ -3,7 +3,7 @@ feature: 009
 title: Core Web Vitals baseline via synthetic + edge measurement
 phase: 3 · Performance & Delivery Optimization
 status: In Progress
-updated: 2026-12-27
+updated: 2026-12-29
 adrs: [0004]
 ---
 
@@ -144,10 +144,11 @@ score.
   <existing-empty-directory>` writes valid pending artifacts offline.
 - Authorized Google proof (maintainer, after key provisioning):
   `RUN_LIVE_GOOGLE_CHECK=1 nocorrect swift test --filter
-  VitalsGoogleLiveVerificationTests` demonstrates immediate PSI cache replay,
-  spaced distinct analysis timestamps, whether spaced evidence fingerprints
-  match, live CrUX population parsing, and the canonical no-data shape
-  without printing the key.
+  VitalsGoogleLiveVerificationTests` proves spaced distinct analysis
+  timestamps, reports the immediate-repeat cache observation (replay is
+  probabilistic across Google's frontends, never an invariant) and whether
+  spaced evidence fingerprints match, and demonstrates live CrUX population
+  parsing and the canonical no-data shape without printing the key.
 - Authorized Cloudflare proof (maintainer, after token provisioning): the
   skipped-by-default Observatory check starts two tests together and reports
   state spelling, duration, overlap behavior, and quota consumption without
