@@ -32,40 +32,23 @@ public struct TabbedCodeBlock: View {
                 Tab(tab.title) {
                     Section {
                         Div {
-                            // Code content with copy button
-                            Div {
-                                Preformatted {
-                                    Code {
-                                        ForEach(tab.codeLines, id: \.text) { line in
-                                            CodeLineView(line: line)
-                                        }
+                            // Code content
+                            Preformatted {
+                                Code {
+                                    ForEach(tab.codeLines, id: \.text) { line in
+                                        CodeLineView(line: line)
                                     }
                                 }
-                                .modifier(ClassModifier(add: "flex-1"))
-                                
-                                // Copy button for the tab
-                                Button(
-                                    action: "navigator.clipboard.writeText(`\(tab.codeLines.map(\.text).joined(separator: "\\n"))`)"
-                                ) {
-                                    CopyIcon()
-                                }
-                                .padding(.all, 8)
-                                .background(.palette(.gray, darkness: 100))
-                                .textColor(.palette(.gray, darkness: 500))
-                                .background(.palette(.gray, darkness: 200), condition: .hover)
-                                .textColor(.palette(.gray, darkness: 700), condition: .hover)
-                                .transition(.colors)
-                                .cornerRadius(.medium)
-                                .modifier(ClassModifier(add: "flex-shrink-0"))
                             }
-                            .display(.flex)
-                            .alignItems(.start)
-                            .modifier(ClassModifier(add: "gap-4"))
+                            .modifier(ClassModifier(add: "flex-1 overflow-x-auto"))
                         }
-                        .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
+                        .display(.flex)
+                        .alignItems(.start)
+                        .modifier(ClassModifier(add: "gap-4"))
                     }
+                    .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
                 }
-            })
+            }, label: "Code examples")
         }
         .modifier(ClassModifier(add: "w-full border-white/10 lg:border lg:p-10 lg:rounded-3xl"))
     }

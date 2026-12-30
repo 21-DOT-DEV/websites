@@ -4,8 +4,7 @@ module.exports = {
     "./Websites/21-dev/**/*.html",
     "./Resources/**/*.html",
     "./Resources/**/*.{md,markdown}",
-    "./Resources/**/*.txt",
-    "./Tailwind/**/*.js"
+    "./Resources/**/*.txt"
   ],
   theme: {
     extend: {},

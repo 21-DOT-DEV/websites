@@ -44,15 +44,14 @@ public struct Accordion: View, StyleModifier {
         Details {
             Summary {
                 Div {
-                    Span {
-                        Text(item.question)
-                    }
+                    Span(item.question)
                     .fontSize(.base)
                     .fontWeight(.medium)
                     .textColor(.palette(.gray, darkness: 700))
                     .modifier(ClassModifier(add: "flex-1"))
                     
                     ChevronIcon()
+                        .decorative()
                         .textColor(.palette(.orange, darkness: 500))
                         .modifier(ClassModifier(add: "accordion-icon"))
                 }
@@ -64,6 +63,7 @@ public struct Accordion: View, StyleModifier {
             .pointerStyle(.pointer)
             .listStyle(.none)
             .transition(.colors)
+            .focusRing()
             .modifier(ClassModifier(add: "duration-200"))
             
             Div {

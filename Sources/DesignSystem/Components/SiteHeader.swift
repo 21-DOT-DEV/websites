@@ -10,96 +10,123 @@ import Slipstream
 
 
 /// A responsive header component with configurable branding and navigation links.
-/// 
+///
 /// Provides sticky positioning with backdrop blur for modern web design.
-/// The header automatically adapts between mobile and desktop layouts,
-/// showing a hamburger menu on mobile devices and full navigation on larger screens.
-/// 
+/// The header automatically adapts between mobile and desktop layouts:
+/// below 768px a script-free `<details>`/`<summary>` "Menu" disclosure holds
+/// the navigation links, and at 768px and up the same ordered links render as
+/// a horizontal list. Both renderings come from one `[NavigationLink]` array,
+/// so link order can never drift apart, and only one is ever exposed to
+/// assistive technology because the other is `display: none`.
+///
 /// ## Features
 /// - Responsive design with mobile-first approach
 /// - Sticky positioning with backdrop blur effects
-/// - Accessible hamburger menu for mobile navigation
-/// - Support for external links with proper `target="_blank"` handling
+/// - Keyboard-operable menu disclosure requiring no JavaScript
+/// - `aria-current="page"` on the logo and links matching `currentPath`
 /// - Consistent vertical rhythm using the same padding approach as working examples
-/// 
+///
 /// ## Usage
 /// ```swift
 /// SiteHeader(
-///     logoText: "My Site", 
+///     logoText: "My Site",
 ///     navigationLinks: [
-///         NavigationLink(title: "Home", href: "/"),
-///         NavigationLink(title: "About", href: "/about"),
-///         NavigationLink(title: "Docs", href: "https://docs.example.com", isExternal: true)
-///     ]
+///         NavigationLink(title: "Blog", href: "/blog/"),
+///         NavigationLink(title: "P256K", href: "/packages/p256k/")
+///     ],
+///     currentPath: "/blog/"
 /// )
 /// ```
-/// 
+///
 /// ## Implementation Notes
 /// This component maximizes the use of Slipstream's type-safe APIs while maintaining
 /// the exact CSS class ordering for visual consistency. Missing Slipstream APIs are
 /// documented and use `ClassModifier` as a temporary solution.
-/// 
+///
 /// ## Missing Slipstream APIs
 /// The following CSS features require `ClassModifier` until Slipstream adds native support:
 /// - `flex-grow` - Flex grow properties
-/// - `menu-button`, `menu-items` - Custom classes for CSS toggle functionality
-/// - `aria-current-page` - Conditional accessibility attribute
 public struct SiteHeader: View, StyleModifier {
     /// The text to display as the site logo/title
     public let logoText: String
     /// Array of navigation links to display in the header
     public let navigationLinks: [NavigationLink]
-    
+    /// The path of the page being rendered, used to mark the current page.
+    /// Pass `nil` on pages that should mark nothing current (404s).
+    public let currentPath: String?
+
     /// Creates a header with configurable branding and navigation links.
     /// - Parameters:
     ///   - logoText: The text to display as the site logo/title
     ///   - navigationLinks: Array of navigation links to display
-    public init(logoText: String, navigationLinks: [NavigationLink]) {
+    ///   - currentPath: The rendered page's path for `aria-current` matching
+    public init(logoText: String, navigationLinks: [NavigationLink], currentPath: String? = nil) {
         self.logoText = logoText
         self.navigationLinks = navigationLinks
+        self.currentPath = currentPath
     }
-    
-    // Instance-based CSS generation for mobile menu functionality
+
+    // Instance-based CSS generation for the mobile menu: the open panel is
+    // height-capped with internal scrolling so the pinned header can never
+    // outgrow the viewport, the scroll offset grows to match while open, and
+    // below ~480px of viewport height the header never sticks at all — a
+    // pinned open header would cover nearly the whole screen.
     public var style: String {
         return """
-        /* SiteHeader Mobile Menu Styles */
+        /* SiteHeader */
         @media (max-width: 767px) {
-            .menu-button {
-                background: none;
+            /* The open panel takes a full-width row below the logo instead of
+               sitting beside it inside the vertically-centered flex row. */
+            details.site-menu[open] {
+                flex-basis: 100%;
             }
-            .menu-items {
-                display: none;
+            details.site-menu[open] nav {
+                max-height: var(--site-menu-panel-max);
+                overflow-y: auto;
             }
-
-            div:has(#menu-toggle:checked) ~ .menu-items {
-                display: flex;
+        }
+        @media (max-width: 767px) and (max-height: 480px) {
+            header:has(details.site-menu) {
+                position: static !important;
             }
+        }
+        details.site-menu > summary::-webkit-details-marker {
+            display: none;
         }
         """
     }
-    
+
     public var componentName: String {
         return "SiteHeader"
     }
-    
+
+    /// Whether the logo link points at the current page.
+    private var logoIsCurrent: Bool {
+        CurrentPath.matches(href: "/", currentPath: currentPath)
+    }
+
     public var body: some View {
         Header {
-            Section {
+            Div {
                 Div {
-                    // Logo and hamburger container (matches working example: flex justify-between items-center flex-row)
+                    // Logo and mobile menu row
                     Div {
-                        // Logo/Site Title
-                        SiteHeaderLogoTitle(logoText: logoText)
-                        // Mobile Menu Toggle
-                        SiteHeaderMobileToggle()
+                        SiteHeaderLogoTitle(logoText: logoText, isCurrent: logoIsCurrent)
+                        if !navigationLinks.isEmpty {
+                            SiteHeaderMobileMenu(links: navigationLinks, currentPath: currentPath)
+                        }
                     }
                     .display(.flex)                     // flex
                     .justifyContent(.between)   // justify-between
                     .alignItems(.center)        // items-center
                     .flexDirection(.x)          // flex-row
+                    // TODO: Missing Slipstream API - using ClassModifier for flex-wrap
+                    .modifier(ClassModifier(add: "flex-wrap"))
 
-                    // Navigation Links (matches working example navigation structure)
-                    HeaderNavigationLinks(links: navigationLinks)
+                    // Desktop navigation links
+                    if !navigationLinks.isEmpty {
+                        SiteHeaderDesktopNav(links: navigationLinks, currentPath: currentPath)
+                    }
                 }
                 .display(.flex)                         // flex
                 .padding(.horizontal, 32)               // px-8 equivalent (8 * 4 = 32pt)
@@ -130,143 +157,159 @@ public struct SiteHeader: View, StyleModifier {
 }
 
 /// The logo/title component for the site header.
-/// 
+///
 /// Renders the site logo with a link to the homepage.
 /// Uses large typography for visual hierarchy while avoiding duplicate H1 tags for SEO.
 private struct SiteHeaderLogoTitle: View {
     /// The text to display as the logo/title
     let logoText: String
-    
-    /// Creates a logo/title component.
-    /// - Parameter logoText: The text to display as the logo/title
-    init(logoText: String) {
-        self.logoText = logoText
-    }
-    
+    /// Whether the homepage is the current page
+    let isCurrent: Bool
+
     var body: some View {
-        Div {
-            Link(URL(string: "/")) {
-                Text(logoText)
-                    .fontSize(.extraExtraExtraLarge)       // text-3xl
-                    .fontWeight(.bold)
-                    .textColor(.palette(.gray, darkness: 900))
-            }
+        Link(URL(string: "/")) {
+            DOMString(logoText)
         }
         .fontSize(.extraExtraExtraLarge)                   // text-3xl
-        .fontWeight(.medium)
+        .fontWeight(.bold)
+        .textColor(.palette(.gray, darkness: 900))
+        .currentPage(isCurrent)
+        .focusRing()
     }
 }
 
-/// The mobile hamburger menu toggle component.
-/// 
-/// Provides a checkbox-based toggle mechanism for mobile navigation.
-/// Uses a hamburger icon (☰) and is hidden on medium+ screen sizes.
-/// The toggle works through CSS-only interactions for better performance.
-private struct SiteHeaderMobileToggle: View {
-    var body: some View {
-        Checkbox(name: "menu-toggle", id: "menu-toggle")
-            .hidden()                               // hidden
-        Label("☰", for: "menu-toggle")
-            .pointerStyle(.pointer)
-            .modifier(ClassModifier(add: "menu-button"))
-            .fontSize(.extraExtraExtraLarge)                // text-3xl
-            .hidden(condition: .startingAt(.medium))
-    }
-}
-
-/// A container component for rendering navigation links in the header.
-/// 
-/// Handles responsive visibility and spacing for multiple navigation items.
-/// On mobile, links are hidden by default and revealed via the hamburger toggle.
-/// On desktop, links are displayed horizontally with proper spacing.
-/// 
-/// The component uses CSS flexbox for layout and includes proper mobile menu behavior
-/// through the `menu-items` class that works with the hamburger toggle.
-private struct HeaderNavigationLinks: View {
+/// The mobile menu disclosure: a script-free `<details>`/`<summary>` holding
+/// the same ordered links as the desktop navigation inside its own `<nav>`
+/// landmark. Closed, its links are absent from the accessibility tree; open,
+/// it exposes expanded state natively. Rendered only below the medium
+/// breakpoint, and its panel stays in document flow so it never covers
+/// focused content.
+private struct SiteHeaderMobileMenu: View {
     /// The navigation links to render
     let links: [NavigationLink]
-    
-    /// Creates a navigation links container.
-    /// - Parameter links: The navigation links to render
-    init(links: [NavigationLink]) {
-        self.links = links
-    }
-    
+    /// The rendered page's path for `aria-current` matching
+    let currentPath: String?
+
     var body: some View {
-        Navigation {
-            // Use ForEach for type-safe navigation link rendering
-            ForEach(links, id: \.href) { (link: NavigationLink) in
-                HeaderNavigationLink(
-                    title: link.title,
-                    href: link.href,
-                    isActive: link.href == links.first?.href, // First link is active
-                    isExternal: link.isExternal
-                )
+        Details {
+            Summary("Menu")
+                .fontSize(.small)                       // text-sm
+                .fontWeight(.medium)                    // font-medium
+                .textColor(.palette(.gray, darkness: 700))  // text-gray-700
+                .textAlignment(.right)
+                .padding(.vertical, 12)                     // py-3 (44px tap target)
+                .padding(.horizontal, 12)               // px-3
+                .pointerStyle(.pointer)
+                .listStyle(.none)
+                .focusRing()
+            Navigation {
+                List {
+                    ForEach(links, id: \.href) { (link: NavigationLink) in
+                        ListItem {
+                            SiteHeaderNavLink(
+                                title: link.title,
+                                href: link.href,
+                                isCurrent: CurrentPath.matches(href: link.href, currentPath: currentPath),
+                                mobileMenu: true
+                            )
+                        }
+                    }
+                }
+                .padding(.vertical, 8)                  // py-2 panel breathing room
+                .modifier(ClassModifier(add: "border-t border-gray-200"))
             }
         }
-        // TODO: Missing Slipstream APIs - using ClassModifier for:
-        // - menu-items (custom class for mobile toggle functionality)
-        .modifier(ClassModifier(add: "menu-items"))
-        .flexDirection(.y)                              // flex-col
-        // TODO: Missing Slipstream APIs - using ClassModifier for:
-        // - flex-grow (flex grow)
+        // TODO: Missing Slipstream API - using ClassModifier for flex-grow
         .modifier(ClassModifier(add: "flex-grow"))
-        .alignItems(.center)                            // items-center
+        .modifier(ClassModifier(add: "site-menu"))
+        .hidden(condition: .startingAt(.medium)) // md:hidden
+    }
+}
+
+/// The desktop navigation list inside its own `<nav>` landmark. Rendered only
+/// at the medium breakpoint and up; the mobile `<details>` menu covers
+/// smaller screens, so exactly one navigation landmark is ever exposed.
+private struct SiteHeaderDesktopNav: View {
+    /// The navigation links to render
+    let links: [NavigationLink]
+    /// The rendered page's path for `aria-current` matching
+    let currentPath: String?
+
+    var body: some View {
+        Navigation {
+            List {
+                ForEach(links, id: \.href) { (link: NavigationLink) in
+                    ListItem {
+                        SiteHeaderNavLink(
+                            title: link.title,
+                            href: link.href,
+                            isCurrent: CurrentPath.matches(href: link.href, currentPath: currentPath)
+                        )
+                    }
+                }
+            }
+            .display(.flex)                             // flex
+            .flexDirection(.x)                          // flex-row
+            .alignItems(.center)                        // items-center
+            .justifyContent(.end)                       // justify-end
+        }
         .hidden()                                   // hidden
         .display(.flex, condition: .startingAt(.medium)) // md:flex
         .flexDirection(.x, condition: .startingAt(.medium)) // md:flex-row
+        .alignItems(.center, condition: .startingAt(.medium)) // md:items-center
         .justifyContent(.end, condition: .startingAt(.medium)) // md:justify-end
         .padding(.bottom, 0, condition: .startingAt(.medium)) // md:pb-0
     }
 }
 
 /// A navigation link component for the header.
-/// 
+///
 /// Handles both internal and external links with proper styling and responsive behavior.
 /// Links adapt their display and padding based on screen size, showing as block elements
 /// on mobile and inline-block on desktop with increased horizontal padding.
-/// 
+/// The `mobileMenu` variant renders the larger tap targets used inside the
+/// mobile disclosure.
+///
 /// ## Features
 /// - Responsive padding that increases on larger screens
 /// - Hover effects with color transitions
-/// - Active state indication with `aria-current-page`
-/// - Proper handling of external links
-private struct HeaderNavigationLink: View {
+/// - `aria-current="page"` plus underline on the current page's link
+/// - Keyboard-visible focus ring
+private struct SiteHeaderNavLink: View {
     /// The display text for the link
     let title: String
     /// The URL or path the link points to
     let href: String
-    /// Whether this link represents the currently active page
-    let isActive: Bool
-    /// Whether this link points to an external domain
-    let isExternal: Bool
-    
-    /// Creates a navigation link component.
-    /// - Parameters:
-    ///   - title: The display text for the link
-    ///   - href: The URL or path the link points to
-    ///   - isActive: Whether this link represents the currently active page (defaults to false)
-    ///   - isExternal: Whether this link points to an external domain (defaults to false)
-    init(title: String, href: String, isActive: Bool = false, isExternal: Bool = false) {
-        self.title = title
-        self.href = href
-        self.isActive = isActive
-        self.isExternal = isExternal
-    }
-    
+    /// Whether this link points at the current page
+    let isCurrent: Bool
+    /// Whether this link renders inside the mobile menu disclosure
+    var mobileMenu: Bool = false
+
     var body: some View {
-        Link(title, destination: URL(string: href), openInNewTab: isExternal)
-            .display(.block)                            // block
-            .display(.inlineBlock, condition: .startingAt(.medium)) // md:inline-block
-            .padding(.horizontal, 12, condition: .startingAt(.medium)) // md:px-3 (3 * 4 = 12pt)
-            .padding(.horizontal, 24, condition: .startingAt(.large)) // lg:px-6 (6 * 4 = 24pt)
-            .padding(.horizontal, 8)                    // px-2 equivalent (2 * 4 = 8pt)
-            .padding(.vertical, 8)                      // py-2 equivalent (2 * 4 = 8pt)
+        if mobileMenu {
+            baseLink
+                .display(.block)                            // block
+                .padding(.horizontal, 16)                   // px-4
+                .padding(.vertical, 12)                     // py-3 (44px tap target)
+        } else {
+            baseLink
+                .display(.block)                            // block
+                .display(.inlineBlock, condition: .startingAt(.medium)) // md:inline-block
+                .padding(.horizontal, 12, condition: .startingAt(.medium)) // md:px-3 (3 * 4 = 12pt)
+                .padding(.horizontal, 24, condition: .startingAt(.large)) // lg:px-6 (6 * 4 = 24pt)
+                .padding(.horizontal, 8)                    // px-2 equivalent (2 * 4 = 8pt)
+                .padding(.vertical, 8)                      // py-2 equivalent (2 * 4 = 8pt)
+        }
+    }
+
+    private var baseLink: some View {
+        Link(title, destination: URL(string: href))
             .fontSize(.small)                       // text-sm
             .textColor(.palette(.gray, darkness: 700))  // text-gray-700
             .fontWeight(.medium)                        // font-medium
             .textColor(.palette(.orange, darkness: 500), condition: .hover)
             .transition(.colors)
-            .modifier(ClassModifier(add: isActive ? ["aria-current-page"] : []))
+            .currentPage(isCurrent)
+            .focusRing()
     }
 }

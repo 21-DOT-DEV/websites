@@ -40,43 +40,38 @@ struct Homepage {
             ),
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-
-            HeroSection(
-                headline: "Equipping developers with the tools they need today to build the Bitcoin apps of tomorrow. 📱",
-                primaryButton: CTAButton(
-                    text: "Get Started",
-                    href: SiteIdentity.p256kDocsURL,
-                    style: .primary,
-                    isExternal: true
-                ),
-                secondaryButton: CTAButton(
-                    text: "View on GitHub",
-                    href: SiteIdentity.githubURL,
-                    style: .secondary,
-                    isExternal: true
+            SiteChrome(currentPath: "/") {
+                HeroSection(
+                    headline: "Equipping developers with the tools they need today to build the Bitcoin apps of tomorrow. 📱",
+                    primaryButton: CTAButton(
+                        text: "Get Started",
+                        href: SiteIdentity.p256kDocsURL,
+                        style: .primary
+                    ),
+                    secondaryButton: CTAButton(
+                        text: "View on GitHub",
+                        href: SiteIdentity.githubURL,
+                        style: .secondary
+                    )
                 )
-            )
-            AboutSection(
-                title: "What is 21.dev?",
-                paragraphs: [
-                    "21.dev is an organization dedicated to empowering developers with high-quality, open-source tools for building Bitcoin applications. We focus on creating robust software packages and libraries that make Bitcoin development more accessible and efficient for developers across multiple platforms.",
-                    "Our mission is to accelerate Bitcoin adoption by providing developers with the foundational tools they need to build and maintain secure, scalable Bitcoin applications. From cryptographic primitives to high-level APIs, we're building the infrastructure that powers the next generation of Bitcoin apps.",
-                    "All of our work is open source, community-driven, and designed with developer experience as the top priority. It is our fundamental belief that better tools lead to better applications, which in turn benefits the entire Bitcoin ecosystem."
-                ]
-            )
-            FeaturedPackageCard(
-                title: "Featured Package: P256K",
-                description: "Enhance your Swift development for Bitcoin apps with seamless secp256k1 integration. P256K provides a clean, efficient Swift interface to Bitcoin's elliptic curve cryptography.",
-                ctaButton: CTAButton(
-                    text: "Build with P256K →",
-                    href: "/packages/p256k/",
-                    style: .primary,
-                    isExternal: false
+                AboutSection(
+                    title: "What is 21.dev?",
+                    paragraphs: [
+                        "21.dev is an organization dedicated to empowering developers with high-quality, open-source tools for building Bitcoin applications. We focus on creating robust software packages and libraries that make Bitcoin development more accessible and efficient for developers across multiple platforms.",
+                        "Our mission is to accelerate Bitcoin adoption by providing developers with the foundational tools they need to build and maintain secure, scalable Bitcoin applications. From cryptographic primitives to high-level APIs, we're building the infrastructure that powers the next generation of Bitcoin apps.",
+                        "All of our work is open source, community-driven, and designed with developer experience as the top priority. It is our fundamental belief that better tools lead to better applications, which in turn benefits the entire Bitcoin ecosystem."
+                    ]
                 )
-            )
-
-            SiteDefaults.footer
+                FeaturedPackageCard(
+                    title: "Featured Package: P256K",
+                    description: "Enhance your Swift development for Bitcoin apps with seamless secp256k1 integration. P256K provides a clean, efficient Swift interface to Bitcoin's elliptic curve cryptography.",
+                    ctaButton: CTAButton(
+                        text: "Build with P256K →",
+                        href: "/packages/p256k/",
+                        style: .primary
+                    )
+                )
+            }
         }
     }
 }

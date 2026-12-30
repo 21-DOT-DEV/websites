@@ -89,11 +89,9 @@ struct PackagesListingPage {
             ),
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            packagesSection
-            
-            SiteDefaults.footer
+            SiteChrome(currentPath: "/packages/") {
+                packagesSection
+            }
         }
     }
     
@@ -101,9 +99,7 @@ struct PackagesListingPage {
     private static var packagesSection: some View {
         Div {
             Div {
-                H1 {
-                    Text("Packages")
-                }
+                H1("Packages")
                 .fontSize(.fourXLarge)
                 .fontWeight(.bold)
                 .margin(.bottom, 16)
@@ -160,12 +156,10 @@ struct PackagesListingPage {
     
     @ViewBuilder
     private static func packageCard(name: String, description: String, href: String, isExternal: Bool) -> some View {
-        Link(URL(string: href), openInNewTab: isExternal) {
+        Link(URL(string: href)) {
             Div {
                 VStack(spacing: 12) {
-                    H2 {
-                        Text(name)
-                    }
+                    H2(name)
                     .fontSize(.extraExtraLarge)
                     .fontWeight(.semibold)
                     .textColor(.palette(.gray, darkness: 900))
@@ -188,5 +182,6 @@ struct PackagesListingPage {
             .modifier(ClassModifier(add: "bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md transition-all"))
         }
         .modifier(ClassModifier(add: "block"))
+        .focusRing()
     }
 }

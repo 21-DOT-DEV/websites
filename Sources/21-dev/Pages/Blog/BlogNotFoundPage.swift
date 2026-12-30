@@ -25,18 +25,16 @@ struct BlogNotFoundPage {
             favicon: SiteDefaults.faviconConfig,
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            NotFoundContent(
-                headline: "404: Post not found",
-                description: "This blog post doesn't exist or may have been moved.",
-                navigationLinks: [
-                    NavigationLink(title: "Browse all posts", href: "/blog/"),
-                    NavigationLink(title: "Homepage", href: "/")
-                ]
-            )
-            
-            SiteDefaults.footer
+            SiteChrome(currentPath: nil) {
+                NotFoundContent(
+                    headline: "404: Post not found",
+                    description: "This blog post doesn't exist or may have been moved.",
+                    navigationLinks: [
+                        NavigationLink(title: "Browse all posts", href: "/blog/"),
+                        NavigationLink(title: "Homepage", href: "/")
+                    ]
+                )
+            }
         }
     }
 }

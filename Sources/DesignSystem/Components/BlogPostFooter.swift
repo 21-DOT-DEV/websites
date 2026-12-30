@@ -28,19 +28,16 @@ public struct BlogPostFooter: View {
                 HStack(spacing: 16) {
                     ForEach(actions) { action in
                         if let link = action.link {
-                            Link(URL(string: link)) {
-                                Slipstream.Text(action.title)
-                            }
+                            Link(action.title, destination: URL(string: link))
                             .fontSize(.base)
                             .textColor(.palette(.orange, darkness: 600))
                             .fontWeight(.medium)
                             .textDecoration(.none)
                             .textColor(.palette(.orange, darkness: 700), condition: .hover)
                             .transition(.colors)
+                            .focusRing()
                         } else {
-                            Span {
-                                Slipstream.Text(action.title)
-                            }
+                            Span(action.title)
                             .fontSize(.base)
                             .textColor(.palette(.gray, darkness: 500))
                             .fontWeight(.medium)

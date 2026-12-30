@@ -67,19 +67,27 @@ public struct SectionIntro<Content: View>: View {
     }
     
     public var body: some View {
+        // Only emit an id attribute when a section id was provided — an
+        // empty id attribute is invalid HTML.
+        if let sectionId {
+            pageSection.id(sectionId)
+        } else {
+            pageSection
+        }
+    }
+
+    private var pageSection: some View {
         Section {
             Div {
                 // Intro content
                 Div {
                     // Badge
-                    Span {
-                        Text(badge)
-                    }
+                    Span(badge)
                     .modifier(ClassModifier(add: "text-transparent bg-clip-text font-medium tracking-widest bg-gradient-to-r from-orange-400 via-yellow-500 to-red-500 text-xs uppercase"))
                     .display(.inlineBlock)
                     
                     // Title
-                    Paragraph(title)
+                    H2(title)
                         .fontSize(.extraExtraExtraLarge)
                         .margin(.top, 32)
                         .fontWeight(.regular)
@@ -104,6 +112,5 @@ public struct SectionIntro<Content: View>: View {
             .padding(.horizontal, 24, condition: .startingAt(.small))
         }
         .padding(.vertical, 64)
-        .id(sectionId ?? "")
     }
 }

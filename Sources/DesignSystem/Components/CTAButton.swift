@@ -53,7 +53,7 @@ public struct CTAButtonView: View {
     }
     
     public var body: some View {
-        Link(button.text, destination: URL(string: button.href), openInNewTab: button.isExternal)
+        Link(button.text, destination: URL(string: button.href))
             .padding(.horizontal, 32) // px-8
             .padding(.vertical, 12)   // py-3
             .fontWeight(.semibold)

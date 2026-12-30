@@ -18,8 +18,7 @@ struct CTAButtonTests {
         let button = CTAButton(
             text: "Test Button",
             href: "https://example.com",
-            style: .primary,
-            isExternal: true
+            style: .primary
         )
         let view = CTAButtonView(button: button)
         let html = try TestUtils.renderHTML(view)
@@ -28,7 +27,7 @@ struct CTAButtonTests {
         #expect(html.contains("<a"))
         #expect(html.contains("Test Button"))
         #expect(html.contains("https://example.com"))
-        #expect(html.contains("target=\"_blank\""))
+        #expect(!html.contains("target=\"_blank\""))
         #expect(html.contains("</a>"))
     }
     
@@ -68,8 +67,7 @@ struct CTAButtonTests {
     func testCTAButtonInternalLink() throws {
         let button = CTAButton(
             text: "Internal Link",
-            href: "/internal-page",
-            isExternal: false
+            href: "/internal-page"
         )
         let view = CTAButtonView(button: button)
         let html = try TestUtils.renderHTML(view)
@@ -78,18 +76,17 @@ struct CTAButtonTests {
         #expect(!html.contains("target=\"_blank\""))
     }
     
-    @Test("CTAButton handles external links correctly")
+    @Test("CTAButton handles external links in the current tab")
     func testCTAButtonExternalLink() throws {
         let button = CTAButton(
             text: "External Link",
-            href: "https://github.com/21-dot-dev",
-            isExternal: true
+            href: "https://github.com/21-dot-dev"
         )
         let view = CTAButtonView(button: button)
         let html = try TestUtils.renderHTML(view)
         
         #expect(html.contains("https://github.com/21-dot-dev"))
-        #expect(html.contains("target=\"_blank\""))
+        #expect(!html.contains("target=\"_blank\""))
     }
     
     @Test("CTAButtonGroup renders multiple buttons")

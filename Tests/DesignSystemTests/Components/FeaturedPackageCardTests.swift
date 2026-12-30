@@ -128,8 +128,7 @@ struct FeaturedPackageCardTests {
         let ctaButton = CTAButton(
             text: "Build with P256K →",
             href: "https://github.com/21-DOT-DEV/swift-secp256k1",
-            style: .primary,
-            isExternal: true
+            style: .primary
         )
         
         let card = FeaturedPackageCard(
@@ -143,7 +142,7 @@ struct FeaturedPackageCardTests {
         #expect(html.contains("Enhance your Swift development"))
         #expect(html.contains("Build with P256K →"))
         #expect(html.contains("https://github.com/21-DOT-DEV/swift-secp256k1"))
-        #expect(html.contains("target=\"_blank\""))
+        #expect(!html.contains("target=\"_blank\""))
         #expect(html.contains("bg-orange-500"))
     }
     

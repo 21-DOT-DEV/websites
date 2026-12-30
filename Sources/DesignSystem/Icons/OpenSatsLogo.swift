@@ -11,7 +11,7 @@ import Slipstream
 /// A view component for rendering the OpenSats logo as an SVG.
 ///
 /// This component renders a simplified version of the OpenSats logo with solid colors.
-/// The logo links to the OpenSats website and opens in a new tab.
+/// The logo links to the OpenSats website in the current tab.
 public struct OpenSatsLogo: View {
     /// The width class for the logo
     public let widthClass: String
@@ -29,7 +29,7 @@ public struct OpenSatsLogo: View {
     }
 
     public var body: some View {
-        Link(URL(string: href), openInNewTab: true, content: {
+        Link(URL(string: href), content: {
             SVG(viewBox: "344.5639097744361 330.27819548872174 111.73684210526318 91.21804511278197") {
                 SVGDefs {
                     // Linear gradient definition for radial gradient reference
@@ -72,10 +72,13 @@ public struct OpenSatsLogo: View {
                 }
                 .transform(.matrix(a: 2.3991507,b: 0,c: 0,d: 2.3991507,e: 324.2199,f: 304.88344))
             }
+            .decorative()
             .frame(width: 54, height: 44)
             // TODO: Missing Slipstream APIs - using ClassModifier for object-contain
             .modifier(ClassModifier(add: "\(widthClass) object-contain"))
         })
+        .ariaLabel("OpenSats")
+        .focusRing()
         .display(.flex)
     }
 }

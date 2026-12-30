@@ -60,7 +60,7 @@ struct SiteHeaderTests {
         let navigationLinks = [
             NavigationLink(title: "Home", href: "/"),
             NavigationLink(title: "Blog", href: "/blog"),
-            NavigationLink(title: "Docs", href: "https://docs.example.com", isExternal: true)
+            NavigationLink(title: "Docs", href: "https://docs.example.com")
         ]
         let header = SiteHeader(logoText: "Site", navigationLinks: navigationLinks)
         let html = try TestUtils.renderHTML(header)
@@ -73,8 +73,8 @@ struct SiteHeaderTests {
         #expect(html.contains("href=\"/blog\""))
         #expect(html.contains("href=\"https://docs.example.com\""))
         
-        // Verify external link opens in new tab (target="_blank")
-        #expect(html.contains("target=\"_blank\""))
+        // Spec 010 FR-010: no link opens in a new tab
+        #expect(!html.contains("target=\"_blank\""))
         
         // Verify navigation link styling
         TestUtils.assertContainsTailwindClasses(html, classes: [
@@ -143,8 +143,27 @@ struct SiteHeaderTests {
         ])
     }
     
-    @Test("SiteHeader first navigation link is automatically marked as active")
-    func testHeaderActiveNavigation() throws {
+    @Test("SiteHeader marks the current page with aria-current")
+    func testHeaderCurrentPageMarking() throws {
+        let navigationLinks = [
+            NavigationLink(title: "Home", href: "/"),
+            NavigationLink(title: "About", href: "/about")
+        ]
+        let header = SiteHeader(
+            logoText: "Site",
+            navigationLinks: navigationLinks,
+            currentPath: "/"
+        )
+        let html = try TestUtils.renderHTML(header)
+        
+        // Logo + Home link are current; About is not. The Home link renders
+        // twice (mobile menu + desktop list), plus the logo: 3 markings.
+        let occurrences = html.components(separatedBy: "aria-current=\"page\"").count - 1
+        #expect(occurrences == 3)
+    }
+    
+    @Test("SiteHeader emits no aria-current without a currentPath")
+    func testHeaderNoCurrentPath() throws {
         let navigationLinks = [
             NavigationLink(title: "Home", href: "/"),
             NavigationLink(title: "About", href: "/about")
@@ -152,8 +171,31 @@ struct SiteHeaderTests {
         let header = SiteHeader(logoText: "Site", navigationLinks: navigationLinks)
         let html = try TestUtils.renderHTML(header)
         
-        // Verify first link has aria-current attribute (automatic active state)
-        #expect(html.contains("aria-current-page"))
+        #expect(!html.contains("aria-current"))
+    }
+    
+    @Test("SiteHeader renders a script-free details menu and nav landmarks")
+    func testHeaderMenuDisclosure() throws {
+        let navigationLinks = [
+            NavigationLink(title: "Home", href: "/"),
+            NavigationLink(title: "Blog", href: "/blog")
+        ]
+        let header = SiteHeader(logoText: "Site", navigationLinks: navigationLinks)
+        let html = try TestUtils.renderHTML(header)
+        
+        // Script-free disclosure menu
+        #expect(html.contains("<details"))
+        #expect(html.contains("<summary"))
+        #expect(html.contains("Menu"))
+        
+        // Navigation landmarks for mobile menu and desktop list
+        let navCount = html.components(separatedBy: "<nav").count - 1
+        #expect(navCount >= 2)
+        
+        // No checkbox-hack or JS-dependent menu remnants
+        #expect(!html.contains("checkbox"))
+        #expect(!html.contains("onclick"))
+        #expect(!html.contains("<script"))
     }
     
     @Test("SiteHeader handles long navigation lists")

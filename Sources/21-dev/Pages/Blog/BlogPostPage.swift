@@ -116,39 +116,37 @@ struct BlogPostPage {
             llmsTxtURL: SiteIdentity.llmsTxtURL,
             alternateMarkdownURL: URL(string: "\(SiteIdentity.url)data/blog/\(post.metadata.slug).md")
         ) {
-            SiteDefaults.header
-            
-            // Main content using compound BlogPost component
-            Div {
-                BlogPostComponent(
-                    content: BlogContent {
-                        MarkdownRenderer(post.content)
-                    },
-                    header: BlogPostHeader(
-                        metadata: post.metadata,
-                        titleLevel: .h1,
-                        isLinked: false,
-                        content: post.content
-                    ),
-                    footer: BlogPostFooter(actions: [
-                        ContentItem(
-                            title: "← Back to Blog",
-                            description: "",
-                            icon: EmptyView(),
-                            link: "/blog/"
-                        )
-                    ])
-                )
-                .padding(.horizontal, 16)
-                .padding(.horizontal, 24, condition: Condition(startingAt: .small))
-                .padding(.horizontal, 32, condition: Condition(startingAt: .large))
-                .frame(maxWidth: .extraExtraExtraLarge)
-                .margin(.horizontal, .auto)
+            SiteChrome(currentPath: "/blog/\(post.metadata.slug)/") {
+                // Main content using compound BlogPost component
+                Div {
+                    BlogPostComponent(
+                        content: BlogContent {
+                            MarkdownRenderer(post.content)
+                        },
+                        header: BlogPostHeader(
+                            metadata: post.metadata,
+                            titleLevel: .h1,
+                            isLinked: false,
+                            content: post.content
+                        ),
+                        footer: BlogPostFooter(actions: [
+                            ContentItem(
+                                title: "← Back to Blog",
+                                description: "",
+                                icon: EmptyView(),
+                                link: "/blog/"
+                            )
+                        ])
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 24, condition: Condition(startingAt: .small))
+                    .padding(.horizontal, 32, condition: Condition(startingAt: .large))
+                    .frame(maxWidth: .extraExtraExtraLarge)
+                    .margin(.horizontal, .auto)
+                }
+                .padding(.vertical, 64)
+                .background(.white)
             }
-            .padding(.vertical, 64)
-            .background(.white)
-            
-            SiteDefaults.footer
         }
     }
 }

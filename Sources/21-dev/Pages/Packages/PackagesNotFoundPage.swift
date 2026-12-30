@@ -25,18 +25,16 @@ struct PackagesNotFoundPage {
             favicon: SiteDefaults.faviconConfig,
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            NotFoundContent(
-                headline: "404: Package not found",
-                description: "This package page doesn't exist.",
-                navigationLinks: [
-                    NavigationLink(title: "P256K", href: "/packages/p256k/"),
-                    NavigationLink(title: "Homepage", href: "/")
-                ]
-            )
-            
-            SiteDefaults.footer
+            SiteChrome(currentPath: nil) {
+                NotFoundContent(
+                    headline: "404: Package not found",
+                    description: "This package page doesn't exist.",
+                    navigationLinks: [
+                        NavigationLink(title: "P256K", href: "/packages/p256k/"),
+                        NavigationLink(title: "Homepage", href: "/")
+                    ]
+                )
+            }
         }
     }
 }

@@ -46,8 +46,10 @@ git diff --cached | jury --diff-file - --config jury.toml   # AI-jury panel revi
 - **swift-testing only** — never XCTest; shared helpers live in `TestUtils`.
 - **DesignSystem first** — reusable UI goes in `Sources/DesignSystem/`;
   Slipstream structured APIs before `RawHTML` (see `Sources/DesignSystem/`).
-- **Tailwind baseline** — plugin-free; shared `Tailwind/preset.js`; content
-  globs cover generated HTML only; `style.input.css` is the fixed entry name.
+- **Tailwind baseline** — plugin-free; each site has a self-contained
+  `tailwind.config.cjs` (no shared preset); content globs cover generated
+  HTML and `Resources/` content files; `static/style.base.css` is the
+  tracked source merged into the generated, git-ignored `style.input.css`.
 - **Stylesheets are relative** — always `./static/style.css`, never absolute.
 - **Pages are structs** with a static `page` property; `@main` lives on the
   site's `SiteGenerator`; routing stays out of page content.

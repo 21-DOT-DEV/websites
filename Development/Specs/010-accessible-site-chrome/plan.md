@@ -2,8 +2,8 @@
 feature: 010
 title: Accessible site chrome and interaction baseline
 phase: 5 · Content & Accessibility
-status: Planned
-updated: 2026-12-06
+status: In Progress
+updated: 2026-12-29
 adrs: [0002, 0007]
 ---
 
@@ -26,26 +26,45 @@ Requirements: [spec.md](spec.md).
 2. Replace the checkbox menu with a script-free `<details>`/`<summary>`
    navigation menu fed by one ordered link list. Pass the current path
    explicitly unless upstream style collection makes the environment safe.
-   Keep the open panel in document flow below 768px and make the header
-   non-sticky while open there (FR-002, FR-003, FR-004).
+   Keep the open panel in document flow inside the header below 768px,
+   capped to the viewport with internal scrolling, and grow the scroll
+   offset while open (FR-002, FR-003, FR-004).
 3. Give every SVG a decorative or informative role. Name icon-only links at
    the link, using hidden visible-text equivalents where SVG text would
    otherwise duplicate or mismatch the label (FR-005).
-4. Introduce the shell in `BasePage`: skip link, exactly one `<main>`, and a
-   real footer landmark; repair footer heading order and `SectionIntro`
-   headings/empty ids (FR-006, FR-007).
-5. Apply the reduced-motion rule through the base page and migrate transition
-   call sites to named durations without changing motion when the setting is
-   off (FR-008).
-6. Implement sentence-level inline links and the owner-approved new-tab
-   contract: ordinary external links lose their automatic `target="_blank"`
-   and open in the current tab, because externality alone is not a
-   user-workflow justification. `rel` containing `noopener` remains
-   mandatory on any surviving approved exception, and every exception
-   carries the same visible-and-audible advance warning; a visually hidden
-   hint alone is not the site policy (FR-009, FR-010).
-7. Repair the three measured mobile overflow sources and keyboard-focus style
+4. Introduce `SiteChrome(currentPath:)` in `Sources/21-dev/Shared/`: skip
+   link, header, exactly one `<main id="main-content" tabindex="-1">`, and
+   footer, in that order. `currentPath` is a required optional — 404 pages
+   pass `nil` deliberately. `SiteDefaults.header`/`footer` become functions
+   taking the path so the statics cannot be used without it; `<footer>`
+   lands inside `SiteFooter`. `BasePage` stays unchanged. Repair footer
+   heading order (four titles to H2) and `SectionIntro` headings/empty ids
+   (FR-006, FR-007).
+5. Apply the reduced-motion rule in the base stylesheet as a catch-all over
+   transitions, animations, and pseudo-elements, leaving call sites
+   untouched so motion is unchanged when the setting is off (FR-008).
+6. Implement sentence-level inline links via `Typography.Sentence` and a
+   scheme-allowlisted `Typography.Link`, and remove every automatic
+   `target="_blank"`: there are no approved exceptions at launch. The first
+   real exception must add the `noopener` plus visible-and-audible warning
+   component, with tests, in the same change (FR-009, FR-010).
+7. Repair the measured mobile overflow sources and keyboard-focus style
    on tabs as part of the same operability increment (FR-011).
+
+## Boundaries
+
+- The three copy-button implementations (`TabbedCodeBlock`,
+  `InstallationSection`, `CodeHeroSection`) are removed, not labelled: the
+  production CSP (`script-src 'self' https://static.cloudflareinsights.com`)
+  blocks their inline `onclick` handlers, so they are dead controls today.
+  Spec 011 restores working copy controls; `CopyIcon`, scripts, status
+  messages, and the code-block rendering stay for it.
+- Spec 015 owns gutters, cards, text styles, and `MaxWidth`; this spec makes
+  only the accessibility-required markup changes in shared files (headings,
+  empty ids, landmarks) and adds no `.startingAt(.small)` consumers.
+- Landing order is 010 → 011 → 016; spec 016 has no dependency on this spec.
+  The roadmap's 013-before-010 ordering is unaffected — the specs are
+  independent.
 
 ## Verification
 
@@ -76,9 +95,10 @@ Requirements: [spec.md](spec.md).
 
 Adds structural rendering tests for accessibility attributes, navigation
 state matching, icon roles, shell order/landmarks, reduced-motion CSS,
-inline-link parsing and escaping, external-link `rel`/hint behavior, and
-integration coverage on real generated output. Planned delta: approximately
-+20 tests.
+inline-link scheme validation and escaping, and a generated-output sweep
+covering landmarks, skip-link order, `aria-current` placement, zero
+`target="_blank"`, heading order, and sentence-link whitespace. Planned
+delta: approximately +20 tests.
 
 ## Tasks
 

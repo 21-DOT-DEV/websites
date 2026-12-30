@@ -124,7 +124,7 @@ struct CSSCollectionTests {
         
         // Verify SiteHeader component CSS is present
         #expect(css.contains("SiteHeader"), "Should contain SiteHeader component comment")
-        #expect(css.contains(".menu-button") || css.contains(".menu-items"), "Should contain menu styles")
+        #expect(css.contains("site-menu"), "Should contain details-menu styles")
         
         TestUtils.cleanupDirectory(tempURL)
     }
@@ -229,5 +229,88 @@ struct CSSCollectionTests {
                 "Component CSS should be wrapped in @layer components")
         
         TestUtils.cleanupDirectory(tempURL)
+    }
+
+    @Test("CSS collection generates SiteHeader open-menu rules")
+    func testSiteHeaderOpenMenuCSS() async throws {
+        let tempURL = TestUtils.createTempDirectory(suffix: "-css-menu")
+        try FileManager.default.createDirectory(at: tempURL, withIntermediateDirectories: true)
+        let baseCSSURL = tempURL.appendingPathComponent("style.base.css")
+        let outputCSSURL = tempURL.appendingPathComponent("style.input.css")
+
+        // Create minimal base CSS file
+        try "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n".write(
+            to: baseCSSURL,
+            atomically: true,
+            encoding: .utf8
+        )
+
+        let sitemap: Sitemap = ["index.html": pageWithHeader]
+
+        try await renderSitemap(
+            sitemap,
+            to: tempURL,
+            baseCSS: baseCSSURL,
+            stylesheet: "style.input.css"
+        )
+
+        let css = try String(contentsOf: outputCSSURL, encoding: .utf8)
+
+        // spec 010 FR-004: while open, the panel is height-capped inside the
+        // pinned header and takes a full-width row so nothing is obscured.
+        #expect(css.contains("details.site-menu[open] {"),
+                "Open menu must take a full-width row")
+        #expect(css.contains("flex-basis: 100%"),
+                "Open menu must wrap below the logo row")
+        #expect(css.contains("max-height: var(--site-menu-panel-max)"),
+                "Open panel must be height-capped")
+        #expect(css.contains("overflow-y: auto"),
+                "Over-tall panel must scroll internally")
+        #expect(css.contains("max-height: 480px"),
+                "Short viewports must never pin the header")
+
+        TestUtils.cleanupDirectory(tempURL)
+    }
+
+    // MARK: - Base stylesheet contracts (spec 010)
+
+    /// The tracked base stylesheet the site generator feeds to Tailwind.
+    private var baseStylesheet: String {
+        get throws {
+            try String(
+                contentsOf: URL(fileURLWithPath: "Resources/21-dev/static/style.base.css"),
+                encoding: .utf8
+            )
+        }
+    }
+
+    @Test("Base stylesheet shortens motion under prefers-reduced-motion")
+    func reducedMotionCSS() throws {
+        let css = try baseStylesheet
+        #expect(css.contains("@media (prefers-reduced-motion: reduce)"),
+                "Missing prefers-reduced-motion block (spec 010 FR-008)")
+        #expect(css.contains("animation-duration: 0.01ms"),
+                "Reduced-motion block must shorten animations, not remove them")
+        #expect(css.contains("transition-duration: 0.01ms"),
+                "Reduced-motion block must shorten transitions")
+        #expect(css.contains("scroll-behavior: auto"),
+                "Reduced-motion block must disable smooth scrolling")
+        #expect(css.contains("*::before") && css.contains("*::after"),
+                "Reduced-motion block must cover pseudo-elements")
+    }
+
+    @Test("Base stylesheet offsets scroll-into-view past the sticky header")
+    func scrollPaddingCSS() throws {
+        let css = try baseStylesheet
+        #expect(css.contains("scroll-padding-top"),
+                "html needs scroll-padding-top so focused links and fragments clear the sticky header (spec 010 FR-004/FR-006)")
+        #expect(css.contains("html:has(details.site-menu[open])"),
+                "Open menu must grow the scroll offset with the taller header")
+        #expect(css.contains("calc(8rem + var(--site-menu-panel-max))"),
+                "Open-state offset must share the panel-cap variable")
+        #expect(css.contains("--site-menu-panel-max"),
+                "Panel cap variable must be defined on html")
+        #expect(css.contains("#main-content:focus"),
+                "Skip-link target must suppress its focus outline (spec 010 FR-006)")
     }
 }

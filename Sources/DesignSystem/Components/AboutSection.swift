@@ -65,9 +65,7 @@ public struct AboutSection: View {
         Div {
             Div {
                 VStack(spacing: 24) {
-                    H2 {
-                        Text(title)
-                    }
+                    H2(title)
                     .fontSize(.extraExtraExtraLarge)
                     .fontWeight(.bold)
                     .textColor(.palette(.gray, darkness: 900))
