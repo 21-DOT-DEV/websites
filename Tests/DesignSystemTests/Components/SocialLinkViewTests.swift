@@ -26,8 +26,8 @@ struct SocialLinkViewTests {
         
         // Check link structure
         #expect(html.contains("href=\"https://github.com/example\""))
-        #expect(html.contains("target=\"_blank\""))
-        #expect(html.contains("alt=\"GitHub\""))
+        #expect(!html.contains("target=\"_blank\""))
+        #expect(html.contains("aria-label=\"GitHub\""))
         
         // Check SVG content
         #expect(html.contains("viewBox=\"0 0 24 24\""))
@@ -53,7 +53,7 @@ struct SocialLinkViewTests {
         
         // Check link structure
         #expect(html.contains("href=\"https://x.com/test\""))
-        #expect(html.contains("alt=\"Twitter\""))
+        #expect(html.contains("aria-label=\"Twitter\""))
         
         // Check Twitter SVG content
         #expect(html.contains("M18.244 2.25h3.308l-7.227 8.26")) // Twitter SVG path start
@@ -73,7 +73,7 @@ struct SocialLinkViewTests {
         
         // Check link structure
         #expect(html.contains("href=\"https://nostr.com/test\""))
-        #expect(html.contains("alt=\"Nostr\""))
+        #expect(html.contains("aria-label=\"Nostr\""))
         
         // Check Nostr SVG content
         #expect(html.contains("viewBox=\"0 0 24 24\""))
@@ -96,9 +96,8 @@ struct SocialLinkViewTests {
         
         let html = try TestUtils.renderHTML(view)
         
-        // All social links should open in new tab
-        #expect(html.contains("target=\"_blank\""))
-        // Note: Slipstream may handle rel="noopener" automatically
+        // Spec 010 FR-010: links open in the current tab
+        #expect(!html.contains("target=\"_blank\""))
     }
     
     @Test("SocialLinkView applies consistent styling across all variants")
@@ -130,7 +129,7 @@ struct SocialLinkViewTests {
         
         for (expectedLabel, socialLink) in testCases {
             let html = try TestUtils.renderHTML(SocialLinkView(socialLink: socialLink))
-            #expect(html.contains("alt=\"\(expectedLabel)\""))
+            #expect(html.contains("aria-label=\"\(expectedLabel)\""))
         }
     }
 }

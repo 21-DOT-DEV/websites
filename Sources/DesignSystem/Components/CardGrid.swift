@@ -26,6 +26,7 @@ public struct CardGrid: View {
                 cardContent(item: item)
             }
             .display(.block)
+            .focusRing()
         } else {
             cardContent(item: item)
         }
@@ -36,13 +37,12 @@ public struct CardGrid: View {
             // Icon container
             Div {
                 item.icon
+                    .decorative()
             }
             .modifier(ClassModifier(add: "flex items-center justify-center w-12 h-12 text-white shadow-indigo-500/20 bg-gradient-to-tr shadow-2xl from-gray-900 to-gray-700 rounded-xl"))
             
             // Title
-            H3 {
-                Text(item.title)
-            }
+            H3(item.title)
             .margin(.top, 20)
             .fontSize(.large)
             .fontSize(.extraLarge, condition: Condition(startingAt: .large))
@@ -51,9 +51,7 @@ public struct CardGrid: View {
             .modifier(ClassModifier(add: "dark:text-white"))
             
             // Description
-            Paragraph {
-                Text(item.description)
-            }
+            Paragraph(item.description)
             .margin(.top, 12)
             .fontSize(.base)
             .textColor(.palette(.gray, darkness: 500))
@@ -62,13 +60,12 @@ public struct CardGrid: View {
             // Link indicator (only shown if card has a link)
             if item.link != nil {
                 Div {
-                    Span {
-                        Text("Learn more")
-                    }
+                    Span("Learn more")
                     .margin(.horizontal, 4)
                     
                     // Arrow icon
                     ArrowRightIcon()
+                        .decorative()
                         .modifier(ClassModifier(add: "mx-1 rtl:-scale-x-100"))
                 }
                 .modifier(ClassModifier(add: "flex items-center -mx-1 text-sm text-orange-500 capitalize transition-colors duration-300 transform hover:underline hover:text-orange-600 mt-4"))

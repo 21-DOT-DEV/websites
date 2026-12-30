@@ -25,19 +25,17 @@ struct NotFoundPage {
             favicon: SiteDefaults.faviconConfig,
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            NotFoundContent(
-                headline: "404: Page not found",
-                description: "This URL doesn't match any content on our site.",
-                navigationLinks: [
-                    NavigationLink(title: "Homepage", href: "/"),
-                    NavigationLink(title: "Blog", href: "/blog/"),
-                    NavigationLink(title: "P256K", href: "/packages/p256k/")
-                ]
-            )
-            
-            SiteDefaults.footer
+            SiteChrome(currentPath: nil) {
+                NotFoundContent(
+                    headline: "404: Page not found",
+                    description: "This URL doesn't match any content on our site.",
+                    navigationLinks: [
+                        NavigationLink(title: "Homepage", href: "/"),
+                        NavigationLink(title: "Blog", href: "/blog/"),
+                        NavigationLink(title: "P256K", href: "/packages/p256k/")
+                    ]
+                )
+            }
         }
     }
 }

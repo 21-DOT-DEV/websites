@@ -56,12 +56,10 @@ struct BlogListingPage {
             ),
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            // Blog posts section
-            blogPostsSection(posts: posts)
-            
-            SiteDefaults.footer
+            SiteChrome(currentPath: "/blog/") {
+                // Blog posts section
+                blogPostsSection(posts: posts)
+            }
         }
     }
     
@@ -70,9 +68,7 @@ struct BlogListingPage {
         
         Div {
             Div {
-                H1 {
-                    Text("Blog")
-                }
+                H1("Blog")
                 .fontSize(.fourXLarge)
                 .fontWeight(.bold)
                 .margin(.bottom, 32)
@@ -80,9 +76,7 @@ struct BlogListingPage {
                 if posts.isEmpty {
                     // No posts message
                     Div {
-                        Paragraph {
-                            Text("No blog posts yet. Check back soon!")
-                        }
+                        Paragraph("No blog posts yet. Check back soon!")
                         .fontSize(.large)
                         .textColor(.palette(.gray, darkness: 600))
                         .textAlignment(.center)

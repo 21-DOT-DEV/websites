@@ -38,7 +38,7 @@ public enum CodeBlockType: Sendable {
 ///     headline: "Enhance Your Swift Development for Bitcoin Apps",
 ///     description: "Seamlessly integrate, test, and utilize secp256k1...",
 ///     sponsorText: "Proudly sponsored by Geyser",
-///     ctaButton: CTAButton(text: "Get Started", href: "https://docs.21.dev/", style: .primary, isExternal: true),
+///     ctaButton: CTAButton(text: "Get Started", href: "https://docs.21.dev/", style: .primary),
 ///     codeBlock: .simple([
 ///         CodeLine(text: "// Swift Package", style: .comment),
 ///         CodeLine(text: "import ", style: .keyword, highlights: [CodeHighlight(text: "P256K", style: .type)])
@@ -52,7 +52,7 @@ public enum CodeBlockType: Sendable {
 ///     headline: "Enhance Your Swift Development for Bitcoin Apps",
 ///     description: "Seamlessly integrate, test, and utilize secp256k1...",
 ///     sponsorText: "Proudly sponsored by Geyser",
-///     ctaButton: CTAButton(text: "Get Started", href: "https://docs.21.dev/", style: .primary, isExternal: true),
+///     ctaButton: CTAButton(text: "Get Started", href: "https://docs.21.dev/", style: .primary),
 ///     codeBlock: .tabbed(TabbedCodeBlock(tabs: [
 ///         CodeTab(title: "ECDSA", codeLines: [...]),
 ///         CodeTab(title: "Schnorr", codeLines: [...])
@@ -85,40 +85,23 @@ public struct CodeHeroSection: View {
             Tab(tab.title) {
                 Section {
                     Div {
-                        // Code content with copy button
-                        Div {
-                            Preformatted {
-                                Code {
-                                    ForEach(tab.codeLines, id: \.text) { line in
-                                        CodeLineView(line: line)
-                                    }
+                        // Code content
+                        Preformatted {
+                            Code {
+                                ForEach(tab.codeLines, id: \.text) { line in
+                                    CodeLineView(line: line)
                                 }
                             }
-                            .modifier(ClassModifier(add: "flex-1"))
-                            
-                            // Copy button for the tab
-                            Button(
-                                action: "navigator.clipboard.writeText(`\(tab.codeLines.map(\.text).joined(separator: "\\n"))`)"
-                            ) {
-                                CopyIcon()
-                            }
-                            .padding(.all, 8)
-                            .background(.palette(.gray, darkness: 100))
-                            .textColor(.palette(.gray, darkness: 500))
-                            .background(.palette(.gray, darkness: 200), condition: .hover)
-                            .textColor(.palette(.gray, darkness: 700), condition: .hover)
-                            .transition(.colors)
-                            .cornerRadius(.medium)
-                            .modifier(ClassModifier(add: "flex-shrink-0"))
                         }
-                        .display(.flex)
-                        .alignItems(.start)
-                        .modifier(ClassModifier(add: "gap-4"))
+                        .modifier(ClassModifier(add: "flex-1 overflow-x-auto"))
                     }
+                    .display(.flex)
+                    .alignItems(.start)
+                    .modifier(ClassModifier(add: "gap-4"))
                     .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
                 }
             }
-        })
+        }, label: "Code examples")
     }
     
     /// Creates a new CodeHeroSection with a plain text description.
@@ -323,7 +306,7 @@ public struct CodeHeroSection: View {
                         } else if let sponsor = sponsorText {
                             // Show just text
                             Paragraph {
-                                Text(sponsor.replacingOccurrences(of: " by ", with: " by "))
+                                Span(sponsor.replacingOccurrences(of: " by ", with: " by "))
                                     .textColor(.palette(.gray, darkness: 600))
                                 if sponsor.contains(" by ") {
                                     let parts = sponsor.components(separatedBy: " by ")
@@ -445,6 +428,9 @@ private struct SyntaxHighlightedText: View {
         buildHighlightedHTML()
     }
     
+    // RawHTML justified: the number of styled <span> spans is data-driven
+    // (one per highlight range), which ViewBuilder composition cannot
+    // express. Text is HTML-escaped before emission.
     private func buildHighlightedHTML() -> some View {
         var html = ""
         var currentIndex = text.startIndex
@@ -458,12 +444,12 @@ private struct SyntaxHighlightedText: View {
                 if currentIndex < range.lowerBound {
                     let beforeText = String(text[currentIndex..<range.lowerBound])
                     if !beforeText.isEmpty {
-                        html += "<span class=\"\(baseStyle.cssClass)\">\(beforeText)</span>"
+                        html += "<span class=\"\(baseStyle.cssClass)\">\(escapeHTML(beforeText))</span>"
                     }
                 }
                 
                 // Add highlighted text
-                html += "<span class=\"\(highlight.style.cssClass)\">\(highlight.text)</span>"
+                html += "<span class=\"\(highlight.style.cssClass)\">\(escapeHTML(highlight.text))</span>"
                 currentIndex = range.upperBound
             }
         }
@@ -472,10 +458,19 @@ private struct SyntaxHighlightedText: View {
         if currentIndex < text.endIndex {
             let remainingText = String(text[currentIndex..<text.endIndex])
             if !remainingText.isEmpty {
-                html += "<span class=\"\(baseStyle.cssClass)\">\(remainingText)</span>"
+                html += "<span class=\"\(baseStyle.cssClass)\">\(escapeHTML(remainingText))</span>"
             }
         }
         
         return RawHTML(html)
+    }
+    
+    /// Escapes text for safe emission inside the generated HTML.
+    private func escapeHTML(_ string: String) -> String {
+        string
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
     }
 }

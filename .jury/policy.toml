@@ -12,7 +12,6 @@ high_risk_paths = [
   "Resources/*/_routes.json",   # Cloudflare Pages function routing
   "Resources/*/wrangler.toml",  # Cloudflare site config
   "Resources/*/functions/**",   # edge middleware/handlers — live request path
-  "Tailwind/**",                # shared preset every site's config extends
   "Sources/util/**",            # the CI-facing utility executable
   "Sources/UtilLib/**",         # library behind sitemap/headers/canonical/links
 ]
@@ -21,7 +20,7 @@ focus_areas = [
   "generated output is never hand-edited or committed — Websites/**, .build/**, the deployed _headers, and the generated index tables in Development/{Specs,ADRs}/README.md",
   "documentation claims match real code and commands — route dict in SiteRoutes, util subcommands in Util.swift, pipeline behavior in workflows",
   "Slipstream structured APIs preferred over RawHTML; stylesheets linked relatively (./static/style.css), never absolute",
-  "Tailwind plugin-free baseline; per-site tailwind.config.cjs content globs cover generated HTML only, never Swift sources",
+  "Tailwind plugin-free baseline; per-site tailwind.config.cjs content globs cover generated HTML and Resources content files, never Swift sources",
   "swift-testing only — no XCTest; helpers via TestUtils, never @testable",
   "secret/config hygiene — no tokens, credentials, or environment values committed in workflows, resources, or docs",
 ]

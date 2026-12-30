@@ -30,53 +30,41 @@ extension Typography {
         public var body: some View {
             switch level {
             case 1:
-                H1 {
-                    Slipstream.Text(text)
-                }
+                H1(text)
                 .fontSize(.fourXLarge)
                 .fontWeight(.bold)
                 .textColor(.palette(.gray, darkness: 900))
                 .margin(.bottom, 32)
             case 2:
-                H2 {
-                    Slipstream.Text(text)
-                }
+                H2(text)
                 .fontSize(.extraExtraLarge)
                 .fontWeight(.bold)
                 .textColor(.palette(.gray, darkness: 900))
                 .margin(.top, 48)
                 .margin(.bottom, 24)
             case 3:
-                H3 {
-                    Slipstream.Text(text)
-                }
+                H3(text)
                 .fontSize(.extraLarge)
                 .fontWeight(.semibold)
                 .textColor(.palette(.gray, darkness: 900))
                 .margin(.top, 32)
                 .margin(.bottom, 16)
             case 4:
-                H4 {
-                    Slipstream.Text(text)
-                }
+                H4(text)
                 .fontSize(.extraLarge)
                 .fontWeight(.semibold)
                 .textColor(.palette(.gray, darkness: 900))
                 .margin(.top, 24)
                 .margin(.bottom, 12)
             case 5:
-                H5 {
-                    Slipstream.Text(text)
-                }
+                H5(text)
                 .fontSize(.large)
                 .fontWeight(.medium)
                 .textColor(.palette(.gray, darkness: 900))
                 .margin(.top, 20)
                 .margin(.bottom, 8)
             default: // 6 or higher
-                H6 {
-                    Slipstream.Text(text)
-                }
+                H6(text)
                 .fontSize(.base)
                 .fontWeight(.medium)
                 .textColor(.palette(.gray, darkness: 900))

@@ -48,9 +48,7 @@ public struct NotFoundContent: View {
             Div {
                 VStack(alignment: .center, spacing: 32) {
                     // Error headline
-                    H1 {
-                        Text(headline)
-                    }
+                    H1(headline)
                     .fontSize(.extraExtraExtraLarge)
                     .fontSize(.fourXLarge, condition: Condition(startingAt: .medium))
                     .fontWeight(.bold)
@@ -58,9 +56,7 @@ public struct NotFoundContent: View {
                     .textAlignment(.center)
                     
                     // Description
-                    Paragraph {
-                        Text(description)
-                    }
+                    Paragraph(description)
                     .fontSize(.large)
                     .fontSize(.extraLarge, condition: Condition(startingAt: .medium))
                     .textColor(.palette(.gray, darkness: 600))
@@ -75,6 +71,7 @@ public struct NotFoundContent: View {
                                     .textColor(.palette(.orange, darkness: 700), condition: .hover)
                                     .fontWeight(.medium)
                                     .textDecoration(.underline, condition: .hover)
+                                    .focusRing()
                             }
                         }
                         .display(.flex)

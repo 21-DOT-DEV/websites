@@ -20,7 +20,7 @@ struct SiteFooterTests {
             companyDescription: "Building amazing tools for developers.",
             resourceLinks: [
                 FooterLink(text: "Docs", href: "/docs"),
-                FooterLink(text: "GitHub", href: "https://github.com/test", isExternal: true)
+                FooterLink(text: "GitHub", href: "https://github.com/test")
             ],
             contactEmail: "hello@test.com",
             licenseText: "MIT License",
@@ -41,7 +41,7 @@ struct SiteFooterTests {
         #expect(html.contains("Resources"))
         #expect(html.contains("href=\"/docs\""))
         #expect(html.contains("href=\"https://github.com/test\""))
-        #expect(html.contains("target=\"_blank\""))
+        #expect(!html.contains("target=\"_blank\""))
         
         // Test contact section
         #expect(html.contains("Contact"))
@@ -50,8 +50,8 @@ struct SiteFooterTests {
         
         // Test social links section
         #expect(html.contains("Follow Us"))
-        #expect(html.contains("alt=\"GitHub\""))
-        #expect(html.contains("alt=\"X\""))
+        #expect(html.contains("aria-label=\"GitHub\""))
+        #expect(html.contains("aria-label=\"X\""))
         
         // Test copyright section
         #expect(html.contains("2025 Test Company"))
@@ -109,25 +109,24 @@ struct SiteFooterTests {
     }
     
     
-    @Test("SiteFooter link external/internal handling")
+    @Test("SiteFooter renders internal and external links in the current tab")
     func testSiteFooterLinkExternalHandling() async throws {
         let footer = SiteFooter(
             companyName: "Link Test",
             companyDescription: "Testing link behavior",
             resourceLinks: [
                 FooterLink(text: "Internal", href: "/internal"),
-                FooterLink(text: "External", href: "https://external.com", isExternal: true)
+                FooterLink(text: "External", href: "https://external.com")
             ],
             copyrightText: "2025 Link Test"
         )
         
         let html = try TestUtils.renderHTML(footer)
         
-        // Internal link should not have target="_blank"
+        // Spec 010 FR-010: no link opens in a new tab
         #expect(html.contains("href=\"/internal\""))
-        
-        // External link should have target="_blank"
-        #expect(html.contains("href=\"https://external.com\" target=\"_blank\""))
+        #expect(html.contains("href=\"https://external.com\""))
+        #expect(!html.contains("target=\"_blank\""))
     }
     
     @Test("SiteFooter handles missing optional fields")
@@ -149,13 +148,11 @@ struct SiteFooterTests {
         #expect(!html.contains("Licensed"))
     }
     
-    @Test("FooterLink initializer defaults")
+    @Test("FooterLink initializer")
     func testFooterLinkDefaults() async throws {
         let internalLink = FooterLink(text: "Test", href: "/test")
-        let externalLink = FooterLink(text: "External", href: "https://test.com", isExternal: true)
+        let externalLink = FooterLink(text: "External", href: "https://test.com")
         
-        #expect(internalLink.isExternal == false)
-        #expect(externalLink.isExternal == true)
         #expect(internalLink.text == "Test")
         #expect(externalLink.href == "https://test.com")
     }
@@ -220,8 +217,8 @@ struct SiteFooterTests {
         // mailto: href should still contain the correct email
         #expect(html.contains("mailto:hello@21.dev"))
         
-        // Should have accessibility label (Slipstream renders as alt attribute)
-        #expect(html.contains("alt=\"Contact Us\""))
+        // Should have accessibility label
+        #expect(html.contains("aria-label=\"Contact Us\""))
     }
     
     @Test("SiteFooter StyleModifier provides email obfuscation CSS")

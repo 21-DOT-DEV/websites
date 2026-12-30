@@ -1,3 +1,44 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Reduced motion: shorten every transition and animation — including
+   pseudo-elements — to near-instant instead of removing them, so state
+   changes still register visually (spec 010 FR-008, SC-003). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll offset for the ~117px-tall sticky mobile header: every
+   scroll-into-view — skip-link target, header links receiving focus, and
+   fragment navigation — stops below it instead of underneath (spec 010
+   FR-004/FR-006, WCAG 2.2 SC 2.4.11 Focus Not Obscured). 8rem = 128px >
+   header height at every breakpoint. */
+html {
+  scroll-padding-top: 8rem;
+  /* Mobile menu panel cap; SiteHeader's open-state scroll offset is
+     8rem + this value, so both track one number when links are added. */
+  --site-menu-panel-max: 10rem;
+}
+
+/* The skip-link target is non-interactive; a focus ring around all of
+   <main> would be a misleading permanent outline (spec 010 FR-006). */
+#main-content:focus {
+  outline: none;
+}
+
+/* While the mobile menu is open the header is taller; scroll-into-view must
+   clear it — the closed 8rem offset plus the panel cap. This lives here, not
+   in the component's @layer components CSS, because unlayered rules win. */
+@media (max-width: 767px) {
+  html:has(details.site-menu[open]) {
+    scroll-padding-top: calc(8rem + var(--site-menu-panel-max));
+  }
+}

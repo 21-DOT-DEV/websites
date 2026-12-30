@@ -17,7 +17,7 @@ import Slipstream
 /// ```swift
 /// HeroSection(
 ///     headline: "Welcome to Our Amazing Platform",
-///     primaryButton: CTAButton(text: "Get Started", href: "https://example.com", isExternal: true),
+///     primaryButton: CTAButton(text: "Get Started", href: "https://example.com"),
 ///     secondaryButton: CTAButton(text: "Learn More", href: "/about", style: .secondary)
 /// )
 /// ```
@@ -52,9 +52,7 @@ public struct HeroSection: View {
             Div {
                 VStack(spacing: 64) {
                     // Hero Headline - centered within full browser width
-                    H1 {
-                        Text(headline)
-                    }
+                    H1(headline)
                     .fontSize(.fourXLarge) // Base: text-4xl
                     .fontSize(.sixXLarge, condition: Condition(startingAt: .medium)) // md:text-6xl
                     .fontWeight(.bold)

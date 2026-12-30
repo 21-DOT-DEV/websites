@@ -65,10 +65,11 @@ in the required browser matrix. No other specification needs to land first.
 7. **Given** an ordinary external link with no documented workflow
    justification, **when** rendered, **then** it has no `target` attribute
    and opens in the current tab — covers FR-010.
-8. **Given** any generated page, **when** navigation renders, **then**
-   exactly the links matching the current path carry `aria-current="page"`
-   plus a non-colour visual indication, and a trailing-slash variant of the
-   current path resolves deterministically — covers FR-003.
+8. **Given** any generated page, **when** logo, header, and footer links
+   render, **then** exactly those matching the current path carry
+   `aria-current="page"` plus a non-colour visual indication, and a
+   trailing-slash variant of the current path resolves deterministically —
+   covers FR-003.
 9. **Given** any generated page containing SVG icons, **when** the
    accessibility tree is inspected, **then** every SVG is either hidden and
    unfocusable or exposed as one labelled image, and icon-only links have
@@ -87,13 +88,17 @@ in the required browser matrix. No other specification needs to land first.
   using no JavaScript. Closed, its links are absent from the accessibility
   tree; open, it exposes expanded state and the same ordered links as wide
   navigation.
-- **FR-003** Exactly links matching the current path carry
-  `aria-current="page"` plus a non-colour visual indication. Trailing-slash
-  normalization is deterministic; duplicate destinations may both match.
-- **FR-004** The mobile panel is in document flow, not overlaid on `<main>`.
-  While open below 768px the header does not remain sticky; after widening
-  to desktop the sticky behavior returns. No focused element may be fully
-  obscured in the required matrix.
+- **FR-003** Exactly the logo, header navigation, and footer links whose
+  destination equals the current path carry `aria-current="page"` plus a
+  non-colour visual indication. Matching is exact — trailing-slash variants
+  normalize deterministically, prefixes never match, and links in page
+  content are never marked. Duplicate destinations may both match.
+- **FR-004** The mobile panel renders inside the header in document flow and
+  is never taller than the viewport — excess links scroll inside the panel.
+  The header remains pinned while the panel is open, except on viewports
+  under ~480px tall where pinning would cover the screen; the scroll offset
+  grows to match the open header. No focused element may be fully obscured
+  in the required matrix.
 - **FR-005** Every SVG is either `aria-hidden="true"` and `focusable="false"`
   or exposed as one image with one meaningful label. Icon-only links are
   named at the link without duplicating SVG-drawn text.
@@ -150,7 +155,7 @@ in the required browser matrix. No other specification needs to land first.
 - **SC-005** Interactive target measurement at 320 and 375px finds every
   tap target at least 24×24 CSS px.
 - **SC-006** Generated-output inspection confirms `aria-current="page"`
-  appears only on current-path navigation links, and every
+  appears only on current-path logo, header, and footer links, and every
   `target="_blank"` occurrence in generated output traces to a documented
   justification comment at its source call site. Because generated HTML
   carries no comments, this trace is verified source-side: a grep listing
@@ -166,7 +171,8 @@ in the required browser matrix. No other specification needs to land first.
 - An empty navigation link list renders no navigation landmark or menu.
 - Paths containing queries, fragments, or `index.html` do not accidentally
   mark navigation current.
-- Blog posts with no matching top-level link mark nothing current.
+- Blog posts and 404 pages have no matching chrome link and mark nothing
+  current.
 - A link whose visible content is only an icon receives its name from the
   link, not repeated SVG text.
 - Escape/outside-click/focus-away close behavior is not required because it

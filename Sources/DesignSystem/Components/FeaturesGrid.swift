@@ -26,13 +26,12 @@ public struct FeaturesGrid: View {
                 // Icon container
                 Div {
                     feature.icon
+                        .decorative()
                 }
                 .modifier(ClassModifier(add: "flex items-center justify-center w-12 h-12 text-white shadow-indigo-500/20 bg-gradient-to-tr shadow-2xl from-gray-900 to-gray-700 rounded-xl"))
                 
                 // Title
-                H3 {
-                    Text(feature.title)
-                }
+                H3(feature.title)
                 .margin(.top, 20)
                 .fontSize(.large)
                 .fontSize(.extraLarge, condition: Condition(startingAt: .large))

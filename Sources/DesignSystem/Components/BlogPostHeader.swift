@@ -71,9 +71,7 @@ public struct BlogPostHeader: View {
     private var titleView: some View {
         switch (titleLevel, isLinked) {
         case (.h1, false):
-            H1 {
-                Slipstream.Text(metadata.title)
-            }
+            H1(metadata.title)
             .fontSize(.fourXLarge)
             .fontWeight(.bold)
             .textColor(.palette(.gray, darkness: 900))
@@ -81,20 +79,17 @@ public struct BlogPostHeader: View {
             
         case (.h1, true):
             Link(URL(string: "/blog/\(metadata.slug)/")) {
-                H1 {
-                    Slipstream.Text(metadata.title)
-                }
+                H1(metadata.title)
                 .fontSize(.fourXLarge)
                 .fontWeight(.bold)
                 .textColor(.palette(.gray, darkness: 900))
                 .textDecoration(.none)
                 .margin(.bottom, 16)
             }
+            .focusRing()
             
         case (.h2, false):
-            H2 {
-                Slipstream.Text(metadata.title)
-            }
+            H2(metadata.title)
             .fontSize(.fourXLarge)
             .fontWeight(.bold)
             .textColor(.palette(.gray, darkness: 900))
@@ -102,15 +97,14 @@ public struct BlogPostHeader: View {
             
         case (.h2, true):
             Link(URL(string: "/blog/\(metadata.slug)/")) {
-                H2 {
-                    Slipstream.Text(metadata.title)
-                }
+                H2(metadata.title)
                 .fontSize(.fourXLarge)
                 .fontWeight(.bold)
                 .textColor(.palette(.gray, darkness: 900))
                 .textDecoration(.none)
                 .margin(.bottom, 16)
             }
+            .focusRing()
         }
     }
 }

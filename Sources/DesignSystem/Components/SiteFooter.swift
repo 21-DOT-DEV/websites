@@ -18,14 +18,14 @@ import Slipstream
 ///     companyName: "21.dev",
 ///     companyDescription: "Building the tools developers need for Bitcoin applications.",
 ///     resourceLinks: [
-///         FooterLink(text: "Documentation", href: "https://docs.21.dev", isExternal: true),
+///         FooterLink(text: "Documentation", href: "https://docs.21.dev"),
 ///         FooterLink(text: "Blog", href: "/blog")
 ///     ],
 ///     contactEmail: "hello@21.dev",  // Automatically obfuscated with RTL CSS
 ///     licenseText: "Licensed under MIT",
 ///     socialLinks: [
-///         SocialLink(url: "https://github.com/21-dot-dev", ariaLabel: "GitHub", platform: .github),
-///         SocialLink(url: "https://x.com/21dotdev", ariaLabel: "X (Twitter)", platform: .twitter)
+///         SocialLink(url: "https://github.com/21-dot-dev", ariaLabel: "GitHub", icon: GitHubIcon()),
+///         SocialLink(url: "https://x.com/21dotdev", ariaLabel: "X (Twitter)", icon: TwitterIcon())
 ///     ],
 ///     copyrightText: " 2025 21.dev. All rights reserved."
 /// )
@@ -37,11 +37,11 @@ import Slipstream
 /// - **Custom SVG support** for unique social platforms
 /// - **Accessibility-first** with proper ARIA labels and semantic HTML
 /// - **Consistent styling** with hover states and transitions
-/// - **External link handling** with automatic `target="_blank"` and `rel="noopener"`
+/// - **Current-tab links** — externality alone never opens a new tab
 public struct SiteFooter: View, StyleModifier {
-    
+
     // MARK: - StyleModifier
-    
+
     public var style: String {
         """
         /* Email obfuscation - displays RTL to deter scrapers */
@@ -51,11 +51,11 @@ public struct SiteFooter: View, StyleModifier {
         }
         """
     }
-    
+
     public var componentName: String { "SiteFooter" }
-    
+
     // MARK: - Properties
-    
+
     public let companyName: String
     public let companyDescription: String
     public let resourceLinks: [FooterLink]
@@ -65,7 +65,11 @@ public struct SiteFooter: View, StyleModifier {
     public let copyrightText: String
     public let builtWithLogo: BuiltWithLogo?
     public let backgroundColor: Slipstream.Color
-    
+    /// The path of the page being rendered, used to mark footer links that
+    /// point at the current page. Pass `nil` on pages that should mark
+    /// nothing current (404s).
+    public let currentPath: String?
+
     /// Creates a footer with configurable sections and content.
     /// - Parameters:
     ///   - companyName: The company or organization name
@@ -76,6 +80,7 @@ public struct SiteFooter: View, StyleModifier {
     ///   - socialLinks: Array of social media links with icons
     ///   - copyrightText: Copyright notice text
     ///   - backgroundColor: Background color for the footer (default: gray-900)
+    ///   - currentPath: The rendered page's path for `aria-current` matching
     public init(
         companyName: String,
         companyDescription: String,
@@ -85,7 +90,8 @@ public struct SiteFooter: View, StyleModifier {
         socialLinks: [SocialLink] = [],
         copyrightText: String,
         builtWithLogo: BuiltWithLogo? = nil,
-        backgroundColor: Slipstream.Color = .palette(.gray, darkness: 900)
+        backgroundColor: Slipstream.Color = .palette(.gray, darkness: 900),
+        currentPath: String? = nil
     ) {
         self.companyName = companyName
         self.companyDescription = companyDescription
@@ -96,54 +102,57 @@ public struct SiteFooter: View, StyleModifier {
         self.copyrightText = copyrightText
         self.builtWithLogo = builtWithLogo
         self.backgroundColor = backgroundColor
+        self.currentPath = currentPath
     }
-    
-    
+
+
     public var body: some View {
-        Div {
+        Footer {
             // Main footer content container
             Div {
                 // 4-column grid layout
                 Div {
                     // Company info column
                     Div {
-                        H3(companyName)
+                        H2(companyName)
                             .fontSize(.large)
                             .fontWeight(.semibold)
                             .margin(.bottom, 16)
                             .textColor(.white)
-                        
+
                         Paragraph(companyDescription)
                             .textColor(.palette(.gray, darkness: 400))
                     }
-                    
+
                     // Resources column
                     Div {
-                        H3("Resources")
+                        H2("Resources")
                             .fontSize(.large)
                             .fontWeight(.semibold)
                             .margin(.bottom, 16)
                             .textColor(.white)
-                        
+
                         // Use ForEach for type-safe resource link rendering
                         ForEach(resourceLinks, id: \.href) { (link: FooterLink) in
-                            Link(link.text, destination: URL(string: link.href), openInNewTab: link.isExternal)
+                            Link(link.text, destination: URL(string: link.href))
                                 .textColor(.palette(.gray, darkness: 400))
                                 .display(.block)
                                 .margin(.bottom, 8)
                                 .transition(.colors)
                                 .textColor(.white, condition: .hover)
+                                .currentPage(CurrentPath.matches(href: link.href, currentPath: currentPath))
+                                .focusRing()
                         }
                     }
-                    
+
                     // Contact column
                     Div {
-                        H3("Contact")
+                        H2("Contact")
                             .fontSize(.large)
                             .fontWeight(.semibold)
                             .margin(.bottom, 16)
                             .textColor(.white)
-                        
+
                         if let email = contactEmail {
                             Paragraph {
                                 Link(URL(string: "mailto:\(email)")) {
@@ -153,20 +162,21 @@ public struct SiteFooter: View, StyleModifier {
                                 .textColor(.palette(.gray, darkness: 400))
                                 .transition(.colors)
                                 .textColor(.white, condition: .hover)
-                                .accessibilityLabel("Contact Us")
+                                .ariaLabel("Contact Us")
+                                .focusRing()
                             }
                             .margin(.bottom, 8)
                         }
                     }
-                    
+
                     // Social links column
                     Div {
-                        H3("Follow Us")
+                        H2("Follow Us")
                             .fontSize(.large)
                             .fontWeight(.semibold)
                             .margin(.bottom, 16)
                             .textColor(.white)
-                        
+
                         // Horizontal social links layout
                         Div {
                             ForEach(socialLinks, id: \.url) { socialLink in
@@ -179,14 +189,14 @@ public struct SiteFooter: View, StyleModifier {
                 }
                 // TODO: Missing Slipstream API - using ClassModifier for grid layout
                 .modifier(ClassModifier(add: "grid grid-cols-1 md:grid-cols-4 gap-8"))
-                
+
                 // Copyright section with optional Built with Slipstream badge
                 Div {
                     Paragraph(copyrightText + (licenseText.map { " | \($0)" } ?? ""))
                         .textColor(.palette(.gray, darkness: 400))
-                    
+
                     if let logo = builtWithLogo {
-                        Link(URL(string: logo.linkURL), openInNewTab: true) {
+                        Link(URL(string: logo.linkURL)) {
                             Image(URL(string: logo.imagePath))
                                 .accessibilityLabel(logo.altText)
                                 .modifier(AttributeModifier("width", value: "\(logo.width)"))
@@ -194,6 +204,7 @@ public struct SiteFooter: View, StyleModifier {
                                 .modifier(ClassModifier(add: "h-8 w-28"))
                                 .modifier(AttributeModifier("loading", value: "lazy"))
                         }
+                        .focusRing()
                     }
                 }
                 .display(.flex)
@@ -212,4 +223,3 @@ public struct SiteFooter: View, StyleModifier {
         .background(.palette(.gray, darkness: 900))
     }
 }
-

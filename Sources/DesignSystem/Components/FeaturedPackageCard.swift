@@ -48,9 +48,7 @@ public struct FeaturedPackageCard: View {
             Div {
                 Div {
                     VStack(spacing: 32) {
-                        H2 {
-                            Text(title)
-                        }
+                        H2(title)
                         .fontSize(.extraExtraLarge) // text-2xl
                         .fontWeight(.bold)
                         .textColor(.palette(.gray, darkness: 900))

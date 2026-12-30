@@ -31,8 +31,7 @@ struct P256KPage {
         ctaButton: CTAButton(
             text: "Get Started",
             href: SiteIdentity.p256kRepoURL,
-            style: .primary,
-            isExternal: true
+            style: .primary
         ),
         codeBlock: .tabbed(TabbedCodeBlock(tabs: [
             CodeTab(
@@ -230,10 +229,9 @@ struct P256KPage {
             Text("P256K is a Swift library for working with the secp256k1 elliptic curve, commonly used in Bitcoin and related ecosystems. It provides idiomatic, type-safe Swift APIs built on top of the widely used libsecp256k1 library.")
         },
         FAQItem(question: "How do I install P256K with Swift Package Manager?") {
-            Div {
+            Typography.Sentence {
                 Span("Add P256K to your project using Swift Package Manager. See the ")
-                Link("Install via SPM", destination: URL(string: "#installation")!)
-                    .textColor(.palette(.orange, darkness: 500))
+                Typography.Link("Install via SPM", destination: "#installation")
                 Span(" section above for step-by-step instructions.")
             }
         },
@@ -259,24 +257,20 @@ struct P256KPage {
             Text("P256K is pre-1.0.0, so APIs may change between minor releases. For production use, pin with .upToNextMinor in Swift Package Manager to receive patch fixes while opting into each minor deliberately — or pin an exact version for maximum stability.")
         },
         FAQItem(question: "What happened to the ZKP module?", includeInJSONLD: true) {
-            Div {
+            Typography.Sentence {
                 Span("The ZKP module was removed from swift-secp256k1 in 0.24.0 and no longer ships with the package — its documentation remains online, frozen at the 0.23.2 release. See the ")
-                Link("Migrating to P256K", destination: URL(string: "https://docs.21.dev/documentation/p256k/migratingtop256k/")!)
-                    .textColor(.palette(.orange, darkness: 500))
+                Typography.Link("Migrating to P256K", destination: "https://docs.21.dev/documentation/p256k/migratingtop256k/")
                 Span(" guide for how to move to current APIs.")
             }
         },
         FAQItem(question: "Where can I find documentation and examples?") {
-            Div {
+            Typography.Sentence {
                 Span("To get started, ")
-                Link("Install via SPM", destination: URL(string: "#installation")!)
-                    .textColor(.palette(.orange, darkness: 500))
+                Typography.Link("Install via SPM", destination: "#installation")
                 Span(". Comprehensive documentation, tutorials, and API references are available on the official ")
-                Link("documentation site", destination: URL(string: SiteIdentity.p256kDocsURL)!)
-                    .textColor(.palette(.orange, darkness: 500))
+                Typography.Link("documentation site", destination: SiteIdentity.p256kDocsURL)
                 Span(". Example projects and additional usage patterns can be found in the ")
-                Link("GitHub repository", destination: URL(string: SiteIdentity.p256kRepoURL)!)
-                    .textColor(.palette(.orange, darkness: 500))
+                Typography.Link("GitHub repository", destination: SiteIdentity.p256kRepoURL)
                 Span(".")
             }
         }
@@ -349,121 +343,117 @@ struct P256KPage {
             ),
             llmsTxtURL: SiteIdentity.llmsTxtURL
         ) {
-            SiteDefaults.header
-            
-            codeHeroSection
-            
-            // Features section using new components
-            SectionIntro(
-                badge: "Integration",
-                title: "Streamline your development: utilize the efficiency of libsecp256k1 for Swift",
-                description: {
-                    Span("We've wrapped ")
-                    Link("libsecp256k1", destination: URL(string: "https://github.com/bitcoin-core/secp256k1")!)
-                        .textColor(.palette(.orange, darkness: 500))
-                    Span(" into a package and made it super simple to include into your Xcode project. And it works with Swift Packages too!")
+            SiteChrome(currentPath: "/packages/p256k/") {
+                codeHeroSection
+
+                // Features section using new components
+                SectionIntro(
+                    badge: "Integration",
+                    title: "Streamline your development: utilize the efficiency of libsecp256k1 for Swift",
+                    description: {
+                        Span("We've wrapped ")
+                        Typography.Link("libsecp256k1", destination: "https://github.com/bitcoin-core/secp256k1")
+                        Span(" into a package and made it super simple to include into your Xcode project. And it works with Swift Packages too!")
+                    }
+                ) {
+                    FeaturesGrid(features: [
+                        ContentItem(
+                            title: "Easy Integration",
+                            description: "Unlock simplicity and efficiency with just a few lines using the P256K APIs. Leave the heavy lifting of project mutations to libsecp256k1 while you focus on what truly matters.",
+                            icon: LightningIcon()
+                        ),
+                        ContentItem(
+                            title: "Swift Packages Support",
+                            description: "Most of the time you don't need to compile sources of your Swift Package dependencies. Therefore we wrapped libsecp256k1 for others to integrate.",
+                            icon: SwiftPackagesIcon()
+                        ),
+                        ContentItem(
+                            title: "Advanced Control",
+                            description: "Schnorr and ECDSA Signatures functionality with ease. Optional low-level C bindings are available for advanced use cases.",
+                            icon: CodeBracketsIcon()
+                        )
+                    ])
                 }
-            ) {
-                FeaturesGrid(features: [
-                    ContentItem(
-                        title: "Easy Integration",
-                        description: "Unlock simplicity and efficiency with just a few lines using the P256K APIs. Leave the heavy lifting of project mutations to libsecp256k1 while you focus on what truly matters.",
-                        icon: LightningIcon()
-                    ),
-                    ContentItem(
-                        title: "Swift Packages Support",
-                        description: "Most of the time you don't need to compile sources of your Swift Package dependencies. Therefore we wrapped libsecp256k1 for others to integrate.",
-                        icon: SwiftPackagesIcon()
-                    ),
-                    ContentItem(
-                        title: "Advanced Control",
-                        description: "Schnorr and ECDSA Signatures functionality with ease. Optional low-level C bindings are available for advanced use cases.",
-                        icon: CodeBracketsIcon()
-                    )
-                ])
-            }
-            
-            // Organizations section
-            organizationsSection
-            
-            // Installation section
-            SectionIntro(
-                badge: "Installation",
-                title: "Get Started",
-                description: "Add P256K using your preferred package manager.",
-                id: "installation"
-            ) {
-                installationSection
-            }
-            
-            // API Documentation section using new CardGrid
-            SectionIntro(
-                badge: "Documentation",
-                title: "Explore the APIs",
-                description: "Comprehensive API documentation for P256K cryptography."
-            ) {
-                CardGrid(items: [
-                    ContentItem(
-                        title: "ECDSA Signatures",
-                        description: "Elliptic Curve Digital Signature Algorithm (ECDSA) offers a variant of the Digital Signature Algorithm (DSA) which uses elliptic-curve cryptography.",
-                        icon: LightningIcon(),
-                        link: "https://docs.21.dev/documentation/p256k/p256k/signing/"
-                    ),
-                    ContentItem(
-                        title: "Schnorr Signatures",
-                        description: "Schnorr signatures provide enhanced privacy and efficiency with mathematical properties that enable advanced Bitcoin scripting capabilities.",
-                        icon: SignatureIcon(),
-                        link: "https://docs.21.dev/documentation/p256k/p256k/schnorr/"
-                    ),
-                    ContentItem(
-                        title: "Key Management",
-                        description: "Secure key generation, derivation, and management utilities for Bitcoin development with industry-standard practices.",
-                        icon: SwiftPackagesIcon(),
-                        link: "https://docs.21.dev/documentation/p256k/p256k/signing/privatekey/"
-                    )
-                ])
-            }
-            
-            // FAQ section with JSON-LD structured data
-            SectionIntro(
-                badge: "FAQ",
-                title: "Frequently Asked Questions",
-                description: "Common questions about using P256K for Swift integration."
-            ) {
-                faq
-            }
-            
-            // Get Help section using existing components
-            Section {
-                Div {
-                    H2("Need help? Let us help you get started")
-                        .fontSize(.extraExtraLarge)
-                        .fontWeight(.bold)
-                        .textColor(.palette(.gray, darkness: 900))
-                        .margin(.bottom, 24)
-                    
-                    CTAButtonView(button: CTAButton(
-                        text: "Contact us →",
-                        href: "mailto:hello@21.dev",
-                        style: .primary,
-                        isExternal: false
-                    ))
+
+                // Organizations section
+                organizationsSection
+
+                // Installation section
+                SectionIntro(
+                    badge: "Installation",
+                    title: "Get Started",
+                    description: "Add P256K using your preferred package manager.",
+                    id: "installation"
+                ) {
+                    installationSection
                 }
-                .display(.flex)
-                .flexDirection(.y)
-                .flexDirection(.x, condition: .startingAt(.medium))
-                .alignItems(.center)
-                .justifyContent(.between, condition: .startingAt(.medium))
-                .padding(.horizontal, 16)
-                .padding(.horizontal, 24, condition: .startingAt(.small))
-                .padding(.horizontal, 32, condition: .startingAt(.large))
-                .frame(maxWidth: .fourXLarge)
-                .margin(.horizontal, .auto)
+
+                // API Documentation section using new CardGrid
+                SectionIntro(
+                    badge: "Documentation",
+                    title: "Explore the APIs",
+                    description: "Comprehensive API documentation for P256K cryptography."
+                ) {
+                    CardGrid(items: [
+                        ContentItem(
+                            title: "ECDSA Signatures",
+                            description: "Elliptic Curve Digital Signature Algorithm (ECDSA) offers a variant of the Digital Signature Algorithm (DSA) which uses elliptic-curve cryptography.",
+                            icon: LightningIcon(),
+                            link: "https://docs.21.dev/documentation/p256k/p256k/signing/"
+                        ),
+                        ContentItem(
+                            title: "Schnorr Signatures",
+                            description: "Schnorr signatures provide enhanced privacy and efficiency with mathematical properties that enable advanced Bitcoin scripting capabilities.",
+                            icon: SignatureIcon(),
+                            link: "https://docs.21.dev/documentation/p256k/p256k/schnorr/"
+                        ),
+                        ContentItem(
+                            title: "Key Management",
+                            description: "Secure key generation, derivation, and management utilities for Bitcoin development with industry-standard practices.",
+                            icon: SwiftPackagesIcon(),
+                            link: "https://docs.21.dev/documentation/p256k/p256k/signing/privatekey/"
+                        )
+                    ])
+                }
+
+                // FAQ section with JSON-LD structured data
+                SectionIntro(
+                    badge: "FAQ",
+                    title: "Frequently Asked Questions",
+                    description: "Common questions about using P256K for Swift integration."
+                ) {
+                    faq
+                }
+
+                // Get Help section using existing components
+                Section {
+                    Div {
+                        H2("Need help? Let us help you get started")
+                            .fontSize(.extraExtraLarge)
+                            .fontWeight(.bold)
+                            .textColor(.palette(.gray, darkness: 900))
+                            .margin(.bottom, 24)
+
+                        CTAButtonView(button: CTAButton(
+                            text: "Contact us →",
+                            href: "mailto:hello@21.dev",
+                            style: .primary
+                        ))
+                    }
+                    .display(.flex)
+                    .flexDirection(.y)
+                    .flexDirection(.x, condition: .startingAt(.medium))
+                    .alignItems(.center)
+                    .justifyContent(.between, condition: .startingAt(.medium))
+                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 24, condition: .startingAt(.small))
+                    .padding(.horizontal, 32, condition: .startingAt(.large))
+                    .frame(maxWidth: .fourXLarge)
+                    .margin(.horizontal, .auto)
+                }
+                .padding(.vertical, 64)
+                .background(.palette(.orange, darkness: 50))
             }
-            .padding(.vertical, 64)
-            .background(.palette(.orange, darkness: 50))
-            
-            SiteDefaults.footer
         }
     }
 }

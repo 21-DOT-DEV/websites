@@ -25,6 +25,8 @@ public struct IconGallery: View {
                 Link(url) {
                     iconContent(item)
                 }
+                .ariaLabel(item.title)
+                .focusRing()
             } else {
                 iconContent(item)
             }
@@ -34,6 +36,7 @@ public struct IconGallery: View {
     private func iconContent(_ item: ContentItem) -> some View {
         Div {
             item.icon
+                .decorative()
                 .cornerRadius(.extraExtraLarge)
         }
         .display(.flex)
@@ -50,6 +53,8 @@ public struct IconGallery: View {
                 iconItem(item)
             }
         }
-        .modifier(ClassModifier(add: "grid grid-cols-3 gap-8 md:grid-cols-4 lg:grid-cols-5"))
+        // gap-4 below sm: two 128px frames plus a 32px gap leave zero slack
+        // at 320px viewports (spec 010 FR-011).
+        .modifier(ClassModifier(add: "grid grid-cols-2 gap-4 sm:gap-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"))
     }
 }
