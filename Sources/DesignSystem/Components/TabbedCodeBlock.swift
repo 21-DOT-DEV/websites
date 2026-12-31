@@ -30,23 +30,8 @@ public struct TabbedCodeBlock: View {
         Div {
             Tabs(id: "code-hero", tabs: tabs.map { tab in
                 Tab(tab.title) {
-                    Section {
-                        Div {
-                            // Code content
-                            Preformatted {
-                                Code {
-                                    ForEach(tab.codeLines, id: \.text) { line in
-                                        CodeLineView(line: line)
-                                    }
-                                }
-                            }
-                            .modifier(ClassModifier(add: "flex-1 overflow-x-auto"))
-                        }
-                        .display(.flex)
-                        .alignItems(.start)
-                        .modifier(ClassModifier(add: "gap-4"))
-                    }
-                    .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
+                    CodeBlock(lines: tab.codeLines, label: "\(tab.title) code sample")
+                        .margin(.top, 16) // mt-4
                 }
             }, label: "Code examples")
         }

@@ -24,13 +24,16 @@ public struct BasePage: View {
     let favicon: FaviconConfig?
     let openGraph: OpenGraphConfig?
     let alternateMarkdownURL: URL?
+    let scripts: [URL]
     let bodyContent: any View
-    
+
     /// Creates a base page with the specified title and custom body content.
     /// - Parameters:
     ///   - title: The page title to display in the browser tab
     ///   - stylesheet: CSS file path (defaults to "/static/style.css")
     ///   - schemas: Array of Schema objects for JSON-LD structured data (uses @graph approach)
+    ///   - scripts: Same-origin script URLs emitted as deferred `<script>` tags
+    ///     in `<head>` — pass only on pages whose content needs them (spec 011 FR-008).
     ///   - bodyContent: The page body content
     public init<Content: View>(
         title: String,
@@ -44,6 +47,7 @@ public struct BasePage: View {
         openGraph: OpenGraphConfig? = nil,
         llmsTxtURL: URL? = nil,
         alternateMarkdownURL: URL? = nil,
+        scripts: [URL] = [],
         @ViewBuilder bodyContent: () -> Content
     ) {
         self.title = title
@@ -57,9 +61,10 @@ public struct BasePage: View {
         self.openGraph = openGraph
         self.llmsTxtURL = llmsTxtURL
         self.alternateMarkdownURL = alternateMarkdownURL
+        self.scripts = scripts
         self.bodyContent = bodyContent()
     }
-    
+
     /// Creates a base page with default placeholder content.
     /// - Parameters:
     ///   - title: The page title to display in the browser tab
@@ -77,6 +82,7 @@ public struct BasePage: View {
         openGraph: OpenGraphConfig? = nil,
         llmsTxtURL: URL? = nil,
         alternateMarkdownURL: URL? = nil,
+        scripts: [URL] = [],
         text: String = "Initial Website"
     ) {
         self.title = title
@@ -90,6 +96,7 @@ public struct BasePage: View {
         self.openGraph = openGraph
         self.llmsTxtURL = llmsTxtURL
         self.alternateMarkdownURL = alternateMarkdownURL
+        self.scripts = scripts
         self.bodyContent = PlaceholderView(text: text)
     }
     
@@ -181,6 +188,9 @@ public struct BasePage: View {
                 if let json = structuredDataJSON {
                     Script(json)
                         .modifier(AttributeModifier("type", value: "application/ld+json"))
+                }
+                ForEach(scripts, id: \.absoluteString) { url in
+                    Script(url, executionMode: .defer)
                 }
             }
             Body {

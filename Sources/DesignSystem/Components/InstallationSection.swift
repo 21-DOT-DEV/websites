@@ -49,20 +49,8 @@ public struct InstallationSection: View {
     private static func buildTabs(from options: [InstallationOption]) -> Tabs {
         return Tabs(id: "install", tabs: options.map { option in
             Tab(option.title) {
-                // Code snippet container
-                Div {
-                    Code(option.codeSnippet)
-                        .textColor(.palette(.gray, darkness: 900))
-                        .fontDesign(.monospaced)
-                        .modifier(ClassModifier(add: "flex-1"))
-                }
-                .display(.flex)
-                .alignItems(.center)
-                .modifier(ClassModifier(add: "gap-4"))
-                .background(.palette(.gray, darkness: 50))
-                .padding(.all, 16)
-                .fontSize(.small)
-                .modifier(ClassModifier(add: "rounded-lg border border-gray-200 relative overflow-x-auto"))
+                // Code snippet panel
+                CodeBlock(command: option.codeSnippet, label: "\(option.title) install snippet")
 
                 // Optional instructions
                 if let instructions = option.instructions {
