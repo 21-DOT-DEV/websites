@@ -341,7 +341,8 @@ struct P256KPage {
                 title: pageTitle,
                 url: pageURL
             ),
-            llmsTxtURL: SiteIdentity.llmsTxtURL
+            llmsTxtURL: SiteIdentity.llmsTxtURL,
+            scripts: [SiteDefaults.copyScriptURL]
         ) {
             SiteChrome(currentPath: "/packages/p256k/") {
                 codeHeroSection

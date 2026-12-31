@@ -388,6 +388,30 @@ struct BasePageTests {
         #expect(!html.contains("twitter:card"))
     }
     
+    @Test("BasePage emits each script URL as a deferred script tag")
+    func testBasePageScriptsDeferred() throws {
+        let page = BasePage(
+            title: "Scripted Page",
+            scripts: [URL(string: "/assets/copy.js")!, URL(string: "/assets/other.js")!]
+        ) {
+            Text("Content")
+        }
+        let html = try TestUtils.renderHTML(page)
+
+        #expect(html.contains("<script src=\"/assets/copy.js\" defer>"))
+        #expect(html.contains("<script src=\"/assets/other.js\" defer>"))
+    }
+
+    @Test("BasePage omits script tags when scripts is empty")
+    func testBasePageNoScripts() throws {
+        let page = BasePage(title: "No Scripts") {
+            Text("Content")
+        }
+        let html = try TestUtils.renderHTML(page)
+
+        #expect(!html.contains("<script src="))
+    }
+
     @Test("BasePage complete HTML snapshot")
     func testBasePageSnapshot() throws {
         let page = BasePage(title: "Snapshot Test") {

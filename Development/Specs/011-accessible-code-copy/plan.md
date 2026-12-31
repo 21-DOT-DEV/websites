@@ -2,8 +2,8 @@
 feature: 011
 title: Accessible code samples and copy progression
 phase: 5 · Content & Accessibility
-status: Planned
-updated: 2026-12-06
+status: In Progress
+updated: 2026-12-30
 adrs: [0002, 0007]
 ---
 
@@ -18,28 +18,50 @@ selectable and no dead button appears. Requirements: [spec.md](spec.md).
 
 ## Approach
 
-1. Replace the three inline-event copy implementations with one reusable
-   progressive-enhancement component. The static HTML carries a hidden,
-   named `type="button"` control plus an empty `role="status"` region and a
-   safely encoded copy payload (FR-001, FR-002).
-2. Apply the approved narrow exception: exactly one small shared same-site
-   deferred script serves all copy controls on a page. Serve it from the
-   intended new location `Resources/21-dev/assets/copy.js` — a directory
-   the generator verifiably copies — never the excluded `static/` directory.
-   The production CSP remains unchanged and no framework, third-party origin,
-   inline handler, or runtime dependency is added (FR-003).
-3. Consolidate the duplicated code panels into one code-block renderer that
-   emits `<pre><code>` with exact whitespace, real line breaks, escaped
-   segments, whole-word highlighting, horizontal overflow inside the panel,
-   a stable copy control, and keyboard-focusable scroll region (FR-004,
-   FR-005, FR-006).
-4. Load the script only on pages that render copy controls. In the initial
-   increment this is the P256K page; other pages continue to load no script
-   (FR-008).
-5. Document any remaining `RawHTML` use per ADR 0002. If the renderer cannot
-   preserve whitespace through structured Slipstream at the pinned revision,
-   the exception is allowed only for escaped generated markup and must cite
-   the upstream renderer-fidelity handoff.
+Spec 010 already removed the three inline-`onclick` copy implementations, so
+this feature adds working controls rather than replacing them.
+
+1. One reusable `CodeBlock` component (`Sources/DesignSystem/Components/`)
+   renders every code panel as `<pre><code>` with a hidden copy strip — an
+   empty `role="status"` region plus a `type="button"` control marked
+   `data-copy-button`, all inside a class-free `hidden` wrapper so nothing
+   shows or takes focus without JavaScript (FR-001, FR-002). A closed
+   two-case `Appearance` enum owns panel behavior: `.sample` is the dark
+   syntax-highlighted panel (horizontal scroll; the `<pre>` is a named,
+   keyboard-focusable `role="region"` with a high-contrast ring), and
+   `.command` is the light install-command panel (`white-space: pre-wrap` +
+   `overflow-wrap: anywhere`, no scroll-region semantics) (FR-004, FR-005,
+   FR-006).
+2. Copying reads the `<code>` element's `textContent` at click time — the
+   "copy payload" defined in spec 011 — so the clipboard text is
+   byte-identical to the visible sample by construction, including inside
+   `display:none` tab panels (FR-006, FR-007).
+3. Exactly one small same-origin deferred script,
+   `Resources/21-dev/assets/copy.js` (a directory the generator verifiably
+   copies — never the excluded `static/`), serves all controls on a page.
+   Pages opt in through a new `BasePage(scripts:)` parameter; the path lives
+   in `Sources/21-dev/Shared/SiteDefaults.swift` as
+   `SiteDefaults.copyScriptURL`, and only the P256K page passes it this
+   increment (FR-003, FR-008). The production CSP is unchanged; no
+   framework, third-party origin, inline handler, or runtime dependency is
+   added. The hero sponsor row also gains `flex-wrap` — its minimum width
+   (~322px) overflows the 288px column at a 320px viewport, which SC-002's
+   page-width criterion covers (a page-level outcome, not a code-panel
+   concern).
+4. Syntax highlighting is whole-word (a highlight's text must not be
+   bordered by identifier characters) and lossless: highlights are placed
+   greedily left to right so a word first seen inside an already-claimed
+   span cannot fix a later match's position, emitted text always comes from
+   the matched slice of the source line (canonical-equivalent needles emit
+   the author's bytes, not the needle's), and unmatched or overlapping
+   highlights degrade to the base style (FR-007).
+5. ADR 0002 `RawHTML` exception, justified in code: the pinned Slipstream
+   serializer collapses whitespace inside inline elements — verified
+   empirically — so structured spans cannot preserve indentation, repeated
+   spaces, tabs, or blank lines inside `<pre>`. `.sample` content is
+   therefore emitted by `CodeSampleHTML` as escaped generated markup; the
+   `.command` appearance stays fully structured. See
+   `Development/Handoffs/slipstream/renderer-text-fidelity.md`.
 
 ## Verification
 
@@ -47,7 +69,7 @@ selectable and no dead button appears. Requirements: [spec.md](spec.md).
 - `nocorrect swift test --filter DesignSystemTests`
 - `nocorrect swift test --filter IntegrationTests`
 - `nocorrect swift run 21-dev`
-- `swift package --disable-sandbox tailwindcss --input Resources/21-dev/static/style.input.css --output Websites/21-dev/static/style.css --config Resources/21-dev/tailwind.config.cjs`
+- `nocorrect swift package --disable-sandbox tailwindcss --input Resources/21-dev/static/style.input.css --output Websites/21-dev/static/style.css --config Resources/21-dev/tailwind.config.cjs`
 - `test -f Websites/21-dev/assets/copy.js`; measure its raw/compressed
   size and execution time against the SC-004 budget, and verify pages
   without copy controls emit no script reference (FR-008, SC-004)
@@ -59,19 +81,21 @@ selectable and no dead button appears. Requirements: [spec.md](spec.md).
 
 ## Test summary
 
-Adds tests for hidden/named buttons, status-region presence, hostile payload
-escaping, exact plain-text extraction, whitespace preservation, whole-word
-highlighting, horizontal scrolling/focus markup, consumer migration, and
-absence of inline handlers. Planned delta: approximately +18 tests.
+Adds `CodeBlockTests` (19 tests: panel structure for both appearances,
+hidden-control contract, accessible name, `pre>code` validity, whitespace/
+Unicode round-trip, whole-word ordering/underscore/hostile-text
+highlighting, duplicate-word and in-string placement, canonical-encoding
+fidelity, command whitespace, copy-payload fidelity) and `CodeCopyTests`
+(6 tests: controls⟺script sweep in both directions, deferred same-origin
+reference, P256K panel counts, `pre` validity, per-control hidden
+invariants, `copy.js` size and contract), plus 2 `BasePage`
+script-parameter tests. Delta: +27 tests.
 
 ## Tasks
 
-- [ ] Owner: implementation agent — implement FR-001 through FR-008. Exit:
-  all Verification commands pass and browser evidence covers both success
-  and refusal states.
-- [ ] Owner: maintainer — run a real-browser paste check on the deployed
-  preview. Exit: pasted clipboard content matches expected text byte-for-byte.
-
+- [ ] Owner: maintainer — re-measure P256K layout shift after deploy.
+  Exit: CLS ≤ 0.1 on mobile and desktop; otherwise reserve the strip's
+  space with a `@media (scripting: enabled)` rule.
 ## Stop rules and rollback
 
 Stop and remove copy controls instead if the owner withdraws the script

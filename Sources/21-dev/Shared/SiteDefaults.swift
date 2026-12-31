@@ -15,6 +15,11 @@ public struct SiteDefaults {
     
     /// Favicon configuration with cache-busting version string
     public static let faviconConfig = FaviconConfig(version: "20260413", appTitle: SiteIdentity.name, themeColor: "#ffffff")
+
+    /// Deferred copy-to-clipboard script emitted only on pages that render
+    /// `CodeBlock` copy controls (spec 011 FR-008). Served from
+    /// `Resources/21-dev/assets/` → `Websites/21-dev/assets/`.
+    public static let copyScriptURL = URL(string: "/assets/copy.js")!
     
     /// Absolute URL of the default Open Graph share image.
     private static let ogImageURL = "\(SiteIdentity.url)images/og-image.png"

@@ -2,8 +2,8 @@
 feature: 010
 title: Accessible site chrome and interaction baseline
 phase: 5 · Content & Accessibility
-status: In Progress
-updated: 2026-12-29
+status: Implemented
+updated: 2026-12-30
 adrs: [0002, 0007]
 ---
 
@@ -99,15 +99,6 @@ inline-link scheme validation and escaping, and a generated-output sweep
 covering landmarks, skip-link order, `aria-current` placement, zero
 `target="_blank"`, heading order, and sentence-link whitespace. Planned
 delta: approximately +20 tests.
-
-## Tasks
-
-- [ ] Owner: implementation agent — land FR-001 through FR-012 with tests.
-  Exit: all Verification commands pass and the browser matrix is recorded in
-  the PR.
-- [ ] Owner: maintainer — perform or delegate a VoiceOver pass on Safari.
-  Exit: menu, skip link, breadcrumbs/navigation landmarks, icon links, and
-  inline links are understandable; defects become blocking follow-up tasks.
 
 ## Stop rules and rollback
 

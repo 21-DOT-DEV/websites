@@ -83,23 +83,8 @@ public struct CodeHeroSection: View {
     private static func buildTabs(from tabbedBlock: TabbedCodeBlock) -> Tabs {
         return Tabs(id: "code-hero", tabs: tabbedBlock.tabs.map { tab in
             Tab(tab.title) {
-                Section {
-                    Div {
-                        // Code content
-                        Preformatted {
-                            Code {
-                                ForEach(tab.codeLines, id: \.text) { line in
-                                    CodeLineView(line: line)
-                                }
-                            }
-                        }
-                        .modifier(ClassModifier(add: "flex-1 overflow-x-auto"))
-                    }
-                    .display(.flex)
-                    .alignItems(.start)
-                    .modifier(ClassModifier(add: "gap-4"))
-                    .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
-                }
+                CodeBlock(lines: tab.codeLines, label: "\(tab.title) code sample")
+                    .margin(.top, 16) // mt-4
             }
         }, label: "Code examples")
     }
@@ -289,6 +274,9 @@ public struct CodeHeroSection: View {
                             }
                             .display(.flex)
                             .alignItems(.center)
+                            // TODO: Missing Slipstream API - using ClassModifier for flex-wrap
+                            // (sponsor row overflows a 320px viewport without it — spec 011 SC-002)
+                            .modifier(ClassModifier(add: "flex-wrap"))
                             .margin(.bottom, 32) // mb-8
                         } else if !sponsorLogos.isEmpty {
                             // Show just logos
@@ -326,7 +314,7 @@ public struct CodeHeroSection: View {
                     // Right column - Code block
                     switch codeBlock {
                     case .simple(let lines):
-                        CodeBlockDisplay(lines: lines)
+                        CodeBlock(lines: lines, label: "\(title) code sample")
                     case .tabbed:
                         // Use stored tabs with wrapper for styling consistency
                         if let tabs = tabs {
@@ -347,130 +335,5 @@ public struct CodeHeroSection: View {
             .padding(.horizontal, 32, condition: .startingAt(.large)) // lg:px-8
         }
         .padding(.vertical, 80) // py-20
-    }
-}
-
-/// A code block display component for syntax-highlighted code samples.
-/// 
-/// Renders code lines with proper syntax highlighting in a dark theme container.
-/// Supports different text styles for comments, keywords, types, variables, etc.
-private struct CodeBlockDisplay: View {
-    let lines: [CodeLine]
-    
-    init(lines: [CodeLine]) {
-        self.lines = lines
-    }
-    
-    var body: some View {
-        Div {
-            // Render each code line
-            ForEach(lines, id: \.text) { line in
-                CodeLineView(line: line)
-            }
-        }
-        .background(.palette(.gray, darkness: 900)) // bg-gray-900
-        .padding(.all, 24) // p-6
-        .fontSize(.small) // text-sm
-        .fontDesign(.monospaced) // font-mono
-        .textColor(.palette(.green, darkness: 400)) // text-green-400 (default)
-        .cornerRadius(.large)
-        .overflow(.auto, axis: .x)
-    }
-}
-
-/// A single line of code with syntax highlighting.
-/// 
-/// Supports different text styles and inline highlights for syntax elements.
-public struct CodeLineView: View {
-    public let line: CodeLine
-    
-    public init(line: CodeLine) {
-        self.line = line
-    }
-    
-    public var body: some View {
-        if line.text.isEmpty {
-            // Empty lines render as simple line breaks using Slipstream Linebreak API
-            Linebreak()
-        } else {
-            // Each code line is a paragraph element (following working example pattern)
-            Paragraph {
-                if line.highlights.isEmpty {
-                    // Simple line without highlights using Slipstream Span API
-                    Span(line.text)
-                        .modifier(ClassModifier(add: line.style.cssClass))
-                } else {
-                    // Line with syntax highlighting using span elements
-                    SyntaxHighlightedText(text: line.text, highlights: line.highlights, baseStyle: line.style)
-                }
-            }
-            .margin(.all, 0) // Remove default paragraph margins
-        }
-    }
-}
-
-/// A text component that renders syntax highlighting for code.
-/// 
-/// Processes a text string and applies different color styles to highlighted portions.
-private struct SyntaxHighlightedText: View {
-    let text: String
-    let highlights: [CodeHighlight]
-    let baseStyle: CodeLineStyle
-    
-    init(text: String, highlights: [CodeHighlight], baseStyle: CodeLineStyle) {
-        self.text = text
-        self.highlights = highlights
-        self.baseStyle = baseStyle
-    }
-    
-    var body: some View {
-        // Build HTML with span elements for syntax highlighting
-        buildHighlightedHTML()
-    }
-    
-    // RawHTML justified: the number of styled <span> spans is data-driven
-    // (one per highlight range), which ViewBuilder composition cannot
-    // express. Text is HTML-escaped before emission.
-    private func buildHighlightedHTML() -> some View {
-        var html = ""
-        var currentIndex = text.startIndex
-        
-        // Sort highlights by position to process them in order
-        let sortedHighlights = highlights.sorted { text.range(of: $0.text)?.lowerBound ?? text.endIndex < text.range(of: $1.text)?.lowerBound ?? text.endIndex }
-        
-        for highlight in sortedHighlights {
-            if let range = text.range(of: highlight.text, range: currentIndex..<text.endIndex) {
-                // Add text before highlight with base style
-                if currentIndex < range.lowerBound {
-                    let beforeText = String(text[currentIndex..<range.lowerBound])
-                    if !beforeText.isEmpty {
-                        html += "<span class=\"\(baseStyle.cssClass)\">\(escapeHTML(beforeText))</span>"
-                    }
-                }
-                
-                // Add highlighted text
-                html += "<span class=\"\(highlight.style.cssClass)\">\(escapeHTML(highlight.text))</span>"
-                currentIndex = range.upperBound
-            }
-        }
-        
-        // Add remaining text with base style
-        if currentIndex < text.endIndex {
-            let remainingText = String(text[currentIndex..<text.endIndex])
-            if !remainingText.isEmpty {
-                html += "<span class=\"\(baseStyle.cssClass)\">\(escapeHTML(remainingText))</span>"
-            }
-        }
-        
-        return RawHTML(html)
-    }
-    
-    /// Escapes text for safe emission inside the generated HTML.
-    private func escapeHTML(_ string: String) -> String {
-        string
-            .replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
     }
 }

@@ -138,8 +138,8 @@ internal: layout migration → upstream `sm:` adoption → compact-gutter slice.
   `backlog.md`; the credentialed baseline itself is recorded (Implemented).
 - 016: editorial claims review, apps/organizations evidence ledger,
   VoiceOver/Safari, and real paste checks before public release.
-- 010/011: VoiceOver/Safari and real paste validation at their documented
-  gates.
+- 011: post-deploy CLS re-measure at its documented gate (paste check,
+  page-width, and VoiceOver/Safari passed 2026-12-30; 010 is Implemented).
 - 014/015: visual-diff approval; 015 additionally requires the upstream `sm:`
   confirmation after layout migration.
 - 008: OpenPGP key publication and signing remain deferred backlog work.

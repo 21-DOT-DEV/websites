@@ -15,10 +15,11 @@ that enhancement no dead control appears.
 
 A developer visiting the P256K page reads a sample. On a phone, long lines
 remain reachable by horizontal scrolling inside the panel; the page itself
-does not widen. Keyboard users tab into the code, scroll with arrow keys,
-then reach Copy. If clipboard access works, a status message says Copied;
-if refused, the message explains manual selection. With JavaScript disabled
-there is no Copy button, but the sample is still visible and selectable.
+does not widen. Keyboard users tab to the Copy control, then into the
+scrollable code where arrow keys pan long lines. If clipboard access works,
+a status message says Copied; if refused, the message explains manual
+selection. With JavaScript disabled there is no Copy button, but the sample
+is still visible and selectable.
 
 **Independent test:** generate the current P256K page and run the black-box
 browser matrix. This spec does not require the redesigned page in spec 016
@@ -51,8 +52,8 @@ or any design-system migration beyond the code/copy implementation itself.
    source except that Windows line endings normalize to `\n` — covers FR-006.
 4. **Given** a 340px-wide sample at a 320px viewport, **when** keyboard
    focus enters the scroll region and Right is pressed repeatedly, **then**
-   the end becomes visible and the next Tab reaches Copy inside the viewport
-   — covers FR-004, FR-005.
+   the end becomes visible and the Copy control stays fully inside the
+   viewport — covers FR-004, FR-005.
 5. **Given** clipboard permission denied, **when** Copy is activated,
    **then** the status region reports failure without moving focus — covers
    FR-002.
@@ -81,9 +82,10 @@ or any design-system migration beyond the code/copy implementation itself.
   the file is authoritative if they differ). No
   CSP, third-party origin, inline script, framework, or runtime dependency is
   added.
-- **FR-004** Wide code scrolls horizontally inside its panel. The scrolling
-  region is keyboard focusable, named as a region for the sample, and shows
-  a high-contrast focus ring on the dark panel.
+- **FR-004** Wide code samples scroll horizontally inside their panel; the
+  one-line install command wraps instead, per FR-006. Each scrolling region
+  is keyboard focusable, named as a region for the sample, and shows a
+  high-contrast focus ring on the dark panel.
 - **FR-005** The copy control remains visible and inside the viewport at
   both 320px and 375px; it does not scroll away with long code or push the
   page wider.
@@ -91,7 +93,10 @@ or any design-system migration beyond the code/copy implementation itself.
   visible text and copy payload preserve the authored sample exactly,
   including leading indentation, repeated spaces, tabs, blank lines, and
   real line breaks. The one-line install command may display with CSS-drawn
-  visual breaks only if selection/copy remains one physical line.
+  visual breaks only if selection/copy remains one physical line. The copy
+  payload is the plain text of the sample's `<code>` element — what a
+  browser's `textContent` returns, with no trailing newline added by the
+  control.
 - **FR-007** Syntax highlighting matches whole words rather than substrings,
   escapes all hostile text, reconstructs the source losslessly, and does not
   change the extracted plain text.
