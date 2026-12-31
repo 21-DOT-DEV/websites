@@ -68,13 +68,12 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   appears that edge analytics can't answer. Demoted from Phase 7 Feature 1
   when analytics was rescoped to server-side edge collection (2026-11-05);
   see `phase-7-advanced-features-and-analytics.md`.
-- **21.dev asset hashing → `immutable` caching** — extend the `?v=`
-  cache-busting pattern (already used for favicons) to `style.css`, images,
-  and SVG, then flip `/static/*` `/assets/*` `/images/*` to `immutable`.
-  `_headers.prod`'s own comment marks this "daily caching until filenames
-  are hashed"; the spec must also reconcile `BasePage`'s absolute
-  `/static/style.css` default with the repository's relative-stylesheet
-  rule. Now-tier item, see `README.md` Priority Tiers Now 6.
+- **21.dev asset hashing → `immutable` caching** — **Superseded by
+  `Specs/017` (Now 5)** for `assets/`: `?v=` query strings 301 to the plain
+  URL on 21.dev, so the spec fingerprints filenames instead of extending
+  query busting. Still open from the original item: `style.css`, `images/`,
+  and SVG hashing, which 017 lists as non-goals pending the ADR 0003
+  relative-stylesheet reconciliation and Slipstream ordering.
 - **PGP-sign `security.txt`** (left over from `Specs/008-security-txt`):
   clearsign both site copies with a published, verifiable 21.dev OpenPGP key
   and add an `Encryption:` field pointing at it. Unsigned ships now — RFC 9116
@@ -102,6 +101,20 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   `PR_BODY` in repository settings makes the reviewed body the default merge
   text, still editable at each merge. The pull-request description guide
   imposes no permanent-record writing duties either way.
+- **`@testable` policy reconciliation** (deferred from `Specs/011`): ADR
+  0007 forbids `@testable` outright, but `CodeCopyTests` legitimately needs
+  it for page internals (`SiteRoutes`, route structure). The intended
+  resolution is a new ADR superseding 0007 — "public API by default;
+  `@testable` only when a test names an internal symbol, with a comment
+  saying which" — plus matching updates to `Tests/TestUtils/AGENTS.md`,
+  `.jury/policy.toml` (two rules),
+  `Development/Workflows/43-component-full-cycle.md`, and
+  `Specs/004-utilities-cli/quickstart.md` (its SC-001 check *requires*
+  `@testable import UtilLib` — it encodes the practice ADR 0007 forbids,
+  the reverse of a ban assertion). Then remove the `@testable` imports
+  that a compiler pass verified unnecessary — 59 test files carry one
+  today; roughly 41 may not need it. Do the removals compiler-verified on
+  the then-current tree.
 
 ## Unphased ideas (industry-practice survey)
 

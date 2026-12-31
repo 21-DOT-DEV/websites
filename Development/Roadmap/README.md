@@ -1,7 +1,7 @@
 # Product Roadmap
 
-**Version:** v1.5.1\
-**Last Updated:** 2026-12-29
+**Version:** v1.5.3\
+**Last Updated:** 2026-12-31
 
 ## Vision & Goals
 
@@ -60,16 +60,15 @@ than a commitment.
 | Tier | Work item (ordered within tier) | Confidence | Evidence / dependency check |
 |---|---|---|---|
 | **Now 1** | `Specs/013` — deterministic content facts and structured-data consistency | High | Explicitly independent in `Specs/013-content-facts-consistency/spec.md` (“No other feature spec must land first”); measured duplication/drift is mapped in `Research/p256k-design-library-decomposition.md` (CalendarDate, PackageFacts, FAQ feed, BreadcrumbTrail rows). |
-| **Now 2** | `Specs/010` — accessible site chrome and interaction baseline | High | Explicitly independent in `Specs/010-accessible-site-chrome/spec.md`; measured defects are mapped in the decomposition matrix (navigation, icon naming, landmarks/skip link, reduced motion, inline/external links, overflow). |
-| **Now 3** | `Specs/011` — accessible code samples and copy progression | High | Explicitly independent in `Specs/011-accessible-code-copy/spec.md`; its shared implementation is the reusable input `Specs/016` may consume, but 016 is not blocked by it. |
-| **Now 4** | `Specs/016` — P256K package-page structural conversion | High | Explicitly independent in `Specs/016-p256k-package-page/spec.md`; 010/011/013 are reuse/consolidation inputs, not prerequisites. Editorial, evidence-ledger, VoiceOver, and paste gates are maintainer items below, not agent blockers. |
-| **Now 5** | `Specs/012` — generated-output audit, **report-only implementation only** | High | Tooling is explicitly independent in `Specs/012-generated-output-audits/spec.md`; blocking activation is not part of this Now item because it requires zero findings after 010+011+016. |
-| **Now 6** | 21.dev asset hashing → `immutable` caching | Medium | `Resources/21-dev/_headers.prod` marks `/static/*`, `/assets/*`, and `/images/*` as “daily caching until filenames are hashed”; `BasePage` still defaults to unversioned `/static/style.css`, which the spec must also reconcile with the repository's relative-stylesheet rule. Requires a new spec before implementation. |
-| **Now 7** | AI/GEO readiness verification | Medium | `util agent-directive audit` is already registered in `Sources/util/Util.swift` and run by `generate-docc.yml`; Phase 3 F11 defines the remaining verification extension. Cloudflare AI Crawl Control review is maintainer-gated. |
-| **Now 8** | Performance budgets (`util build verify` scope) | Medium | The input dependency is satisfied: the first live baseline is recorded in `Specs/009-cwv-baseline/baseline.json` (Implemented), and `Specs/009-cwv-baseline/plan.md` makes those artifacts the input to the follow-on budget file. Requires a new spec before implementation. |
+| **Now 2** | `Specs/011` — accessible code samples and copy progression | High | Explicitly independent in `Specs/011-accessible-code-copy/spec.md`; its shared implementation is the reusable input `Specs/016` may consume, but 016 is not blocked by it. |
+| **Now 3** | `Specs/016` — P256K package-page structural conversion | High | Explicitly independent in `Specs/016-p256k-package-page/spec.md`; 011/013 are reuse/consolidation inputs, not prerequisites. Editorial, evidence-ledger, VoiceOver, and paste gates are maintainer items below, not agent blockers. |
+| **Now 4** | `Specs/012` — generated-output audit, **report-only implementation only** | High | Tooling is explicitly independent in `Specs/012-generated-output-audits/spec.md`; blocking activation is not part of this Now item because it requires zero findings after 011+016. |
+| **Now 5** | `Specs/017` — content-hashed asset filenames (`assets/` pilot on `copy.js`) | Medium | `Resources/21-dev/_headers.prod` marks `/static/*`, `/assets/*`, and `/images/*` as “daily caching until filenames are hashed”; the spec fingerprints `assets/` only — `style.css`, `images/`, and `svg/` stay out of scope pending Slipstream ordering and the ADR 0003 relative-stylesheet reconciliation. |
+| **Now 6** | AI/GEO readiness verification | Medium | `util agent-directive audit` is already registered in `Sources/util/Util.swift` and run by `generate-docc.yml`; Phase 3 F11 defines the remaining verification extension. Cloudflare AI Crawl Control review is maintainer-gated. |
+| **Now 7** | Performance budgets (`util build verify` scope) | Medium | The input dependency is satisfied: the first live baseline is recorded in `Specs/009-cwv-baseline/baseline.json` (Implemented), and `Specs/009-cwv-baseline/plan.md` makes those artifacts the input to the follow-on budget file. Requires a new spec before implementation. |
 | **Next 1** | `Specs/014` — color tokens and contrast remediation | High | Explicitly independent in `Specs/014-color-contrast-tokens/spec.md`; hard downstream edge: 012’s contrast gate activates only after this migration. Maintainer visual approval is a gate, not an implementation blocker. |
 | **Next 2** | `Specs/015` — behavior-preserving DesignSystem consolidation | Medium | `Specs/015-designsystem-consolidation/tasks.md` says no slice depends on incomplete feature specs; downstream demand is narrow (upstream `sm:` ordering and maintainability), so it follows the user-facing specs. |
-| **Next 3** | Core Web Vitals optimization | Medium | Contingent on budget thresholds derived from the recorded 009 baseline; the evidence-first measurement prerequisite in `Specs/009-cwv-baseline/plan.md` is satisfied — what remains is the budget file (Now 8). |
+| **Next 3** | Core Web Vitals optimization | Medium | Contingent on budget thresholds derived from the recorded 009 baseline; the evidence-first measurement prerequisite in `Specs/009-cwv-baseline/plan.md` is satisfied — what remains is the budget file (Now 7). |
 | **Next 4** | Privacy policy and legal pages | Medium | Phase 7 F2 must precede edge analytics because the policy must describe edge collection; content is maintainer/editorial-gated. |
 | **Next 5** | Server-side edge analytics | Medium | Phase 7 F1 depends on the privacy policy and Cloudflare dashboard access; no client beacon is permitted by the rescoped design. |
 | **Next 6** | WASM demo build pipeline | Medium | Phase 9 F1 is independent but needs a spec for the scoped toolchain exception, artifact layout, CI pinning, and CSP shape. |
@@ -103,8 +102,8 @@ cheap part); a feature that no longer earns its place gets demoted or marked
 Won't-Do in its phase file, not silently carried. When an item is picked up it
 gets a `Specs/NNN` plan before implementation. Completed work leaves the
 ordering table rather than being carried as pending: `Specs/006` and
-`Specs/008` are implemented, and `Specs/001`/`Specs/007` are now verified
-implemented as recorded in the change log.
+`Specs/008` are implemented, `Specs/001`/`Specs/007` are verified
+implemented, and `Specs/010` shipped in #104 (2026-12-30).
 
 ### Demand fingerprint for unimplemented specs
 
@@ -115,19 +114,19 @@ documented conditional consumer.
 
 | Spec | Hard unblocks | Soft downstream demand | Evidence |
 |---|---:|---:|---|
-| 010 — accessible chrome | 1 | 1 | Hard: 012 blocking activation requires 010+011+016. Soft: 016 may reuse shared components. The research matrix also notes shell/breadcrumb coordination, but research is outside the counted spec/phase corpus. |
 | 011 — code/copy | 1 | 1 | Hard: 012 blocking activation. Soft: 016 reuses the shared copy implementation when present. |
 | 012 — generated-output audit | 0 | 2 | Hard: none — report-only tooling is independent. Soft: 014 uses it as a verification oracle where available; 016 uses it when landed. |
 | 013 — facts/consistency | 0 | 1 | Hard: none — 016 may start page-local. Soft: 016 consolidates the typed facts source. |
 | 014 — color tokens | 1 | 1 | Hard: 012 contrast activation. Soft: Phase 6 dark-mode readiness. |
 | 015 — consolidation | 0 | 0 | Hard: none across specs or phase features. Its documented ordering constraint is internal/upstream only: layout migration → `sm:` adoption → compact gutter in `Specs/015-designsystem-consolidation/tasks.md`. |
 | 016 — P256K page | 1 | 1 | Hard: 012 blocking activation. Soft: Phase 9 links the future WASM demo from the package page. |
+| 017 — asset fingerprinting | 0 | 0 | Hard: none — post-generation `util` tooling is self-contained. Soft: none recorded. |
 
 The dependency DAG is acyclic. The only apparent mutual reference,
 013↔016, is explicitly ordering-independent rather than cyclic: whichever
 spec lands second consolidates the single typed facts model (`Specs/013`
 FR-002). Topological completion order for the gated work is: 009 → performance
-budgets → CWV optimization; 010/011/016 in any order → 012 structural
+budgets → CWV optimization; 011/016 in any order → 012 structural
 activation; 014 → 012 contrast activation. 015’s only ordering constraint is
 internal: layout migration → upstream `sm:` adoption → compact-gutter slice.
 
@@ -151,10 +150,10 @@ internal: layout migration → upstream `sm:` adoption → compact-gutter slice.
   Search Console mobile/CWV readings, analytics/privacy review, and required
   branch-protection changes.
 
-**Recommended implementation sequence for the next four specs:** 013 →
-010 → 011 → 016. Start 012’s report-only tooling in parallel if capacity
+**Recommended implementation sequence for the next three specs:** 013 →
+011 → 016. Start 012’s report-only tooling in parallel if capacity
 allows; it has no blocking dependency, but its activation remains
-sequenced after 010+011+016.
+sequenced after 011+016.
 
 **Audit provenance (rerunnable evidence):** implementation tests run locally
 on 2026-12-08 were `swift test --filter Vitals` (153 tests/17 suites),
@@ -208,7 +207,7 @@ so.
 1. Brand Assets → HTML `<head>` Hygiene (OG images needed) → Social Proof Metrics
 2. Phase 1 Cloudflare `_headers` baseline → Core Web Vitals Optimization; CSP & Security Headers shipped from the same configuration surface but do not gate measurement
 3. ~~[INVESTIGATE] DocC CSS/JS content-based hashes~~ — **Resolved 2026-11-04.** Confirmed: DocC emits content-hashed filenames for all `/css/*` and `/js/*` assets (verified in generated output). `_headers.prod` already caches them for 1 year (`max-age=31536000, immutable`).
-4. 21.dev asset hashing — extend the `?v=` cache-busting pattern (already used for favicons) to `style.css`, images, and SVG, then flip `/static/*` `/assets/*` `/images/*` to `immutable` (the `_headers.prod` comment marks this "daily caching until filenames are hashed" — it is the file's own deferred item)
+4. ~~21.dev asset hashing — extend the `?v=` cache-busting pattern~~ — **Superseded by `Specs/017` (Now 5):** `?v=` query strings 301 to the plain URL on 21.dev, so the spec fingerprints `assets/` filenames instead; `style.css`, `images/`, and `svg/` stay out of scope pending the ADR 0003 reconciliation
 5. ~~Specs/009 CWV baseline~~ — **Recorded 2026-12-29** (first live baseline committed; CrUX field data available for both origins) → Performance Budgets → Core Web Vitals optimization work
 6. Phase 1 Cloudflare `_redirects` baseline (independent)
 7. security.txt (independent)
@@ -255,7 +254,7 @@ so.
 - **Sitemap Infrastructure (Phase 1) → Utilities Library (Phase 2)** — completed infrastructure chain.
 - **Specs/006 → Specs/007** — completed: the link checker's `_redirects` parser shipped first and the verifier consumed it.
 - **Specs/009 → Performance Budgets (Phase 3 F8) → Core Web Vitals optimization (Phase 3 F3)** — measurement first; WASM artifact-size discipline consumes the budget surface.
-- **Specs/010 + 011 + 016 → Specs/012 blocking activation** — the audit implementation is independent, but activation is honest only after those structural findings are gone.
+- **Specs/011 + 016 → Specs/012 blocking activation** — the audit implementation is independent, but activation is honest only after those structural findings are gone.
 - **Specs/014 → Specs/012 contrast activation** — contrast remains report-only until measured token migration completes.
 - **Specs/013 ↔ Specs/016 is not a cycle** — whichever lands second consolidates the single typed facts model (Specs/013 FR-002).
 - **Token System Expansion (Phase 4) BLOCKS Dark Mode (Phase 6) and most of Phase 8** — 014 is the first evidence-backed slice, not the whole token system.
@@ -371,6 +370,8 @@ so.
 
 ## Change Log
 
+- v1.5.3 (2026-12-31): **Specs/011 merged as #105; 017 planning docs moved to their own branch.** The accessible-code-copy implementation shipped (`e6d03e7`); the spec stays In Progress and in the Now tier on its maintainer CLS gate. The asset-fingerprinting planning docs left the 011 branch for `017-ASSET-FINGERPRINTING`, cut from `main` after the merge. — **PATCH** (factual status update, no feature changes)
+- v1.5.2 (2026-12-30): **Specs/010 Implemented — accessible site chrome shipped in #104.** Item removed from the Now tier and the remaining rows renumbered; `Specs/017` enters Now 5 as the asset-fingerprinting pilot (content-hashed `assets/` filenames on `copy.js`, `immutable` caching conditional on production gates). Spec-011's branch also carries the 017 planning docs (later moved to their own branch — see v1.5.3). 012's blocking-activation gate narrows to 011+016. — **PATCH** (factual status update, no feature changes)
 - v1.5.1 (2026-12-29): **Specs/009 Implemented — first credentialed CWV baseline recorded.** The live run measured 14 pages across both origins with spaced PSI analyses, Observatory lab data, and — contrary to the design premise — available CrUX field data for both origins; edge TTFB is recorded `unavailable` (the free plan does not expose the percentile fields) with a recorded gap. Item removed from the Now tier and the remaining rows renumbered; performance budgets (Now 8) are the unblocked downstream consumer. — **PATCH** (factual status update, no feature changes)
 - v1.5.0 (2026-12-08): **Evidence-audited re-tiering; specs 010–016 enter the ordering.** Audited the spec index, phase files, tier table, source tree, tests, workflow wiring, git activity, and unchecked tasks. Closed two contradicted In Progress specs: 001 is Implemented (the `development-docs` pull_request run 41876056614 and push run 41894321928 went green on 2026-11-04; ongoing AGENTS.md observation is standing maintenance in `Development/AGENTS.md`) and 007 is Implemented (preview runs 43692520121/43692520122 verified 3 and 15 redirect rules in about 14 and 16 seconds). Confirmed 006/008 as implemented and removed their stale pending presence from Now; 008's intake question is closed by GitHub's enabled private-vulnerability-reporting endpoint and both files pass independent RFC 9116 validation, with only optional PGP signing left in backlog. Corrected Phase 3 F9 to Completed for the shipped internal-link gate while external-link scanning remains in backlog, and made legacy unattributed CWV/budget targets baseline-relative rather than inventing precision. Verified 009 as genuinely In Progress — 153 Vitals tests pass, but `VitalsCommand` is still unregistered and agent slices T010–T016 remain unchecked; T017's roadmap/backlog pointer annotations are now complete — and confirmed 010–016 as Planned because their contract-specific implementation work has not landed. Rebuilt the tiers around verified dependencies and downstream demand: 009 → 013 → 010 → 011 → 016 is the recommended five-spec sequence, with 012 report-only tooling allowed in parallel and activation gated on 010+011+016; 014 gates only contrast activation, and 015 drops behind user-facing work. Maintainer-only editorial, accessibility, credential, dashboard, and legal gates are separated from agent-executable implementation. — **MINOR** (substantial reprioritization; seven planned specs enter the tiers for the first time, plus factual status corrections)
 - v1.4.1 (2026-11-14): **Phase 2 Completed.** `util redirects verify` shipped and `deploy-cloudflare.yml` migrated off the hardcoded curl list (Specs/007 T008), completing Feature 2 (Workflow Migration to Utilities CLI) — all four Phase 2 features are now done, with Feature 2's live preview-deploy checkpoint (Specs/007 SC-003) still open on the maintainer. Item removed from the Now tier and Candidates; Phase 2 status flipped to Completed. — **PATCH** (factual status update, no feature changes)
@@ -396,9 +397,10 @@ Unphased ideas live in `backlog.md`.
 
 Candidates, in tier order (see Priority Tiers above):
 
-- **Now specs:** 013 → 010 → 011 → 016; 012 report-only tooling may run in
-  parallel. Now platform items are 21.dev asset hashing, AI/GEO readiness
-  verification, and performance budgets on the recorded 009 baseline.
+- **Now specs:** 013 → 011 → 016; 012 report-only tooling may run in
+  parallel. Now platform items are `Specs/017` asset fingerprinting
+  (piloted on `copy.js`), AI/GEO readiness verification, and performance
+  budgets on the recorded 009 baseline.
 - **Next:** 014 and 015; CWV optimization after the baseline and budgets;
   privacy policy → server-side edge analytics; WASM pipeline → P256K demo;
   the scoped quick infrastructure items in the Next rows above.

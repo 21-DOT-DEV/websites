@@ -43,4 +43,5 @@ between the markers is rewritten, not edited by hand.
 | 014 | Color tokens and contrast remediation | 4 · DesignSystem Foundation &amp; Refactoring | Planned | [plan.md](014-color-contrast-tokens/plan.md) |
 | 015 | Behavior-preserving DesignSystem consolidation | 4 · DesignSystem Foundation &amp; Refactoring | Planned | [plan.md](015-designsystem-consolidation/plan.md) |
 | 016 | P256K package page conversion | — | Planned | [plan.md](016-p256k-package-page/plan.md) |
+| 017 | Content-hashed asset filenames | 3 · Performance &amp; Delivery Optimization | Planned | [plan.md](017-asset-fingerprinting/plan.md) |
 <!-- END GENERATED INDEX -->
