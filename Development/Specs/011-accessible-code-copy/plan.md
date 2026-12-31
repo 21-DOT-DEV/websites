@@ -3,7 +3,7 @@ feature: 011
 title: Accessible code samples and copy progression
 phase: 5 · Content & Accessibility
 status: In Progress
-updated: 2026-12-30
+updated: 2026-12-31
 adrs: [0002, 0007]
 ---
 
@@ -48,8 +48,10 @@ this feature adds working controls rather than replacing them.
    (~322px) overflows the 288px column at a 320px viewport, which SC-002's
    page-width criterion covers (a page-level outcome, not a code-panel
    concern).
-4. Syntax highlighting is whole-word (a highlight's text must not be
-   bordered by identifier characters) and lossless: highlights are placed
+4. Syntax highlighting is whole-word (boundary checks apply only where the
+   highlight's own edge is an identifier character, so `let` never matches
+   inside `wallet` while `.utf8` may sit against word characters) and
+   lossless: highlights are placed
    greedily left to right so a word first seen inside an already-claimed
    span cannot fix a later match's position, emitted text always comes from
    the matched slice of the source line (canonical-equivalent needles emit
@@ -81,21 +83,25 @@ this feature adds working controls rather than replacing them.
 
 ## Test summary
 
-Adds `CodeBlockTests` (19 tests: panel structure for both appearances,
+Adds `CodeBlockTests` (21 tests: panel structure for both appearances,
 hidden-control contract, accessible name, `pre>code` validity, whitespace/
-Unicode round-trip, whole-word ordering/underscore/hostile-text
-highlighting, duplicate-word and in-string placement, canonical-encoding
-fidelity, command whitespace, copy-payload fidelity) and `CodeCopyTests`
-(6 tests: controls⟺script sweep in both directions, deferred same-origin
-reference, P256K panel counts, `pre` validity, per-control hidden
+Unicode round-trip, whole-word ordering/underscore/punctuation-edge/
+hostile-text highlighting, duplicate-word and in-string placement,
+canonical-encoding fidelity, command whitespace, copy-payload fidelity) and
+`CodeCopyTests` (6 tests: controls⟺script sweep in both directions, deferred
+same-origin reference, P256K panel counts, `pre` validity, per-control hidden
 invariants, `copy.js` size and contract), plus 2 `BasePage`
-script-parameter tests. Delta: +27 tests.
+script-parameter tests. Delta: +29 tests.
 
 ## Tasks
 
 - [ ] Owner: maintainer — re-measure P256K layout shift after deploy.
   Exit: CLS ≤ 0.1 on mobile and desktop; otherwise reserve the strip's
-  space with a `@media (scripting: enabled)` rule.
+  space with a `@media (scripting: enabled)` rule. Verify with a narrowed
+  run against a scratch directory — `swift run util vitals baseline --url
+  https://21.dev/packages/p256k/ --out-dir <scratch>` (a no-flag run would
+  overwrite the committed 009 baseline).
+
 ## Stop rules and rollback
 
 Stop and remove copy controls instead if the owner withdraws the script

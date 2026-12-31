@@ -256,6 +256,38 @@ struct CodeBlockTests {
         #expect(!html.contains("my_</span>"))
     }
 
+    @Test("Punctuation-edged highlight matches against word characters")
+    func wholeWordPunctuationEdge() throws {
+        // ".utf8" starts with punctuation, so the "y" in "array" cannot glue
+        // it into a larger word — the member suffix still highlights.
+        let lines = [
+            CodeLine(text: "let x = array.utf8", style: .normal, highlights: [
+                CodeHighlight(text: ".utf8", style: .property)
+            ])
+        ]
+        let html = try TestUtils.renderHTML(CodeBlock(lines: lines, label: "L"))
+        let propertyClass = CodeHighlightStyle.property.cssClass
+
+        #expect(html.contains("array</span><span class=\"\(propertyClass)\">.utf8</span>"))
+    }
+
+    @Test("Punctuation-edged highlight still respects an identifier edge")
+    func wholeWordPunctuationEdgeRightBoundary() throws {
+        // ".utf8" ends in an identifier character, so ".utf8x" must not
+        // match — the "x" glues onto the needle's word-character edge.
+        let lines = [
+            CodeLine(text: "let x = array.utf8x", style: .normal, highlights: [
+                CodeHighlight(text: ".utf8", style: .property)
+            ])
+        ]
+        let html = try TestUtils.renderHTML(CodeBlock(lines: lines, label: "L"))
+        let propertyClass = CodeHighlightStyle.property.cssClass
+
+        #expect(!html.contains("<span class=\"\(propertyClass)\">.utf8</span>"))
+        // A wrong match would split the segment; the text must stay whole.
+        #expect(html.contains("array.utf8x</span>"))
+    }
+
     @Test("Hostile sample text is escaped and round-trips losslessly")
     func hostileTextEscaped() throws {
         let lines = [

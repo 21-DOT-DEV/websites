@@ -235,9 +235,11 @@ private struct NativeButton<Content: View>: W3CElement {
 /// Generates the inner HTML of a `.sample` `<code>` element: escaped text
 /// segments wrapped in style spans, lines joined by real `\n` characters.
 ///
-/// Highlight matching is whole-word: a `CodeHighlight`'s text must not be
-/// bordered by identifier characters (Unicode letters, numbers, and `_`), so
-/// a keyword spelling inside a longer identifier is never split (FR-007).
+/// Highlight matching is whole-word: boundary checks apply only where a
+/// `CodeHighlight`'s own edge is an identifier character (Unicode letters,
+/// numbers, and `_`), so a keyword spelling inside a longer identifier is
+/// never split while a punctuation-edged needle (`.utf8`, `"str"`) may sit
+/// against word characters (FR-007).
 /// Placement is greedy left to right: each step claims the pending highlight
 /// whose next whole-word occurrence is earliest, so a word first seen inside
 /// an already-claimed span (e.g. a string literal) cannot fix a highlight's
@@ -297,16 +299,21 @@ enum CodeSampleHTML {
     }
 
     /// The first whole-word occurrence of `needle` in `text` at or after
-    /// `from`, or `nil`. A match boundary is valid when the neighboring
-    /// character is absent or is not an identifier character — so `.utf8`
-    /// still matches (`.` is a boundary) while `let` never matches inside
-    /// `wallet`.
+    /// `from`, or `nil`. A boundary is checked only on sides where the
+    /// needle's own edge is an identifier character: `let` never matches
+    /// inside `wallet`, while a punctuation-edged needle is already
+    /// delimited and may sit against word characters (`array.utf8` still
+    /// highlights `.utf8`).
     private static func wholeWordRange(of needle: String, in text: String, from start: String.Index) -> Range<String.Index>? {
-        guard !needle.isEmpty else { return nil }
+        guard let first = needle.first, let last = needle.last else { return nil }
+        let leftEdgeIsWord = isIdentifierCharacter(first)
+        let rightEdgeIsWord = isIdentifierCharacter(last)
         var searchStart = start
         while searchStart < text.endIndex {
             guard let candidate = text.range(of: needle, range: searchStart..<text.endIndex) else { return nil }
-            if isBoundary(in: text, before: candidate.lowerBound) && isBoundary(in: text, after: candidate.upperBound) {
+            let leftOK = !leftEdgeIsWord || isBoundary(in: text, before: candidate.lowerBound)
+            let rightOK = !rightEdgeIsWord || isBoundary(in: text, after: candidate.upperBound)
+            if leftOK && rightOK {
                 return candidate
             }
             searchStart = text.index(after: candidate.lowerBound)

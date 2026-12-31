@@ -97,9 +97,12 @@ or any design-system migration beyond the code/copy implementation itself.
   payload is the plain text of the sample's `<code>` element — what a
   browser's `textContent` returns, with no trailing newline added by the
   control.
-- **FR-007** Syntax highlighting matches whole words rather than substrings,
-  escapes all hostile text, reconstructs the source losslessly, and does not
-  change the extracted plain text.
+- **FR-007** Syntax highlighting matches whole words rather than substrings
+  — boundary checks apply only where the highlight's own edge is an
+  identifier character, so a punctuation-edged needle (`.utf8`, `"str"`)
+  may sit against word characters while `let` never matches inside
+  `wallet` — escapes all hostile text, reconstructs the source losslessly,
+  and does not change the extracted plain text.
 - **FR-008** Pages without copy controls load no copy script; pages with
   controls load at most one copy of it.
 
