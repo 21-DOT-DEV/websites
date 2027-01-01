@@ -2,7 +2,7 @@
 feature: 017
 title: Content-hashed asset filenames
 phase: 3 · Performance & Delivery Optimization
-status: Planned
+status: In Progress
 updated: 2026-12-31
 adrs: [0003, 0004, 0005, 0006, 0007]
 ---
@@ -30,11 +30,19 @@ correctness and easy rollback matter more than speed. Requirements:
    equal the asset's root-relative path — byte-preserving, never
    `document.html()` (serializer caveat in
    `Development/Handoffs/slipstream/renderer-text-fidelity.md`). SwiftSoup
-   exposes no source offsets, so references are located by a purpose-built
-   tag/attribute scanner that tracks byte ranges, with SwiftSoup's parse
-   used only to cross-check the candidate set — a `src="/assets/copy.js"`
-   inside visible `<code>` text is byte-identical to a real attribute and
-   must never be rewritten (acceptance scenario 2). Fail
+   exposes no source offsets (verified in the checkout), so it supplies
+   the authoritative sets — rewrite candidates (`src`/`href` values equal
+   to renamed paths or to the de-hashed names of files already in
+   fingerprinted form, which is what lets a retry converge) and FR-003
+   failures (every attribute value and
+   inline `<script>`/`<style>` body still naming a plain path) — while a
+   purpose-built tag scanner tracks byte ranges only to position the
+   rewrites; the scanner and SwiftSoup must agree on the candidate set
+   or the build fails. A `src="/assets/copy.js"` inside visible `<code>`
+   text is byte-identical to a real attribute and must never be
+   rewritten (acceptance scenario 2); after writing, each page's visible
+   text must compare identical as a guard against scanner
+   misclassification. Fail
    naming file and value on any remaining plain-path reference in HTML
    attributes or inline `<script>`/`<style>` bodies, or in
    CSS/JS/JSON/XML/webmanifest/`.txt` files; remove stale hashed copies —
@@ -42,11 +50,14 @@ correctness and easy rollback matter more than speed. Requirements:
    the plain file's, excluding the name computed for it this run — only
    when a filename's hash matches its contents; compute and
    validate everything
-   before writing hashed files, then pages, then plain removal; missing
+   before writing hashed files atomically, then
+   pages, then stale hashed copies, then plain files — plain files are
+   removed last so every interruption leaves them in place and a retry
+   converges; missing
    `assets/` succeeds with a clear message.
 2. **`util` subcommands** (ADR 0004): `swift run util assets fingerprint
-   --path <output>` and `swift run util assets check --path <output>
-   [--headers <file>]` — `--headers` defaults to `<output>/_headers`, a
+   --path <output> [--dry-run]` and `swift run util assets check --path
+   <output> [--headers <file>]` — `--headers` defaults to `<output>/_headers`, a
    missing or unreadable file fails, and the check is armed when any
    headers rule matching a path under `/assets/` sets `immutable`
    (broader `/*` or narrower `/assets/copy*` patterns count), failing when
@@ -118,16 +129,28 @@ correctness and easy rollback matter more than speed. Requirements:
 
 Adds `Tests/UtilLibTests/Assets/` unit tests (naming/hash-stability and
 skip rule, byte-identical pages apart from references, visible-text
-`src=` untouched, every FR-003 failure form including inline
-`<script>`/`<style>` bodies writing nothing, idempotence, stale-copy
+`src=` untouched, scanner/SwiftSoup candidate disagreement fails
+closed, post-write visible-text guard, every FR-003 failure form
+including inline `<script>`/`<style>` bodies writing nothing,
+idempotence, stale-copy
 removal including hash-mismatch keep, name-containment pairs,
 subfolder/`a.min.js`/extensionless/dotfile handling, missing `assets/`
-message, fingerprinted-filename predicate edges) and
+message, fingerprinted-filename predicate edges, interrupted-run
+convergence states, a real page-write failure leaving plain files in
+place, HTML under `assets/` banned in every form (self-contained,
+nested `index.html`, already-hashed name, `.HTM`), percent-encoded
+and `\/`-escaped references detected including fully-encoded URLs,
+non-ASCII boundaries, post-write guard branches reached through
+entity-decoding/parser divergences) and
 `Tests/UtilIntegrationTests/` command tests (happy path, failure exit
 codes, `assets check` against a headers file marking `/assets/*`
 immutable — including a preview-shaped tree checked against the
-production policy file — default `--headers` resolution, and missing or
-unreadable policy file failing). Planned delta: approximately +16 tests.
+production policy file, an `https://` absolute-URL rule, a narrow
+`/assets/copy*` rule, and repeated `Cache-Control` lines joined as
+Pages joins them — default
+`--headers` resolution, missing or
+unreadable policy file failing, relative `--path`, plan lines
+suppressed on failure).
 
 ## Tasks
 

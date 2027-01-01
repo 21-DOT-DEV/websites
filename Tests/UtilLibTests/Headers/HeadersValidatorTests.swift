@@ -77,6 +77,163 @@ struct HeadersParsingTests {
             _ = try HeadersValidator.parseHeaders(content)
         }
     }
+
+    @Test("parseHeaders accepts an https absolute-URL rule")
+    func absoluteHTTPSRule() throws {
+        let content = """
+        https://example.com/assets/*
+          Cache-Control: public, max-age=31536000, immutable
+        /*
+          X-Frame-Options: DENY
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules.count == 2)
+        #expect(rules[0].pattern == "https://example.com/assets/*")
+        #expect(rules[0].headers["Cache-Control"] == "public, max-age=31536000, immutable")
+        #expect(rules[1].pattern == "/*")
+    }
+
+    @Test("parseHeaders rejects http and port-bearing absolute URLs")
+    func invalidAbsoluteURLs() {
+        for pattern in ["http://example.com/assets/*", "https://example.com:8443/assets/*"] {
+            #expect(throws: HeadersError.self) {
+                _ = try HeadersValidator.parseHeaders("\(pattern)\n  Cache-Control: immutable\n")
+            }
+        }
+    }
+
+    @Test("parseHeaders rejects a dangling colon in an absolute URL authority")
+    func danglingColonAuthority() {
+        #expect(throws: HeadersError.self) {
+            _ = try HeadersValidator.parseHeaders("https://example.com:/assets/*\n  Cache-Control: immutable\n")
+        }
+    }
+
+    @Test("parseHeaders accepts placeholder hostnames in absolute URLs")
+    func placeholderHostnames() throws {
+        // Cloudflare documents :placeholder segments in the host —
+        // https://:project.pages.dev/* and https://:version.:project.pages.dev/*.
+        for pattern in ["https://:project.pages.dev/*", "https://:version.:project.pages.dev/*"] {
+            let rules = try HeadersValidator.parseHeaders("\(pattern)\n  X-Robots-Tag: noindex\n")
+            #expect(rules.count == 1)
+            #expect(rules[0].pattern == pattern)
+            #expect(rules[0].headers["X-Robots-Tag"] == "noindex")
+        }
+    }
+
+    @Test("parseHeaders joins repeated headers with a comma, keeping the first spelling")
+    func repeatedHeadersJoin() throws {
+        // Pages joins a header applied twice with ", " — the parser must not
+        // keep only the last value.
+        let content = """
+        /assets/*
+          Cache-Control: public, max-age=31536000, immutable
+          Cache-Control: public
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules.count == 1)
+        #expect(rules[0].headers.count == 1)
+        #expect(rules[0].headers["Cache-Control"] == "public, max-age=31536000, immutable, public")
+    }
+
+    @Test("parseHeaders joins repeated headers across capitalization")
+    func repeatedHeadersMixedCase() throws {
+        let content = """
+        /assets/*
+          Cache-Control: public, max-age=31536000, immutable
+          cache-control: public
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules[0].headers.count == 1)
+        #expect(rules[0].headers["Cache-Control"] == "public, max-age=31536000, immutable, public")
+    }
+
+    @Test("parseHeaders joins repeated Link headers")
+    func repeatedLinkHeaders() throws {
+        // Mirrors the four Link: lines under /* in Resources/21-dev/_headers.prod.
+        let content = """
+        /*
+          Link: </llms.txt>; rel="llms-txt"
+          Link: </llms-full.txt>; rel="llms-full-txt"
+          Link: </sitemap.xml>; rel="sitemap"
+          Link: <https://docs.21.dev/documentation/>; rel="service-doc"; type="text/html"
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules[0].headers["Link"] == "</llms.txt>; rel=\"llms-txt\", </llms-full.txt>; rel=\"llms-full-txt\", </sitemap.xml>; rel=\"sitemap\", <https://docs.21.dev/documentation/>; rel=\"service-doc\"; type=\"text/html\"")
+    }
+
+    @Test("parseHeaders treats unindented Name: value lines as headers")
+    func unindentedHeaderLine() throws {
+        // Cloudflare trims every line, so indentation carries no meaning —
+        // an unindented header still belongs to the current rule.
+        let content = """
+        /assets/*
+        Cache-Control: public, max-age=31536000, immutable
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules.count == 1)
+        #expect(rules[0].headers["Cache-Control"] == "public, max-age=31536000, immutable")
+    }
+
+    @Test("parseHeaders throws for an unindented line with no colon")
+    func unindentedNonHeaderLine() {
+        #expect(throws: HeadersError.self) {
+            _ = try HeadersValidator.parseHeaders("/assets/*\nassets/*\n")
+        }
+    }
+
+    @Test("parseHeaders does not mistake a header value URL for a rule")
+    func urlInHeaderValue() throws {
+        let content = """
+        /*
+          Content-Security-Policy: default-src https://example.com
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules.count == 1)
+        #expect(rules[0].pattern == "/*")
+        #expect(rules[0].headers["Content-Security-Policy"] == "default-src https://example.com")
+    }
+
+    @Test("parseHeaders throws for a header line before the first path")
+    func headerBeforeFirstPathFails() {
+        // Cloudflare's parser drops such a line and deploys the rest —
+        // the header silently never applies, so validation must fail.
+        #expect(throws: HeadersError.self) {
+            _ = try HeadersValidator.parseHeaders("X-Custom: yes\n/assets/*\n  Cache-Control: public\n")
+        }
+        #expect(throws: HeadersError.self) {
+            _ = try HeadersValidator.parseHeaders("  X-Frame-Options: DENY\n/assets/*\n  Cache-Control: public\n")
+        }
+    }
+
+    @Test("parseHeaders ignores comments and blank lines before the first path")
+    func preambleLinesAllowed() throws {
+        let content = """
+        # Policy file
+
+        # Another comment
+        /assets/*
+          Cache-Control: public
+        """
+
+        let rules = try HeadersValidator.parseHeaders(content)
+
+        #expect(rules.count == 1)
+        #expect(rules[0].pattern == "/assets/*")
+        #expect(rules[0].headers["Cache-Control"] == "public")
+    }
 }
 
 @Suite("HeadersValidator Production Rules Tests")

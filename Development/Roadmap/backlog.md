@@ -54,6 +54,13 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   sources with inline guidance for extending CSP allowlists; emit structured
   deploy logs of applied header patterns; add `curl -I` smoke-test steps to
   deployment workflows.
+- **`util headers validate` in CI for every `_headers` source** — no
+  workflow runs the validator today: 21.dev's `_headers.prod` is covered
+  only indirectly (the `assets check` arming evaluation plus one
+  integration test), while `_headers.dev` and both docs.21.dev files are
+  unchecked. Add a step running `util headers validate --site <site>
+  --env <env>` (or equivalent) for all four files so parse-level
+  regressions fail before deploy.
 - **PR-comment validation** (left over from `Specs/005-pr-deployment-comments`):
   exercise `util comment` on a real deployment PR — now covered by normal PR
   flow, remove when observed working.
@@ -74,6 +81,12 @@ plan first (copy `../Specs/_template/` to `../Specs/NNN-slug/`) and set its
   query busting. Still open from the original item: `style.css`, `images/`,
   and SVG hashing, which 017 lists as non-goals pending the ADR 0003
   relative-stylesheet reconciliation and Slipstream ordering.
+- **`assets/` orphan sweep** (follow-up to `Specs/017`): fingerprinted-form
+  files whose plain counterpart is gone are kept forever — FR-005 deletes
+  stale copies only when the plain file is present, and generators do not
+  clean `Websites/`. If orphans accumulate, add a sweep that removes
+  fingerprinted files nothing references; deciding "referenced" needs the
+  same HTML/swept-file analysis fingerprint already performs.
 - **PGP-sign `security.txt`** (left over from `Specs/008-security-txt`):
   clearsign both site copies with a published, verifiable 21.dev OpenPGP key
   and add an `Encryption:` field pointing at it. Unsigned ships now — RFC 9116

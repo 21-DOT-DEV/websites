@@ -59,7 +59,8 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
   Vary: Accept-Encoding
 
-# Favicon and PWA assets — daily caching (cache-busted via ?v= in HTML link tags)
+# Favicon and PWA assets — daily caching (`?v=` query strings in HTML links 301
+# to the plain URL, so they do not bust this cache)
 /favicon.ico
   Cache-Control: public, max-age=86400
   Vary: Accept-Encoding

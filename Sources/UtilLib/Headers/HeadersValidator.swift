@@ -110,8 +110,15 @@ public enum HeadersValidator {
                 continue
             }
             
-            // Check if this is a path pattern (starts with /)
-            if trimmed.hasPrefix("/") && !line.hasPrefix(" ") && !line.hasPrefix("\t") {
+            // Cloudflare trims every line before classifying it, so
+            // indentation carries no meaning: a rule is a `/`-prefixed path
+            // pattern or an absolute https:// URL; every other line is a
+            // header belonging to the current rule.
+            let absoluteURL = isAbsoluteURLPattern(trimmed)
+            if trimmed.hasPrefix("/") || absoluteURL {
+                if absoluteURL {
+                    try validateAbsoluteURLPattern(trimmed, lineNumber: lineNumber)
+                }
                 // Save previous rule if exists
                 if let pattern = currentPattern {
                     rules.append(HeadersRule(
@@ -121,26 +128,42 @@ public enum HeadersValidator {
                         suppressions: currentSuppressions
                     ))
                 }
-                
+
                 currentPattern = trimmed
                 currentHeaders = [:]
                 currentSuppressions = pendingSuppressions
                 pendingSuppressions = []
                 patternLineNumber = lineNumber
-            } else if line.hasPrefix(" ") || line.hasPrefix("\t") {
-                // This is a header line (indented)
+            } else {
+                // This is a header line — indented or not. Before the first
+                // path rule there is nothing to attach it to: Cloudflare's
+                // parser drops the line and deploys the rest, silently
+                // losing the header — fail loudly here instead.
+                guard currentPattern != nil else {
+                    throw HeadersError.invalidFormat(
+                        "Expected a path starting with '/' or 'https://' before this line",
+                        lineNumber)
+                }
                 guard let colonIndex = trimmed.firstIndex(of: ":") else {
                     throw HeadersError.invalidFormat("Header must contain ':'", lineNumber)
                 }
-                
+
                 let name = String(trimmed[..<colonIndex]).trimmingCharacters(in: .whitespaces)
                 let value = String(trimmed[trimmed.index(after: colonIndex)...]).trimmingCharacters(in: .whitespaces)
-                
+
                 if name.isEmpty {
                     throw HeadersError.invalidFormat("Header name cannot be empty", lineNumber)
                 }
-                
-                currentHeaders[name] = value
+
+                // Pages joins repeated headers with ", " — match names
+                // case-insensitively but keep the first spelling as the key.
+                if let existing = currentHeaders.keys.first(where: {
+                    $0.lowercased() == name.lowercased()
+                }) {
+                    currentHeaders[existing] = currentHeaders[existing]! + ", " + value
+                } else {
+                    currentHeaders[name] = value
+                }
             }
         }
         
@@ -153,8 +176,45 @@ public enum HeadersValidator {
                 suppressions: currentSuppressions
             ))
         }
-        
+
         return rules
+    }
+
+    /// Whether `trimmed` begins with a URI scheme followed by `://` — the
+    /// shape of an absolute-URL rule candidate. The prefix must be a valid
+    /// scheme (`ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`, ASCII), so
+    /// header lines like `Link: <https://…>` are not misclassified.
+    private static func isAbsoluteURLPattern(_ trimmed: String) -> Bool {
+        guard let schemeEnd = trimmed.range(of: "://") else { return false }
+        let scheme = trimmed[..<schemeEnd.lowerBound]
+        guard let first = scheme.first, first.isASCII, first.isLetter else { return false }
+        return scheme.allSatisfy {
+            $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "+" || $0 == "-" || $0 == ".")
+        }
+    }
+
+    /// Validates an absolute-URL rule pattern. Cloudflare Pages accepts only
+    /// `https://` URLs without a port — `:placeholder` hostname segments like
+    /// `https://:project.pages.dev/*` are documented and valid — so `http://`,
+    /// other schemes, and port-bearing authorities are rejected here rather
+    /// than silently ignored at deploy time. A port is a colon followed only
+    /// by digits (or nothing) at the end of the authority.
+    private static func validateAbsoluteURLPattern(_ pattern: String, lineNumber: Int) throws {
+        guard pattern.lowercased().hasPrefix("https://") else {
+            throw HeadersError.invalidFormat("Absolute URL patterns must use https", lineNumber)
+        }
+        let afterScheme = pattern.index(pattern.startIndex, offsetBy: "https://".count)
+        let authorityEnd = pattern[afterScheme...].firstIndex(of: "/") ?? pattern.endIndex
+        let authority = pattern[afterScheme..<authorityEnd]
+        if authority.isEmpty {
+            throw HeadersError.invalidFormat("Absolute URL pattern has an empty authority", lineNumber)
+        }
+        if let colon = authority.lastIndex(of: ":") {
+            let suffix = authority[authority.index(after: colon)...]
+            if suffix.allSatisfy(\.isNumber) {
+                throw HeadersError.invalidFormat("Absolute URL pattern has a port", lineNumber)
+            }
+        }
     }
     
     /// Validates headers content for the specified environment.

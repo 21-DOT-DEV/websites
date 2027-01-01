@@ -7,26 +7,29 @@ each stops for review before the next starts.
 
 ## Fingerprint engine
 
-- [ ] T001 [P] `Sources/UtilLib/Assets/` fingerprint engine — naming,
-  fingerprinted-filename predicate and skip rule, byte-range reference
-  rewrite via a tag/attribute scanner cross-checked against SwiftSoup,
-  completeness validation (HTML attributes and inline
-  `<script>`/`<style>` bodies, CSS/JS/JSON/XML/webmanifest/`.txt`),
+- [x] T001 [P] `Sources/UtilLib/Assets/` fingerprint engine — naming,
+  fingerprinted-filename predicate and skip rule, byte-range rewrite
+  positioning via a tag scanner whose candidate set SwiftSoup supplies
+  authoritatively (failures need no offsets), completeness validation
+  (HTML attributes and inline `<script>`/`<style>` bodies,
+  CSS/JS/JSON/XML/webmanifest/`.txt`), post-write visible-text guard,
   stale-copy
   cleanup (hash-stripped stem match, computed target excluded), write
   ordering, missing-`assets/` path · `Sources/UtilLib/Assets/`
-- [ ] T002 `util assets fingerprint` and `util assets check --path
-  <output> [--headers <file>]` subcommands; `--headers` defaults to
-  `<output>/_headers`, missing/unreadable fails, enforcement only when a
-  rule matching an `/assets/` path sets `immutable` ·
+- [x] T002 `util assets fingerprint --path <output> [--dry-run]` and
+  `util assets check --path <output> [--headers <file>]` subcommands;
+  `--headers` defaults to `<output>/_headers`, missing/unreadable fails,
+  enforcement only when a rule matching an `/assets/` path sets
+  `immutable` ·
   `Sources/util/Commands/AssetsCommand.swift`, `Sources/util/Util.swift`
-- [ ] T003 Unit tests through public APIs — naming/stability and skip
-  rule, byte-identity, visible-text `src=` untouched, every FR-003
-  failure form, idempotence, stale-copy rules including a
+- [x] T003 Unit tests through public APIs — naming/stability and skip
+  rule, byte-identity, visible-text `src=` untouched, scanner/SwiftSoup
+  candidate disagreement fails closed, post-write visible-text guard,
+  every FR-003 failure form, idempotence, stale-copy rules including a
   retry-after-partial-run that must not delete the computed target,
   name-containment pairs, edge filenames, missing dir ·
   `Tests/UtilLibTests/Assets/`
-- [ ] T004 Command tests — happy path on a fixture tree, failure exit
+- [x] T004 Command tests — happy path on a fixture tree, failure exit
   codes, `assets check` against an immutable-marking headers file
   (including a preview-shaped tree checked against the production policy
   file, and armed-rule edges: `/*` and `/assets/copy*` patterns both
@@ -39,7 +42,7 @@ run is a no-op; every failure form writes nothing; `swift test` green.
 
 ## Documentation truthfulness
 
-- [ ] T005 [P] Correct caching claims to measured values — `README.md`'s
+- [x] T005 [P] Correct caching claims to measured values — `README.md`'s
   21.dev row in full: HTML prod cell (`max-age=0, must-revalidate`, not
   `max-age=300`), the "Preview: same minus HSTS" claim (preview HTML is
   `max-age=300, stale-while-revalidate=86400` — the reverse), the assets
@@ -69,15 +72,15 @@ clean.
 
 ## CI wiring — rollout step 2
 
-- [ ] T006 [P] Fingerprint step in `build-slipstream.yml` after "Compile
+- [x] T006 [P] Fingerprint step in `build-slipstream.yml` after "Compile
   Tailwind CSS", before "Verify build output" ·
   `.github/workflows/build-slipstream.yml`
-- [ ] T007 `assets check` as its own step right after fingerprinting,
+- [x] T007 `assets check` as its own step right after fingerprinting,
   invoked `swift run util assets check --path "Websites/${website}"
   --headers "Resources/${website}/_headers.prod"` on every build — inert
   until a headers rule matching an `/assets/` path sets `immutable` ·
   `.github/workflows/build-slipstream.yml`
-- [ ] T008 [P] Add `Sources/UtilLib/**` and `Sources/util/**` to `21-DEV.yml`
+- [x] T008 [P] Add `Sources/UtilLib/**` and `Sources/util/**` to `21-DEV.yml`
   path filters · `.github/workflows/21-DEV.yml`
 
 **Checkpoint:** preview artifact contains the hashed script and the check

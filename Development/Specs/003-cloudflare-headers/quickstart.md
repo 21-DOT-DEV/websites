@@ -40,11 +40,11 @@ Use these exact commands after deploying. Each one prints the critical headers; 
 curl -sI https://21.dev/ | grep -E 'Strict-Transport|Content-Security|Cache-Control|Permissions-Policy'
 # Expected: Strict-Transport-Security max-age=63072000; includeSubDomains; preload
 #           Content-Security-Policy default-src 'self'; ... https://static.cloudflareinsights.com
-#           Cache-Control public, max-age=300, must-revalidate
+#           Cache-Control public, max-age=0, must-revalidate   (Pages default + ETag)
 
 # Static asset
 curl -sI https://21.dev/static/style.css | grep -E 'Cache-Control'
-# Expected: Cache-Control public, max-age=31536000, immutable
+# Expected: Cache-Control public, max-age=86400   (daily — filenames not yet hashed)
 
 # Download endpoint
 curl -sI https://21.dev/.well-known/security.txt | grep -E 'Cache-Control|Pragma'
@@ -55,13 +55,14 @@ curl -sI https://21.dev/.well-known/security.txt | grep -E 'Cache-Control|Pragma
 
 ```bash
 # DocC HTML
-curl -sI https://docs.21.dev/documentation/index.html | grep -E 'Strict-Transport|Content-Security|Cache-Control'
+curl -sI https://docs.21.dev/documentation/ | grep -E 'Strict-Transport|Content-Security|Cache-Control'
 # Expected: Strict-Transport-Security max-age=63072000... (production only)
 #           Content-Security-Policy default-src 'self'; ... https://static.cloudflareinsights.com
-#           Cache-Control public, max-age=300, must-revalidate
+#           Cache-Control public, max-age=0, must-revalidate   (Pages default + ETag)
 
-# DocC static asset
-curl -sI https://docs.21.dev/documentation/tutorials/static/tutorial.js | grep -E 'Cache-Control'
+# DocC static asset — hash changes every DocC build; take any /js/*.js or
+# /css/*.css URL from the page source
+curl -sI https://docs.21.dev/js/127.978d0861.js | grep -E 'Cache-Control'
 # Expected: Cache-Control public, max-age=31536000, immutable
 
 # Well-known JSON

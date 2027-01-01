@@ -74,7 +74,7 @@ Optimize caching, delivery, and site structure to achieve excellent Core Web Vit
   - Web app manifest with PWA icons (192x192, 512x512)
   - Theme color meta tag for mobile browsers
 - **Dependencies:** None (can use placeholder assets initially).
-- **Notes:** Shipped — `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest` with 192/512 icons, and `og-image.png` all live in `Resources/21-dev/`; `FaviconConfig` emits the tags with cache-busting versions.
+- **Notes:** Shipped — `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png`, `site.webmanifest` with 192/512 icons, and `og-image.png` all live in `Resources/21-dev/`; `FaviconConfig` emits the tags with `?v=` version query strings (query-string URLs 301 to the plain URL — observed live; the site's middleware only redirects hostnames — so they do not bust cache; see `Development/Specs/017-asset-fingerprinting/`).
 
 ### Feature 6 — Content Security Policy (CSP) & Security Headers
 - **Name:** Content Security Policy (CSP) & Security Headers

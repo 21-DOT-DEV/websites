@@ -100,6 +100,37 @@ during the pre-`immutable` window, but that window's failure mode is just
 today's status quo, and the coupling would force rollback to remove both
 CI steps together.
 
+## Decision: stale hashed copies are removed (re-confirmed 2026-12-31)
+
+**Rationale.** When `copy.js` changes, the build emits `copy-<newhash>.js`
+and removes `copy-<oldhash>.js` (FR-005). Keeping old hashed copies
+forever was reconsidered — every fingerprinted-form file passes
+`assets check`, and a kept copy would let a visitor's cached pre-deploy
+HTML keep working instead of 404ing the script — and rejected: every
+deployment and every local `Websites/` tree would carry all historical
+versions of every asset, unbounded growth that starts mattering once
+large binary assets arrive (Phase 9 WASM demos), for a stale window
+already measured at roughly one page load whose failure mode is hidden
+copy controls on an otherwise readable page. Deletion also keeps output
+reflecting current sources, and FR-005's content-hash verification makes
+it safe against name collisions and retries.
+
+**Industry practice (checked 2026-12-31).** Bundlers default to clean
+output per build — Vite `build.emptyOutDir: true`, webpack
+`output.clean`, Hugo warns that `public/` accumulates stale files
+without `cleanDestinationDir` — and on atomic-deploy hosts such as
+Cloudflare Pages each deployment serves only its own files, so previous
+hashed assets 404 on the production domain. Retention is the documented
+upgrade path only where stale exposure is real: in-place sync deploys
+(S3-style) never delete hashed assets and sweep them later, and
+managed-host guides recommend carrying the previous deployment's assets
+forward bounded by age (about seven days) — aimed at SPAs whose open
+tabs keep requesting old chunks. This site's pointer file is HTML
+served `must-revalidate` — revalidated on every load — so the window is
+roughly one page load and degrades to hidden copy controls; bounded
+retention (which needs a deploy-time manifest) is unjustified at this
+exposure level.
+
 ## Verified facts (2026-12-30)
 
 - `/assets/*`, `/static/*`, `/images/*` cache at `public, max-age=86400`
@@ -125,3 +156,78 @@ CI steps together.
   `no-store` anyway — FR-001's exemption is safe under step 4.
 - Spec 011's `copy.js` work merged to `main` as PR #105 (`e6d03e7`,
   2026-12-31 — verified 2026-12-31); spec 017 builds on `main`.
+- `Websites/21-dev` is not cleaned between local generations — the
+  generator rewrites pages and re-copies resources but never removes
+  stale files, so FR-005's cleanup is load-bearing locally even though
+  CI builds start from an empty directory (verified 2026-12-31).
+- Generated HTML contains exactly one asset reference —
+  `<script src="/assets/copy.js" defer>` in `packages/p256k/index.html`
+  — five inline `<script type="application/ld+json">` blocks (swept by
+  FR-003 as inline script bodies), and no `<style>` elements; no
+  non-HTML file references `/assets/` (verified 2026-12-31).
+- SwiftSoup exposes no source-offset API in the pinned checkout — byte
+  ranges for rewrites must come from a purpose-built scanner; failures
+  need no offsets because they report file and value only (verified
+  2026-12-31).
+- `_headers` path patterns: `*` is a greedy splat crossing `/`,
+  `:placeholder` segments act as wildcards in path and hostname alike
+  (the docs' own examples are `https://:project.pages.dev/*` and
+  `https://:version.:project.pages.dev/*`), and absolute-URL patterns
+  are allowed (Cloudflare Pages docs); `assets check` arming evaluates
+  the pattern's literal prefix and errs toward armed (verified
+  2026-12-31). Cloudflare's own parser trims each line before
+  classifying — indentation carries no meaning; only `https://`
+  absolute patterns (no port) are valid rules, `http://` and
+  port-bearing URLs are rejected, and unindented `Name: value` lines
+  are headers (workers-sdk source, verified 2026-12-31).
+  `HeadersValidator` approximates that grammar rather than mirroring
+  it: a header line before the first path rule is rejected (Cloudflare's
+  parser records "Path should come before header", drops just that
+  line, and deploys the rest — a silently lost header, which for a
+  security header would be the only warning), while Cloudflare's parser
+  additionally drops header names containing spaces, empty values,
+  paths with more than one `*`, and rules carrying no headers — all of
+  which the validator still accepts (verified 2026-12-31). Repeated
+  header names are joined with `", "`
+  rather than kept last — verified live: the four `Link:` lines under
+  `/*` in `_headers.prod` are served by production as one joined
+  header; the parser now joins repeats within a rule, keeping the
+  first spelling as the key. Still a logged gap: `!` remove-header
+  lines are not honored — `Resources/21-dev/_headers.dev` already
+  documents that Pages ignores `!` detaches, and the live check for
+  repeated names did not exercise detach semantics.
+- Pages serves HTML at extensionless and folder URLs — `/contact.html`
+  redirects to `/contact`, `/about/index.html` to `/about/` — with no
+  exemption for `assets/` subdirectories, and production 404s (rather
+  than falling through) on missing `/assets/` paths (serving-pages
+  docs + live check, verified 2026-12-31). This is why FR-001 rejects
+  HTML under `assets/` outright: a fingerprinted page's inbound
+  extensionless links would break on every content change.
+- SwiftSoup decodes character references in attribute values
+  (`&#46;` → `.`) while `AssetTagScanner` compares raw bytes, and the
+  HTML5 parser drops or recontextualizes markup differently than a
+  byte scan (`<a>` inside `<select>`, `<![CDATA[` sections) — so the
+  two can agree on a reference *count* while disagreeing on *which*
+  reference was found. The post-write visible-text/plain-reference
+  check in `HTMLAssetAnalyzer` is what catches those swaps (verified
+  2026-12-31).
+- Sibling-relative asset references (`./helper.js`, `url(font.woff2)`,
+  `../img/a.png`, `new URL('module.wasm', import.meta.url)`) contain no
+  `assets/` component and escaped the FR-003 sweep; the sweep now adds
+  per-file relative needles for swept files under `assets/` via
+  `AssetPlainPathMatcher.relativeNeedles`, with self, extensionless,
+  and `.txt` exemptions per spec (verified 2026-12-31).
+- Symbolic links under `assets/` whose targets are not regular files
+  (directory links, broken links) never reach enumeration — the pass
+  sees only regular files — so they are invisible to both fingerprinting
+  and `assets check`; no such links exist in generated output today
+  (accepted gap, verified 2026-12-31).
+- CryptoKit was not previously imported anywhere in `Sources/`;
+  `AssetNaming` now imports it for SHA-256 with no `Package.swift`
+  change (verified 2026-12-31). Linux portability is unaffected:
+  `Package.swift` declares `platforms: [.macOS("15")]`, so the package
+  never targets Linux (the `canImport(FoundationNetworking)` guards
+  elsewhere are defensive, not a supported platform).
+- docs-21-dev builds via `generate-docc.yml`, not
+  `build-slipstream.yml`, and has no `assets/` — the fingerprint and
+  check steps are 21-dev-only today (verified 2026-12-31).

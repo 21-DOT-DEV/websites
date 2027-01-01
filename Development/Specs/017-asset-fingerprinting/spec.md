@@ -88,11 +88,21 @@ references may differ. Running it again must change nothing.
   they are never served (the generator already strips `.DS_Store`-class
   metadata and Cloudflare Pages does not serve dotfiles or dot-directories —
   see the `_redirects` note), and files matching the fingerprinted-filename
-  definition (embedded hash equals contents) are left in place. Every other
-  file under the output's `assets/` directory is renamed into the
-  fingerprinted form; nothing outside `assets/` is touched.
+  definition (embedded hash equals contents) are left in place. HTML pages
+  (`.html`/`.htm`, any capitalization) under `assets/` are rejected outright,
+  before the fingerprinted-form check so already-hashed names are caught:
+  Pages serves them at extensionless and folder URLs (`/assets/widget`,
+  `/assets/widget/`) that spell no filename, so inbound links — including
+  bookmarks and other sites — would break on every content change; pages
+  belong anywhere outside `assets/`, including embeddable widgets. Every
+  other file under the output's `assets/` directory is renamed into the
+  fingerprinted form; no file outside `assets/` is renamed or
+  removed; pages change only through FR-002's rewrites.
 - **FR-002** References are rewritten only where a real HTML tag's `src` or
   `href` attribute value exactly equals the asset's root-relative path.
+  The rename map covers the de-hashed names of files already in
+  fingerprinted form as well as the renames computed this run, so a plain
+  reference surviving an interrupted run is rewritten on retry.
   Every other byte of the page stays identical: parsing with SwiftSoup to
   locate references is permitted, but the document is never written back
   through a serializing parser (see
@@ -102,9 +112,38 @@ references may differ. Running it again must change nothing.
   path remains in any HTML attribute or inline `<script>`/`<style>` element
   body, or in any CSS, JS, JSON, XML, webmanifest, or plain-text (`.txt`)
   file — including absolute-URL, `./`-relative, `srcset`, and
-  query-string forms. Mentions in visible page text are not failures.
+  query-string forms. References are detected in their consumer-visible
+  form: percent-encoded octets are decoded (`/assets/My%20Guide.pdf`
+  names `My Guide.pdf`) and JSON's `\/` solidus escape is unescaped, so
+  escaped spellings fail rather than passing silently; percent-encoded
+  spellings are detected but never rewritten. The sweep covers
+  the assets themselves: an asset
+  naming another asset's plain path — a script loading a sibling, say —
+  fails the build rather than being rewritten, because the hashed name
+  it would need is only known after the build runs and this spec
+  provides no workaround. For swept files under `assets/` the sweep
+  also matches each asset's path spelled relative to that file's own
+  folder — `helper.js`, `./helper.js`, `../img/a.png`, `url(font.woff2)`,
+  `new URL('module.wasm', import.meta.url)` — since those spellings
+  contain no `assets/` component; a file is exempt from the needle for
+  itself (its de-hashed name counts as itself), an extensionless asset
+  (`LICENSE`) requires an explicit path spelling (`./LICENSE`,
+  `../LICENSE`) so the bare word cannot match prose, and `.txt` files —
+  which cannot load a neighbour — get only the `assets/…` needles.
+  Swept file types are exactly those listed;
+  `data/blog/*.md`, `_redirects`, `_headers`, and dotfiles are not
+  scanned. For this purpose a plain asset path includes the de-hashed
+  name of a file already in fingerprinted form — `copy.js` for
+  `copy-<hash>.js`. Mentions in visible HTML page text are not
+  failures — the same sentence copied into a swept `.txt` file does
+  fail (see edge cases). HTML
+  files under `assets/` never reach this sweep — FR-001 rejects them
+  outright.
 - **FR-004** Repeat runs change nothing and succeed: files already in
-  fingerprinted form are skipped before any rename or rewrite is computed.
+  fingerprinted form are not renamed, and on a clean tree no rewrite is
+  computed — but their de-hashed names still feed the FR-002/FR-003
+  reference checks, so an interrupted run's leftovers are healed rather
+  than missed.
 - **FR-005** When the plain file is present, older hashed copies of it are
   removed. A stale-copy candidate is a file already in fingerprinted form
   whose name minus its `-<8 hex>` segment and extension equals the plain
@@ -115,16 +154,32 @@ references may differ. Running it again must change nothing.
   lookalike that fails the hash check is never deleted, and a file
   deliberately crafted to mimic the form is indistinguishable from a real
   hashed copy (accepted). Two assets where one name contains the other
-  must both survive correctly.
+  must both survive correctly. Two fingerprinted-form files in one
+  directory whose names de-hash to the same plain name —
+  `copy-<h1>.js` beside `copy-<h2>.js` — make references to that plain
+  name ambiguous and fail the build rather than picking one, but only
+  when no plain file anchors the name: with `copy.js` present it is
+  authoritative and the hashed copies are stale-copy candidates
+  instead.
 - **FR-006** Everything is computed and validated before anything is
-  written. Write order: hashed asset files, then pages, then removal of the
-  plain files.
+  written. Write order: hashed asset files — each written atomically —
+  then pages, then stale hashed copies, then the plain files. Plain
+  files are removed last so every interruption leaves them in place and
+  a retry recomputes the same plan: the pass converges rather than
+  stranding two hashed copies with no plain file to disambiguate them.
 - **FR-007** A missing `assets/` directory succeeds with a clear message.
 - **FR-008** `util assets check --path <output> [--headers <file>]` defaults
   `--headers` to `<output>/_headers` and fails when that file cannot be
   read. The check is armed when the headers file contains any rule whose
   path pattern matches a path under `/assets/` — `/assets/*`, `/*`, or a
-  narrower `/assets/copy*` all count — and whose `Cache-Control` value
+  narrower `/assets/copy*` all count; patterns follow Cloudflare Pages
+  glob semantics (`*` crosses path segments, `:placeholder` segments
+  act as wildcards in path and hostname alike, absolute-URL patterns are
+  judged on their path — only `https://` patterns without a port are
+  valid and `:placeholder` hostname segments are permitted, so `http://`
+  and port-bearing URLs are rejected at parse; repeated header lines
+  are joined with `", "` as Pages does) and
+  ambiguous cases err toward armed — and whose `Cache-Control` value
   contains `immutable`. While armed, every file under `assets/` in
   FR-001's scope — that is, every non-dotfile — must carry the
   fingerprinted form with a matching hash; a plain `copy.js` fails
@@ -194,8 +249,36 @@ references may differ. Running it again must change nothing.
   confuse stale-copy detection; the hash must match contents, not just
   shape.
 - **Reference forms:** `srcset` candidates, protocol-relative URLs, and
-  uppercase-escaped paths are covered by the FR-003 failure sweep rather
-  than rewritten.
+  escaped paths — percent-encoded octets and JSON `\/` solidus escapes —
+  are covered by the FR-003 failure sweep's consumer-visible matching
+  rather than rewritten. Sentence-final periods, curly quotes, and
+  em dashes still delimit a reference; percent-encoded octets never
+  do — except `%2F`, which decodes to the path separator — so
+  `x.css%20` names `x.css ` rather than `x.css`.
+- **Stale-copy deletion vs. hashed-name links:** a stale hashed copy is
+  deleted even if a file references that exact hashed name — but
+  generated pages only ever carry plain paths before fingerprinting,
+  so no generated file can hold such a link; the state requires
+  hand-built trees or a stale local `Websites/` tree left behind after
+  a page is deleted from the site.
+- **Sibling-relative references:** swept files under `assets/` are
+  matched against each asset's path relative to the file's folder, so
+  `./helper.js`, `url(font.woff2)`, `../img/a.png`, and
+  `new URL('module.wasm', import.meta.url)` all fail. Two accepted
+  limits: `/` is a valid left boundary, so `https://cdn.example.com/
+  helper.js` fails when the site ships its own `helper.js` (reword or
+  rename); and only the canonical relative spelling is generated, so a
+  roundabout spelling that resolves to the same file (`../../a/y.js`
+  for `../y.js`'s target) slips through.
+- **Asset paths in blog posts:** post bodies are copied into
+  `llms-full.txt`, which is swept, while `data/blog/*.md` is not — so
+  a post naming a current asset's plain path fails the build even in
+  prose. Accepted: that sweep is also the only check covering the
+  unscanned markdown copies. The error names `llms-full.txt`, but the
+  fix belongs in the post under `Resources/21-dev/blog/`: reword a
+  mention, or move a linked file outside `assets/` (for example
+  `images/`). Only paths of assets that actually exist trigger this —
+  `assets/` alone or a placeholder like `/assets/<name>.js` is safe.
 
 ## Non-goals
 
@@ -210,6 +293,10 @@ references may differ. Running it again must change nothing.
 - Removing the dead `?v=` favicon parameters — follow-up only.
 - Changes to Slipstream — the pass is post-generation, per ADR 0006's
   precedent and the settled build-order constraint.
+- A manifest or runtime-resolution mechanism for asset-to-asset
+  references — a plain path inside any swept file type fails the build
+  (FR-003) and this spec provides no workaround; revisit if a future
+  asset (for example a WASM demo) needs one.
 
 ## Independent verification
 
