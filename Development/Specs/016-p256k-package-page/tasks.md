@@ -23,8 +23,9 @@ Never apply `proof.patch` wholesale.
 
 ## Prototype archive — prerequisite (no PR)
 
-- [ ] T026 [P] Maintainer — create and push the `prototype/p256k` tag on a
-  commit whose tree exposes the prototype at `P256K/` — the full
+- [x] T026 [P] Agent builds and tags locally; maintainer reviews and pushes
+  the `prototype/p256k` tag on a commit whose tree exposes the prototype at
+  `P256K/` — the full
   `Development/One Shots/P256K/` contents including
   `design-library-additions.md` and `site-wide-search-review-handoff.md`;
   content originates from stash commit `30348955` (2026-12-06); the stash
@@ -36,7 +37,7 @@ Never apply `proof.patch` wholesale.
 
 ## Live-page claims fix — PR 1
 
-- [ ] T001 [P] Remove the Bitchat and Galaxoid Labs entries from
+- [x] T001 [P] Remove the Bitchat and Galaxoid Labs entries from
   `organizationsSection` and delete `BitchatPlaceholderIcon` and
   `GalaxoidLabsPlaceholderIcon` — Bitchat is excluded per its own docs
   (stopped using the package); Galaxoid Labs comes out unless the

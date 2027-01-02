@@ -7,8 +7,9 @@ Evidence and approved direction for [the plan](./plan.md); requirements in
 
 The prototype is archived at tag `prototype/p256k` — content rooted at
 `P256K/` at the tag, originating from stash commit `30348955` (2026-12-06);
-the tag's commit hash is recorded when the maintainer pushes it, and the
-stash entries are retained until the tag resolves on origin. The tag
+the tag's commit hash `aff1c36b7378fe2d1052e56634240a51815f2a05` was
+recorded when the maintainer pushed it, and the stash entries are retained
+until the tag resolves on origin. The tag
 is never merged to `main`; the spec defines the behavior and tasks use the
 tag as their starting point. It was reviewed at 360, 640,
 768, and 1280px by its author. It reports contrast passes, one-line copy
