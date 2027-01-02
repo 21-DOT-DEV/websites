@@ -12,22 +12,32 @@ import Foundation
 
 /// Service for loading and managing blog posts
 struct BlogService {
-    private static let blogDirectory = "Resources/21-dev/blog"
-    
+    /// Resolved from this file's location so posts load from any working
+    /// directory — `Sources/21-dev/Pages/Blog/` up to `Sources/`, then
+    /// `../Resources/21-dev/blog` (the same `#filePath` trick
+    /// `SiteGenerator` uses for its resource paths).
+    private static let blogDirectory: String = {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "../Resources/21-dev/blog")
+            .path
+    }()
+
     /// Load all blog posts from the blog directory
     static func loadAllPosts() -> [BlogPost] {
         let fileManager = FileManager.default
-        let currentDirectory = fileManager.currentDirectoryPath
-        let blogPath = "\(currentDirectory)/\(blogDirectory)"
-        
+
         do {
-            let files = try fileManager.contentsOfDirectory(atPath: blogPath)
+            let files = try fileManager.contentsOfDirectory(atPath: blogDirectory)
             let markdownFiles = files.filter { $0.hasSuffix(".md") }
-            
+
             var posts: [BlogPost] = []
-            
+
             for file in markdownFiles {
-                let filePath = "\(blogPath)/\(file)"
+                let filePath = "\(blogDirectory)/\(file)"
                 if let content = try? String(contentsOfFile: filePath, encoding: .utf8),
                    let post = try? BlogPost.parse(from: content) {
                     posts.append(post)
@@ -43,9 +53,7 @@ struct BlogService {
     
     /// Load a specific blog post by slug
     static func loadPost(slug: String) -> BlogPost? {
-        let fileManager = FileManager.default
-        let currentDirectory = fileManager.currentDirectoryPath
-        let filePath = "\(currentDirectory)/\(blogDirectory)/\(slug).md"
+        let filePath = "\(blogDirectory)/\(slug).md"
         
         guard let content = try? String(contentsOfFile: filePath, encoding: .utf8),
               let post = try? BlogPost.parse(from: content) else {

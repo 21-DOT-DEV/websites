@@ -41,19 +41,23 @@ Never apply `proof.patch` wholesale.
   `organizationsSection` and delete `BitchatPlaceholderIcon` and
   `GalaxoidLabsPlaceholderIcon` — Bitchat is excluded per its own docs
   (stopped using the package); Galaxoid Labs comes out unless the
-  maintainer confirms usage evidence before merge. The other ten entries
-  stay until the redesign replaces the section (FR-016) ·
+  maintainer confirms usage evidence before merge — resolved
+  2027-01-01: the maintainer retained Galaxoid Labs on the live page
+  until PR 7 replaces the section (research.md), so only Bitchat was
+  removed and `GalaxoidLabsPlaceholderIcon` stays. The remaining
+  entries stay until the redesign replaces the section (FR-016) ·
   `Sources/21-dev/Pages/Packages/P256K.swift`,
   `Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift`,
   `Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift`
 
 **Checkpoint:** `nocorrect swift run 21-dev` regenerates with only the
-retained entries; `grep -rn 'Bitchat\|Galaxoid' Sources/ Tests/` is empty;
-`swift test` green.
+retained entries; `grep -rn 'Bitchat' Sources/ Tests/` is empty
+(Galaxoid Labs is retained per the maintainer decision recorded in
+research.md); `swift test` green.
 
 ## Claims copy remediation — PR 1b
 
-- [ ] T027 [P] Claims copy fixes — apply the maintainer-approved wording
+- [x] T027 [P] Claims copy fixes — apply the maintainer-approved wording
   below to the homepage and its `llms-full.txt` copy, leaving the P256K
   llms block to PR 2b. `Homepage.swift`: replace the three About strings
   and the featured-package description; drop "to ship faster" from the
@@ -76,23 +80,33 @@ retained entries; `grep -rn 'Bitchat\|Galaxoid' Sources/ Tests/` is empty;
   small PR (FR-015) · `Sources/21-dev/Pages/Homepage.swift`,
   `Sources/21-dev/SiteGenerator.swift`,
   `Sources/21-dev/Pages/Packages/PackagesListingPage.swift`
-- [ ] T028 Banned-phrase regression test — render every page through
-  `SiteRoutes.allPages` and fail on any FR-015 phrase
-  case-insensitively, matching "seamless" on its own so "Seamlessly" is
-  caught too; wrap the P256K page's check in `withKnownIssue` — it starts
-  failing once PR 7 cleans the page, and PR 7 removes the wrapper.
-  Approved exceptions live in a short list in the test with evidence in
-  research.md · `Tests/IntegrationTests/`
-- [ ] T029 Maintainer — approve or reject the FR-015 audit findings before
+- [x] T028 Banned-phrase regression test — render every page through
+  `SiteRoutes.allPages`, parse each once with SwiftSoup, and fail on any
+  FR-015 or FR-016 listed phrase case-insensitively across the page's
+  plain-text pieces — visible text, every attribute value, and each
+  decoded string in the page's structured data — with whitespace collapsed
+  first: FR-015's six phrases matched as substrings, "seamless" on its
+  own so "Seamlessly" is caught too, and FR-016's "trusted by" matched
+  on whole words so "entrusted by" passes. Wrap only the P256K page's
+  FR-015 check in `withKnownIssue` — it starts failing once PR 7 cleans
+  the page, and PR 7 removes the wrapper; "trusted by" is enforced on
+  every page including P256K. Approved exceptions name one page and one
+  exact sentence, never a phrase site-wide — the sentence is deleted from
+  a piece before matching, so a phrase passes only inside it, and an
+  exception with no reason or matching nothing fails the suite. FR-015
+  exceptions need owner approval and evidence in research.md, FR-016
+  endorsement exceptions need the project owner's written approval there,
+  and a neutral use needs only a short reason · `Tests/IntegrationTests/`
+- [x] T029 Maintainer — approve or reject the FR-015 audit findings before
   PR 1b merges, recorded in research.md; the audit covers every page in
   `Sources/21-dev/Pages/` plus `Sources/21-dev/SiteGenerator.swift`
   (banned phrases replaced or individually justified as documented
   exceptions; install instructions and examples executed or otherwise
   verified) · maintainer, `research.md`
 
-**Checkpoint:** no FR-015 phrase remains on non-P256K pages or in the
-homepage llms copy; the regression test is green with only the P256K
-known-issue; audit outcome recorded.
+**Checkpoint:** no FR-015 or FR-016 listed phrase remains on non-P256K
+pages or in the homepage llms copy; the regression test is green with
+only the P256K known-issue; audit outcome recorded.
 
 ## Typed facts — PR 2
 
@@ -150,7 +164,8 @@ facts definition.
   in order; no answer is empty (converters return empty on render
   failure); each Markdown answer with links reduced to their text equals
   `answer`; links are absolute. Extend the PR 1b banned-phrase suite to
-  `llms-full.txt` via the new function — known-issue until PR 7 ·
+  `llms-full.txt` via the new function — FR-015 phrases are a known
+  issue until PR 7, FR-016 "trusted by" is enforced immediately ·
   `Tests/`
 - [ ] T033 Record in spec 013 that the P256K part of its FR-003 is
   delivered by 016 PR 2b; general Markdown escaping, other pages' llms
@@ -300,7 +315,9 @@ into two PRs if the diff runs well over ~300 lines.
 
 - [ ] T016 Rewrite `P256KPage` to the prototype's section order —
   breadcrumb trail, hero with the explorer inside it, code tabs, apps
-  list, feature rail, install tabs with requirements, platforms and
+  list, feature rail, install tabs with requirements (the CocoaPods tab
+  stays with an upstream-retirement deprecation warning per the
+  research.md audit), platforms and
   license, API cards, FAQ, closing call to action — keeping the
   prototype's alternating backgrounds (grey: code tabs, features, API
   cards; white: apps, install, FAQ; dark: closing). Visible breadcrumb
@@ -334,8 +351,9 @@ into two PRs if the diff runs well over ~300 lines.
   line, Xcode URL, Podfile, ECDSA, Schnorr); freshness `datetime` equals
   visible date and is build-time independent (SC-009); JSON-LD matches
   visible breadcrumbs and the FAQ items included in structured data
-  (SC-006); the P256K `llms-full.txt` block contains no FR-015 banned
-  phrase; mutating the facts fixture propagates with no independent
+  (SC-006); the P256K `llms-full.txt` block contains no FR-015 or FR-016
+  listed banned phrase; mutating the facts fixture propagates with no
+  independent
   current-version literal (SC-008); responsive overflow hooks (SC-001,
   SC-004) · `Tests/IntegrationTests/`
 - [ ] T018 Update `CodeCopyTests` — pinned button count 5→6 and contract
@@ -350,7 +368,15 @@ into two PRs if the diff runs well over ~300 lines.
   research.md — or leave `nil` and the line never renders · maintainer
 - [ ] T021 Maintainer — in PR 7 check the new P256K copy and that the
   install steps work; replace the prototype hero's "An efficient
-  library" phrasing unless there is evidence for it. If a later audit
+  library" phrasing unless there is evidence for it. Also review
+  "commonly used" in the "What is P256K?" and "What cryptographic
+  operations does P256K support?" FAQ answers — reword it or record
+  evidence; suggested wording for the first: "secp256k1, the elliptic
+  curve Bitcoin uses for its signatures". Also review "Comprehensive
+  documentation, tutorials, and API references" in the "Where can I
+  find documentation and examples?" FAQ answer — an unevidenced
+  evaluative claim carried over from the prototype; reword it or record
+  evidence. If a later audit
   finds more FR-015 violations, the agent fixes them in PR 1b while it is
   open, otherwise in a new small PR — only P256K page copy goes in PR 7 ·
   maintainer

@@ -29,7 +29,7 @@ struct PackagesListingPage {
         ),
         (
             name: "swift-event",
-            description: "Swift package for libevent, a portable event notification library used for building scalable network services.",
+            description: "Swift package for libevent, a portable event notification library used for building network services.",
             href: "https://github.com/21-DOT-DEV/swift-event",
             isExternal: true
         ),
