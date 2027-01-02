@@ -3,15 +3,17 @@
 
 # Cloudflare Pages applies ALL matching rules and CONCATENATES values for repeated header keys (e.g. two rules each setting Cache-Control yields a single comma-separated value). To avoid that, the catch-all `/*` rule below intentionally does NOT set Cache-Control or Vary; specific paths declare their own caching. Paths that previously inherited Cache-Control from `/*` (llms.txt, sitemap.xml, etc.) now declare it explicitly.
 
-# Static assets — daily caching until filenames are hashed
+# Static assets — daily caching; filenames are not content-hashed
 /static/*
   Cache-Control: public, max-age=86400
   Vary: Accept-Encoding
 
+# Fingerprinted assets — content-hashed filenames (spec 017), safe to mark immutable
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
   Vary: Accept-Encoding
 
+# Images — daily caching; filenames are not content-hashed
 /images/*
   Cache-Control: public, max-age=86400
   Vary: Accept-Encoding

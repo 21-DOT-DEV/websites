@@ -89,7 +89,7 @@ script loads and copying works (plan.md Tasks item 1).
 
 ## Production proof — rollout step 3
 
-- [ ] T009 Real `copy.js` edit, redeployed to production; maintainer
+- [x] T009 Real `copy.js` edit, redeployed to production; maintainer
   confirms a returning browser gets the new hashed script on its next
   normal visit (SC-001) · maintainer-performed
 
