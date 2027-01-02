@@ -55,6 +55,7 @@ let package = Package(
         .testTarget(
             name: "IntegrationTests",
             dependencies: [
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
                 "DesignSystem",
                 "21-dev",
                 "TestUtils",
