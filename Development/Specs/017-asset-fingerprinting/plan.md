@@ -154,14 +154,6 @@ suppressed on failure).
 
 ## Tasks
 
-- [ ] Owner: maintainer — after step-2 deploy, confirm the preview loads
-  the hashed script and copying works. Exit: P256K copy buttons function
-  against `/assets/copy-<hash>.js`; verify with `curl -s` on the preview
-  URL showing the hashed `src` in the response body.
-- [ ] Owner: maintainer — after a real `copy.js` edit deploys to
-  production, confirm a returning browser receives the new hashed script
-  on its next normal visit (SC-001). Exit: observed fetch of the new
-  hashed filename without forced refresh.
 - [ ] Owner: maintainer — evaluate the four step-4 production conditions
   (SC-001–SC-004; SC-004 is already satisfied by the step-2 CI step
   running against `_headers.prod`). Exit: all hold → ship step 4; any
