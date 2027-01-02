@@ -2,6 +2,8 @@
 // Deferred by BasePage. Reveals each panel's control only when the Clipboard
 // API exists and the panel's <code> has non-empty text; copies textContent
 // verbatim so the payload is byte-identical to the visible sample.
+// Served under a content-hashed filename (spec 017): references are
+// rewritten at build time, so edit this file freely — no manual renaming.
 (function () {
   "use strict";
 
