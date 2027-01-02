@@ -1,0 +1,31 @@
+From b80ddac8e587cf7aec3387b328a1bfe0d215628f Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 17:53:06 -0800
+Subject: [PATCH 14/15] proof: year-range test
+
+---
+ Tests/DesignSystemTests/Models/CalendarDateTests.swift | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/Tests/DesignSystemTests/Models/CalendarDateTests.swift b/Tests/DesignSystemTests/Models/CalendarDateTests.swift
+index 8aac9e4..89d0088 100644
+--- a/Tests/DesignSystemTests/Models/CalendarDateTests.swift
++++ b/Tests/DesignSystemTests/Models/CalendarDateTests.swift
+@@ -37,6 +37,14 @@ struct CalendarDateTests {
+         #expect(CalendarDate(input) == nil)
+     }
+ 
++    @Test("years run from 1 to 9999")
++    func yearRange() {
++        #expect(CalendarDate("0000-01-01") == nil)
++        #expect(CalendarDate(year: 0, month: 1, day: 1) == nil)
++        #expect(CalendarDate(year: 10_000, month: 1, day: 1) == nil)
++        #expect(CalendarDate("0001-01-01") != nil && CalendarDate("9999-12-31") != nil)
++    }
++
+     @Test("leap years follow the Gregorian rule")
+     func leapYears() {
+         #expect(CalendarDate("2000-02-29") != nil)
+-- 
+2.54.0 (Apple Git-157)
+

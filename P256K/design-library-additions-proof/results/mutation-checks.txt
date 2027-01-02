@@ -1,0 +1,18 @@
+CAUGHT  CalendarDate: 4 failed assertion(s) in 7 tests  ['Self.monthNames[month - 1]' -> 'Self.monthNames[month % 12]']
+CAUGHT  CalendarDate (leap rule): 1 failed assertion(s) in 7 tests  ['year % 100 != 0) || year % 400 == 0' -> 'year % 100 != 0) || year % 1000 == 0']
+CAUGHT  WordmarkIcon: 2 failed assertion(s) in 6 tests  ['let first = 140 - 26' -> 'let first = 141 - 26']
+CAUGHT  PackageFacts: 1 failed assertion(s) in 5 tests  ["'~> \\(version)'" -> "'~> 0.25.1'"]
+CAUGHT  FAQ Markdown: 3 failed assertion(s) in 7 tests  ['return "[\\(inner)](\\(href))"' -> 'return inner']
+CAUGHT  InlineText: 1 failed assertion(s) in 13 tests  ['Link(text, destination: url).textDecoration(.under' -> 'Link(text, destination: url).focusRing()']
+CAUGHT  ExternalLink: 19 failed assertion(s) in 11 tests  ['if newTab { attributes["rel"] = NewTab.rel }' -> 'if false { attributes["rel"] = NewTab.rel }']
+CAUGHT  Motion: 1 failed assertion(s) in 8 tests  ['transition-duration: 0.01ms !important;' -> 'transition-duration: 150ms !important;']
+CAUGHT  Card: 2 failed assertion(s) in 15 tests  ['background(.palette(.gray, darkness: 50)).border(.' -> 'background(.palette(.gray, darkness: 50)).cornerRa']
+CAUGHT  BreadcrumbTrail: 2 failed assertion(s) in 11 tests  ['BreadcrumbItemSchema(position: index + 1,' -> 'BreadcrumbItemSchema(position: index + 2,']
+CAUGHT  CodeBlock: 4 failed assertion(s) in 14 tests  ['.modifier(AttributeModifier(["tabindex": "0", "rol' -> '.modifier(AttributeModifier(["role": "region"]))']
+CAUGHT  CodeBlock (word boundary): 2 failed assertion(s) in 14 tests  ['if !startsInsideWord && !endsInsideWord { return r' -> 'return range']
+CAUGHT  ClassAudit: 1 failed assertion(s) in 8 tests  ['!styled.contains(name) && !allowing.contains(name)' -> '!styled.contains(where: { $0.hasPrefix(name) }) &&']
+CAUGHT  ContrastAudit: 22 failed assertion(s) in 19 tests  ['let required = try isLargeText(element) ? 3.0 : 4.' -> 'let required = try isLargeText(element) ? 3.0 : 3.']
+CAUGHT  ContrastAudit (inheritance): 3 failed assertion(s) in 19 tests  ['            current = element.parent()' -> '            current = nil']   (re-run on its own after the function was rewritten)
+CAUGHT  TextStyle: 1 failed assertion(s) in 3 tests  ['case .title1: fontSize(.fourXLarge).fontWeight(.bo' -> 'case .title1: fontSize(.extraExtraExtraLarge).font']
+CAUGHT  PageAudit newTabRel: 4 failed assertion(s) in 19 tests  ['if rel.isDisjoint(with: ["noopener", "noreferrer"]' -> 'if rel.isDisjoint(with: ["noopener", "noreferrer",']
+17 of 17 mutations caught

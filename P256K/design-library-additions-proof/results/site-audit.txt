@@ -1,0 +1,138 @@
+# swift run 21-dev audit <folder> --verbose
+
+## baseline
+PageAudit: 213 finding(s) on 8 pages
+  oneMainLandmark: 8 on 8 page(s)
+  oneH1: 0 on 0 page(s)
+  headingOrder: 3 on 3 page(s)
+  linkName: 31 on 8 page(s)
+  buttonName: 5 on 1 page(s)
+  imageAlt: 0 on 0 page(s)
+  iconSemantics: 63 on 8 page(s)
+  altOnNonImage: 32 on 8 page(s)
+  inlineEventHandler: 5 on 1 page(s)
+  uniqueIDs: 1 on 1 page(s)
+  newTabRel: 65 on 8 page(s)
+ClassAudit: 4 class name(s) in the pages have no rule in static/style.css
+  aria-current-page: 8 page(s) ["404.html", "blog/404.html", "blog/hello-world/index.html", "blog/index.html", "index.html", "packages/404.html", "packages/index.html", "packages/p256k/index.html"]
+  fill-opacity-100: 1 page(s) ["packages/p256k/index.html"]
+  fill-orange: 1 page(s) ["packages/p256k/index.html"]
+  shadow-3xl: 1 page(s) ["packages/p256k/index.html"]
+ContrastAudit (light): 9 failing colour pair(s), 54 element(s)
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 9 element(s) on 1 page(s), e.g. "We've wrapped"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 8 element(s) on 1 page(s), e.g. "Learn more"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+ContrastAudit (dark): 10 failing colour pair(s), 54 element(s)
+  1.43:1 (needs 4.5) (default) on bg-gray-800: 3 element(s) on 1 page(s), e.g. "Elliptic Curve Digital Signature Algorit"
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 9 element(s) on 1 page(s), e.g. "We've wrapped"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 5 element(s) on 1 page(s), e.g. "Install via SPM"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+
+## eight-items
+PageAudit: 73 finding(s) on 8 pages
+  oneMainLandmark: 0 on 0 page(s)
+  oneH1: 0 on 0 page(s)
+  headingOrder: 0 on 0 page(s)
+  linkName: 0 on 0 page(s)
+  buttonName: 0 on 0 page(s)
+  imageAlt: 0 on 0 page(s)
+  iconSemantics: 0 on 0 page(s)
+  altOnNonImage: 0 on 0 page(s)
+  inlineEventHandler: 0 on 0 page(s)
+  uniqueIDs: 0 on 0 page(s)
+  newTabRel: 73 on 8 page(s)
+ClassAudit: 3 class name(s) in the pages have no rule in static/style.css
+  fill-opacity-100: 1 page(s) ["packages/p256k/index.html"]
+  fill-orange: 1 page(s) ["packages/p256k/index.html"]
+  shadow-3xl: 1 page(s) ["packages/p256k/index.html"]
+ContrastAudit (light): 9 failing colour pair(s), 54 element(s)
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 9 element(s) on 1 page(s), e.g. "We've wrapped"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 8 element(s) on 1 page(s), e.g. "Learn more"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+ContrastAudit (dark): 10 failing colour pair(s), 54 element(s)
+  1.43:1 (needs 4.5) (default) on bg-gray-800: 3 element(s) on 1 page(s), e.g. "Elliptic Curve Digital Signature Algorit"
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 9 element(s) on 1 page(s), e.g. "We've wrapped"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 5 element(s) on 1 page(s), e.g. "Install via SPM"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+
+## twenty-items
+PageAudit: 0 finding(s) on 8 pages
+  oneMainLandmark: 0 on 0 page(s)
+  oneH1: 0 on 0 page(s)
+  headingOrder: 0 on 0 page(s)
+  linkName: 0 on 0 page(s)
+  buttonName: 0 on 0 page(s)
+  imageAlt: 0 on 0 page(s)
+  iconSemantics: 0 on 0 page(s)
+  altOnNonImage: 0 on 0 page(s)
+  inlineEventHandler: 0 on 0 page(s)
+  uniqueIDs: 0 on 0 page(s)
+  newTabRel: 0 on 0 page(s)
+ClassAudit: 0 class name(s) in the pages have no rule in static/style.css
+ContrastAudit (light): 9 failing colour pair(s), 53 element(s)
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 8 element(s) on 1 page(s), e.g. "We've wrapped  into a package and made i"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 8 element(s) on 1 page(s), e.g. "Learn more"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+ContrastAudit (dark): 10 failing colour pair(s), 53 element(s)
+  1.43:1 (needs 4.5) (default) on bg-gray-800: 3 element(s) on 1 page(s), e.g. "Elliptic Curve Digital Signature Algorit"
+  1.92:1 (needs 4.5) gradient text from-orange-400 to-red-500 via-yellow-500 on (page): 5 element(s) on 1 page(s), e.g. "Integration"
+  2.56:1 (needs 4.5) text-slate-400 on (page): 8 element(s) on 1 page(s), e.g. "We've wrapped  into a package and made i"
+  2.68:1 (needs 4.5) text-orange-500 on bg-gray-50: 5 element(s) on 1 page(s), e.g. "Install via SPM"
+  2.80:1 (needs 4.5) text-orange-500 on (page): 1 element(s) on 1 page(s), e.g. "libsecp256k1"
+  2.80:1 (needs 4.5) text-white on bg-orange-500: 4 element(s) on 2 page(s), e.g. "Get Started"
+  3.41:1 (needs 4.5) text-orange-600 on bg-gray-50: 7 element(s) on 3 page(s), e.g. "Homepage"
+  3.43:1 (needs 4.5) text-gray-500 on bg-[#1c1e28]: 6 element(s) on 1 page(s), e.g. "// Create ECDSA keypair"
+  3.56:1 (needs 4.5) text-orange-600 on bg-white: 2 element(s) on 2 page(s), e.g. "← Back to Blog"
+  4.42:1 (needs 4.5) text-[#A167E6] on bg-[#1c1e28]: 12 element(s) on 1 page(s), e.g. "publicKey"
+
+## a folder with no pages
+❌ No .html files found under /does/not/exist. Nothing was audited.
+exit status 1
+
+## pages but no compiled stylesheet
+PageAudit: 0 finding(s) on 1 pages
+  oneMainLandmark: 0 on 0 page(s)
+  oneH1: 0 on 0 page(s)
+  headingOrder: 0 on 0 page(s)
+  linkName: 0 on 0 page(s)
+  buttonName: 0 on 0 page(s)
+  imageAlt: 0 on 0 page(s)
+  iconSemantics: 0 on 0 page(s)
+  altOnNonImage: 0 on 0 page(s)
+  inlineEventHandler: 0 on 0 page(s)
+  uniqueIDs: 0 on 0 page(s)
+  newTabRel: 0 on 0 page(s)
+❌ ClassAudit could not run: no compiled stylesheet at /tmp/dla/empty-site/static/style.css
+ContrastAudit (light): 0 failing colour pair(s), 0 element(s)
+ContrastAudit (dark): 0 failing colour pair(s), 0 element(s)
+exit status 1

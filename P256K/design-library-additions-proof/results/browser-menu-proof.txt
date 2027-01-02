@@ -1,0 +1,54 @@
+320px light: disclosure=true list=false summary=44x44 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+320px dark+reduced-motion: disclosure=true list=false summary=44x44 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+768px light: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+768px dark+reduced-motion: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+1024px light: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+1024px dark+reduced-motion: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+1440px light: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+1440px dark+reduced-motion: disclosure=false list=true summary=0x0 headerOverflow=false current=["P256K:600:underline"] axe(header) violations=0 
+
+== keyboard @320px
+  Tab → a "21.dev" outline=auto 1px rgb(0, 95, 204) 91x36
+  Tab → summary "☰
+Menu" outline=solid 2px rgb(37, 99, 235) 44x44
+  open before Enter: false
+  open after Enter: true
+  Tab → a "Blog" outline=solid 2px rgb(37, 99, 235) 272x44
+  Tab → a "P256K" outline=solid 2px rgb(37, 99, 235) 272x44
+  Tab → a "Docs" outline=solid 2px rgb(37, 99, 235) 272x44
+  open after Escape: true
+  Shift+Tab ×3 → summary "☰
+Menu" outline=solid 2px rgb(37, 99, 235) 44x44
+  open after Space on summary: false
+== accessibility tree of the header, closed:
+    - banner:
+      - link "21.dev":
+        - /url: /
+        - paragraph: 21.dev
+      - navigation "Main":
+        - group: Menu
+== accessibility tree of nav, open:
+    - navigation "Main":
+      - group:
+        - text: Menu
+        - list:
+          - listitem:
+            - link "Blog":
+              - /url: /blog/
+          - listitem:
+            - link "P256K":
+              - /url: /packages/p256k/
+          - listitem:
+            - link "Docs":
+              - /url: https://docs.21.dev/documentation/
+== open panel geometry @320: {"left":0,"right":320,"top":116,"headerBottom":117,"links":["272x44","272x44","272x44"]}
+== toggle click → 2 frames later, 30 runs (ms): {"median":"33.3","p95":"33.8"} | scripts on page: 0
+
+== text pairs: link gray-700 on white 10.31 | current gray-900 on white 17.74 | hover rgb(194, 65, 12) on white 5.18
+== focus ring blue-600 #2563eb against each surface (needs 3:1, WCAG 1.4.11): white (header, page) 5.17 | gray-50 (hero, cards) 4.95 | orange-50 (help band) 4.87 | gray-900 (footer) 3.43 | #1c1e28 (code panel) 3.21 | gray-100 4.70 | gray-800 (dark card) 2.84
+
+== bytes raw/gzip/brotli
+  /: baseline 12336/3741/3012 → proof 14604/3927/3155 (Δ +2268/+186/+143)
+  /packages/p256k/: baseline 74411/17453/13536 → proof 78760/17757/13764 (Δ +4349/+304/+228)
+  /404.html: baseline 7493/2579/2079 → proof 9761/2764/2232 (Δ +2268/+185/+153)
+  /static/style.css: baseline 21261/4883/4232 → proof 21896/4945/4295 (Δ +635/+62/+63)

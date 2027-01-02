@@ -1,0 +1,327 @@
+From 47d0b3b2ca71a0e81d711b316cec39361158ed91 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:52:19 -0800
+Subject: [PATCH 07/15] proof: ClassAudit
+
+---
+ Sources/21-dev/SiteAudit.swift                |  14 ++
+ Sources/DesignSystem/Audit/ClassAudit.swift   | 146 ++++++++++++++++++
+ Sources/DesignSystem/Icons/GeyserLogo.swift   |   4 +-
+ Sources/DesignSystem/Icons/OpenSatsLogo.swift |   4 +-
+ .../Audit/ClassAuditTests.swift               |  93 +++++++++++
+ 5 files changed, 257 insertions(+), 4 deletions(-)
+ create mode 100644 Sources/DesignSystem/Audit/ClassAudit.swift
+ create mode 100644 Tests/DesignSystemTests/Audit/ClassAuditTests.swift
+
+diff --git a/Sources/21-dev/SiteAudit.swift b/Sources/21-dev/SiteAudit.swift
+index 8d0e51e..8618677 100644
+--- a/Sources/21-dev/SiteAudit.swift
++++ b/Sources/21-dev/SiteAudit.swift
+@@ -46,6 +46,20 @@ enum SiteAudit {
+             let row = perRule[rule] ?? (0, 0)
+             print("  \(rule.rawValue): \(row.findings) on \(row.pages) page(s)")
+         }
++
++        // Classes with no rule. Needs the stylesheet Tailwind compiles after the pages are written.
++        let stylesheet = directory.appending(path: "static/style.css")
++        if let css = try? String(contentsOf: stylesheet, encoding: .utf8) {
++            let unstyled = try ClassAudit.unstyledClasses(inHTML: pages.map(\.html), css: css)
++            print("ClassAudit: \(unstyled.count) class name(s) in the pages have no rule in static/style.css")
++            for name in unstyled {
++                let users = try pages.filter { try ClassAudit.classNames(inHTML: $0.html).contains(name) }.map(\.path)
++                print("  \(name): \(users.count) page(s)" + (verbose ? " \(users)" : ""))
++            }
++            total += unstyled.count
++        } else {
++            print("ClassAudit: skipped, no compiled stylesheet at \(stylesheet.path)")
++        }
+         return total
+     }
+ }
+diff --git a/Sources/DesignSystem/Audit/ClassAudit.swift b/Sources/DesignSystem/Audit/ClassAudit.swift
+new file mode 100644
+index 0000000..3139dff
+--- /dev/null
++++ b/Sources/DesignSystem/Audit/ClassAudit.swift
+@@ -0,0 +1,146 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import SwiftSoup
++
++/// Finds class names that are written in the HTML but have no rule in the stylesheet.
++///
++/// Such a class does nothing. It is usually a typo (`shadow-3xl`), a class from another
++/// Tailwind version, or an arbitrary variant that the renderer escaped beyond
++/// recognition. Tailwind never reports it, because Tailwind only reads the HTML.
++///
++/// It needs the compiled stylesheet, so run it after Tailwind, not while pages render.
++public enum ClassAudit {
++    /// Classes that are meant to have no rule of their own: Tailwind's `group` and `peer` markers.
++    public static let markerClasses: Set<String> = ["group", "peer"]
++
++    /// Every class name used in a class attribute anywhere in `html`.
++    public static func classNames(inHTML html: String) throws -> Set<String> {
++        var names: Set<String> = []
++        for element in try SwiftSoup.parse(html).select("[class]").array() {
++            for name in try element.attr("class").split(whereSeparator: \.isWhitespace) {
++                names.insert(String(name))
++            }
++        }
++        return names
++    }
++
++    /// Every class name that appears in a selector in `css`, with CSS escapes undone.
++    ///
++    /// `.md\:flex` gives `md:flex`; `.\32xl\:px-8` gives `2xl:px-8`. Text inside declaration
++    /// blocks, strings and comments is ignored, so a class-like token in a `url()` is not counted.
++    public static func classNames(inCSS css: String) -> Set<String> {
++        var names: Set<String> = []
++        let characters = Array(selectorText(of: css))
++        var index = 0
++        while index < characters.count {
++            guard characters[index] == "." else { index += 1; continue }
++            var name = ""
++            var cursor = index + 1
++            while cursor < characters.count {
++                let character = characters[cursor]
++                if character == "\\", cursor + 1 < characters.count {
++                    // A hex escape is one to six hex digits and an optional single space.
++                    var hex = ""
++                    var probe = cursor + 1
++                    while probe < characters.count, hex.count < 6, characters[probe].isHexDigit { hex.append(characters[probe]); probe += 1 }
++                    if !hex.isEmpty, let scalar = UInt32(hex, radix: 16).flatMap(Unicode.Scalar.init) {
++                        name.unicodeScalars.append(scalar)
++                        cursor = probe < characters.count && characters[probe] == " " ? probe + 1 : probe
++                    } else {
++                        name.append(characters[cursor + 1])
++                        cursor += 2
++                    }
++                } else if character.isLetter || character.isNumber || character == "-" || character == "_" {
++                    name.append(character)
++                    cursor += 1
++                } else {
++                    break
++                }
++            }
++            if !name.isEmpty { names.insert(name) }
++            index = max(cursor, index + 1)
++        }
++        return names
++    }
++
++    /// Class names used in any of `pages` that have no rule in `css`, sorted.
++    /// - Parameters:
++    ///   - pages: The HTML of each page
++    ///   - css: The compiled stylesheet
++    ///   - allowing: Classes that are allowed to have no rule (default: Tailwind's markers).
++    ///     A name ending in `*` allows every class with that prefix, such as `js-*`.
++    public static func unstyledClasses(
++        inHTML pages: [String],
++        css: String,
++        allowing: Set<String> = markerClasses
++    ) throws -> [String] {
++        let styled = classNames(inCSS: css)
++        let prefixes = allowing.filter { $0.hasSuffix("*") }.map { String($0.dropLast()) }
++        var used: Set<String> = []
++        for page in pages { used.formUnion(try classNames(inHTML: page)) }
++        return used
++            .filter { name in
++                !styled.contains(name) && !allowing.contains(name)
++                    && !prefixes.contains { name.hasPrefix($0) }
++                    && !name.hasPrefix("group/") && !name.hasPrefix("peer/")
++            }
++            .sorted()
++    }
++
++    /// `css` with comments, strings and the contents of declaration blocks removed, leaving selectors.
++    private static func selectorText(of css: String) -> String {
++        var output = ""
++        let characters = Array(css)
++        var index = 0
++        // Depth of braces we are inside, and for each whether it is a declaration block.
++        var blocks: [Bool] = []
++        var prelude = ""
++        while index < characters.count {
++            let character = characters[index]
++            if character == "/", index + 1 < characters.count, characters[index + 1] == "*" {
++                index += 2
++                while index + 1 < characters.count, !(characters[index] == "*" && characters[index + 1] == "/") { index += 1 }
++                index += 2
++                continue
++            }
++            if character == "\"" || character == "'" {
++                index += 1
++                while index < characters.count, characters[index] != character {
++                    index += characters[index] == "\\" ? 2 : 1
++                }
++                index += 1
++                continue
++            }
++            if character == "\\", index + 1 < characters.count {
++                prelude.append(character)
++                prelude.append(characters[index + 1])
++                index += 2
++                continue
++            }
++            switch character {
++            case "{":
++                let trimmed = prelude.trimmingCharacters(in: .whitespacesAndNewlines)
++                // Conditional at-rules hold more rules; everything else opens declarations.
++                let holdsRules = ["@media", "@supports", "@layer", "@container", "@document"].contains { trimmed.hasPrefix($0) }
++                if !(blocks.last ?? false) { output += prelude + "\n" }
++                blocks.append(!holdsRules)
++                prelude = ""
++            case "}":
++                if !blocks.isEmpty { blocks.removeLast() }
++                prelude = ""
++            case ";":
++                prelude = ""
++            default:
++                prelude.append(character)
++            }
++            index += 1
++        }
++        return output
++    }
++}
+diff --git a/Sources/DesignSystem/Icons/GeyserLogo.swift b/Sources/DesignSystem/Icons/GeyserLogo.swift
+index fb42640..9c1f858 100644
+--- a/Sources/DesignSystem/Icons/GeyserLogo.swift
++++ b/Sources/DesignSystem/Icons/GeyserLogo.swift
+@@ -49,8 +49,8 @@ public struct GeyserLogo: View {
+                 SVGPath("M1026.96 110.419H1095.93C1111.33 110.419 1123.72 114.767 1133.12 123.464C1142.51 132.16 1147.21 144.605 1147.21 160.799C1147.21 189.991 1135.02 211.98 1110.63 226.773L1125.92 301.145C1126.52 303.745 1125.97 305.844 1124.27 307.442C1122.57 309.046 1120.22 309.841 1117.23 309.841H1079.74C1071.14 309.841 1066.55 307.244 1065.95 302.044L1058.15 237.569H1050.95L1038.36 302.643C1037.76 307.441 1034.56 309.84 1028.76 309.84H988.276C984.874 309.84 982.676 309.291 981.678 308.191C980.676 307.094 980.375 305.245 980.78 302.643L1016.77 117.616C1017.37 115.019 1018.36 113.169 1019.76 112.068C1021.16 110.972 1023.56 110.419 1026.96 110.419ZM1078.24 158.7H1066.24L1060.25 190.787H1071.64C1075.84 190.787 1079.49 189.039 1082.59 185.539C1085.69 182.045 1087.23 176.496 1087.23 168.895C1087.23 162.102 1084.24 158.7 1078.24 158.7Z")
+             }
+             .frame(width: 80, height: 24) // Approximate size based on w-20
+-            // TODO: Missing Slipstream APIs - using ClassModifier for object-contain and fill-orange
+-            .modifier(ClassModifier(add: "\(widthClass) object-contain fill-orange"))
++            // `fill-orange` was here; Tailwind has no such class, so it never coloured the logo.
++            .modifier(ClassModifier(add: "\(widthClass) object-contain"))
+             .icon(.decorative)
+         }
+         .display(.flex)
+diff --git a/Sources/DesignSystem/Icons/OpenSatsLogo.swift b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+index f8a4b1e..2482977 100644
+--- a/Sources/DesignSystem/Icons/OpenSatsLogo.swift
++++ b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+@@ -64,11 +64,11 @@ public struct OpenSatsLogo: View {
+                 SVGGroup {
+                     // Horizontal bar path
+                     SVGPath("m 32.574123,39.318559 v 3.810103 h 16.109611 v -3.810103 z")
+-                        .modifier(ClassModifier(add: "fill-[url(#radialGradient7056)] fill-opacity-100"))
++                        .modifier(ClassModifier(add: "fill-[url(#radialGradient7056)]"))
+ 
+                     // Angular left shape path
+                     SVGPath("m 14.849106,16.062097 v 4.551143 l 8.944674,5.680791 v 0.136942 l -8.944674,5.680274 V 36.66239 L 27.877769,28.107357 V 24.61713 Z")
+-                        .modifier(ClassModifier(add: "fill-[url(#radialGradient7056-7)] fill-opacity-100"))
++                        .modifier(ClassModifier(add: "fill-[url(#radialGradient7056-7)]"))
+                 }
+                 .transform(.matrix(a: 2.3991507,b: 0,c: 0,d: 2.3991507,e: 324.2199,f: 304.88344))
+             }
+diff --git a/Tests/DesignSystemTests/Audit/ClassAuditTests.swift b/Tests/DesignSystemTests/Audit/ClassAuditTests.swift
+new file mode 100644
+index 0000000..2b46139
+--- /dev/null
++++ b/Tests/DesignSystemTests/Audit/ClassAuditTests.swift
+@@ -0,0 +1,93 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Testing
++
++@Suite("ClassAudit")
++struct ClassAuditTests {
++
++    private let css = """
++    /* .commented-out{color:red} */
++    *,:after,:before{box-sizing:border-box}
++    .flex{display:flex}.px-6{padding-left:1.5rem;padding-right:1.5rem}
++    .hover\\:text-white:hover{color:#fff}
++    .focus-visible\\:outline-2:focus-visible{outline-width:2px}
++    .bg-\\[\\#1c1e28\\]{background-color:#1c1e28}
++    .max-w-\\[11rem\\]{max-width:11rem}
++    .hover\\:scale-\\[1\\.02\\]:hover{transform:scale(1.02)}
++    .border-white\\/10{border-color:hsla(0,0%,100%,.1)}
++    .aria-\\[current\\=page\\]\\:underline[aria-current=page]{text-decoration-line:underline}
++    .nav-disclosure>summary::-webkit-details-marker{display:none}
++    .icon{background:url("img/.not-a-class.png")}
++    @media (min-width:768px){.md\\:flex{display:flex}.md\\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
++    @media (min-width:1536px){.\\32xl\\:px-8{padding-left:2rem}}
++    @media (prefers-reduced-motion:reduce){*,:after,:before{transition-duration:.01ms!important}}
++    @supports (display:grid){.grid{display:grid}}
++    """
++
++    @Test("reads class names out of selectors and undoes CSS escapes")
++    func cssNames() {
++        let names = ClassAudit.classNames(inCSS: css)
++        #expect(names.isSuperset(of: [
++            "flex", "px-6", "hover:text-white", "focus-visible:outline-2", "bg-[#1c1e28]", "max-w-[11rem]",
++            "hover:scale-[1.02]", "border-white/10", "aria-[current=page]:underline", "nav-disclosure", "icon",
++            "md:flex", "md:grid-cols-4", "2xl:px-8", "grid",
++        ]))
++    }
++
++    @Test("ignores comments, strings and declaration values")
++    func cssIgnores() {
++        let names = ClassAudit.classNames(inCSS: css)
++        #expect(!names.contains("commented-out"))
++        #expect(!names.contains("not-a-class"))
++        #expect(!names.contains("5rem") && !names.contains("01ms") && !names.contains("1"))
++        #expect(!names.contains { $0.hasPrefix("png") })
++    }
++
++    @Test("a class is styled only if a rule names it exactly, not a longer class")
++    func exactMatch() throws {
++        let unstyled = try ClassAudit.unstyledClasses(inHTML: ["<p class=\"px flex-1 md:fle flex\">x</p>"], css: css)
++        #expect(unstyled == ["flex-1", "md:fle", "px"])
++    }
++
++    @Test("reports the four dead classes this site shipped")
++    func knownDeadClasses() throws {
++        let page = "<a class=\"flex aria-current-page shadow-3xl fill-orange fill-opacity-100 px-6\">x</a>"
++        #expect(try ClassAudit.unstyledClasses(inHTML: [page], css: css)
++            == ["aria-current-page", "fill-opacity-100", "fill-orange", "shadow-3xl"])
++    }
++
++    @Test("a class the renderer mangled is reported, because no rule matches the mangled name")
++    func ampersandVariant() throws {
++        // Slipstream writes `&` in a class attribute as `&amp;`; the browser turns it back,
++        // but Tailwind read the raw text and never generated the rule.
++        let page = "<details class=\"[&amp;::-webkit-details-marker]:hidden flex\"></details>"
++        #expect(try ClassAudit.unstyledClasses(inHTML: [page], css: css) == ["[&::-webkit-details-marker]:hidden"])
++    }
++
++    @Test("Tailwind's marker classes and allowed prefixes are not reported")
++    func allowances() throws {
++        let page = "<div class=\"group peer group/item js-menu js-open flex\"></div>"
++        #expect(try ClassAudit.unstyledClasses(inHTML: [page], css: css) == ["js-menu", "js-open"])
++        #expect(try ClassAudit.unstyledClasses(inHTML: [page], css: css, allowing: ClassAudit.markerClasses.union(["js-*"])).isEmpty)
++    }
++
++    @Test("classes are collected across pages and reported once, sorted")
++    func acrossPages() throws {
++        let pages = ["<p class=\"zeta flex\">a</p>", "<p class=\"alpha  zeta\n px-6\">b</p>", "<p>no class</p>"]
++        #expect(try ClassAudit.unstyledClasses(inHTML: pages, css: css) == ["alpha", "zeta"])
++        #expect(try ClassAudit.classNames(inHTML: pages[1]) == ["alpha", "zeta", "px-6"])
++    }
++
++    @Test("empty input is not a finding")
++    func empty() throws {
++        #expect(try ClassAudit.unstyledClasses(inHTML: [], css: "").isEmpty)
++        #expect(ClassAudit.classNames(inCSS: "").isEmpty)
++        #expect(try ClassAudit.unstyledClasses(inHTML: ["<p class=\"\">x</p>"], css: css).isEmpty)
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

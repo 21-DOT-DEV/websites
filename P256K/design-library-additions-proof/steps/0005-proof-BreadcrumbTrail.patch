@@ -1,0 +1,591 @@
+From e087d7b9ec61d5410a7f168385f13c638a8f89e6 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:33:47 -0800
+Subject: [PATCH 05/15] proof: BreadcrumbTrail
+
+---
+ .../21-dev/Pages/Blog/BlogListingPage.swift   |  18 ++-
+ Sources/21-dev/Pages/Blog/BlogPostPage.swift  |  17 ++-
+ Sources/21-dev/Pages/Packages/P256K.swift     |  18 ++-
+ .../Pages/Packages/PackagesListingPage.swift  |  18 ++-
+ .../DesignSystem/Components/Breadcrumb.swift  |  93 ++++++++++------
+ .../DesignSystem/Layouts/PageSection.swift    |  37 ++++---
+ .../DesignSystem/Models/BreadcrumbTrail.swift |  54 +++++++++
+ ...BreadcrumbListSchema+BreadcrumbTrail.swift |  28 +++++
+ .../Components/BreadcrumbTests.swift          |   7 +-
+ .../Models/BreadcrumbTrailTests.swift         | 104 ++++++++++++++++++
+ 10 files changed, 324 insertions(+), 70 deletions(-)
+ create mode 100644 Sources/DesignSystem/Models/BreadcrumbTrail.swift
+ create mode 100644 Sources/DesignSystem/Models/Schema/BreadcrumbListSchema+BreadcrumbTrail.swift
+ create mode 100644 Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
+
+diff --git a/Sources/21-dev/Pages/Blog/BlogListingPage.swift b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+index 2e04f63..9151b38 100644
+--- a/Sources/21-dev/Pages/Blog/BlogListingPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+@@ -20,6 +20,9 @@ struct BlogListingPage {
+     private static let pageDescription = "Practical Bitcoin developer notes, Swift cryptography tutorials, and the latest P256K open-source updates—21.dev."
+     private static let pageURL = "\(SiteIdentity.url)blog/"
+     
++    /// Where this page sits in the site. Feeds the visible trail and the search-engine data.
++    static let trail = BreadcrumbTrail([.init(name: "Home", path: "/")], current: "Blog")
++
+     static func page(posts: [BlogPost]) -> some View {
+         let itemList = ItemListSchema(id: "\(pageURL)#itemlist", items: posts.enumerated().map { index, post in
+             ListItemSchema(
+@@ -44,10 +47,7 @@ struct BlogListingPage {
+                 ),
+                 itemList,
+                 SiteIdentity.organizationSchema,
+-                BreadcrumbListSchema(items: [
+-                    BreadcrumbItemSchema(position: 1, name: "Home", item: SiteIdentity.url),
+-                    BreadcrumbItemSchema(position: 2, name: "Blog")
+-                ])
++                BreadcrumbListSchema(trail: trail, baseURL: SiteIdentity.url)
+             ],
+             favicon: SiteDefaults.faviconConfig,
+             openGraph: SiteDefaults.openGraphConfig(
+@@ -59,7 +59,15 @@ struct BlogListingPage {
+             PageShell {
+                 SiteDefaults.header(currentPath: "/blog/")
+             } main: {
+-            
++
++            // The band below is gray; the strip above it matches so the trail reads as part of it.
++            Div {
++                Breadcrumb(trail: trail)
++                    .contentColumn(.standard)
++                    .padding(.top, 16)
++            }
++            .background(.palette(.gray, darkness: 50))
++
+             // Blog posts section
+             blogPostsSection(posts: posts)
+             
+diff --git a/Sources/21-dev/Pages/Blog/BlogPostPage.swift b/Sources/21-dev/Pages/Blog/BlogPostPage.swift
+index 38b7ca8..baf0509 100644
+--- a/Sources/21-dev/Pages/Blog/BlogPostPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogPostPage.swift
+@@ -67,6 +67,11 @@ struct BlogPostPage {
+             .filter { !$0.isEmpty }.count
+     }
+     
++    /// Where this post sits in the site. Feeds the visible trail and the search-engine data.
++    private var trail: BreadcrumbTrail {
++        BreadcrumbTrail([.init(name: "Home", path: "/"), .init(name: "Blog", path: "/blog/")], current: post.metadata.title)
++    }
++
+     private func buildSchemas() -> [any Schema] {
+         let description = generateDescription()
+         return [
+@@ -90,11 +95,7 @@ struct BlogPostPage {
+                 mainEntity: SchemaReference(id: "\(postURL)#blogposting")
+             ),
+             SiteIdentity.organizationSchema,
+-            BreadcrumbListSchema(items: [
+-                BreadcrumbItemSchema(position: 1, name: "Home", item: SiteIdentity.url),
+-                BreadcrumbItemSchema(position: 2, name: "Blog", item: "\(SiteIdentity.url)blog/"),
+-                BreadcrumbItemSchema(position: 3, name: post.metadata.title)
+-            ])
++            BreadcrumbListSchema(trail: trail, baseURL: SiteIdentity.url)
+         ]
+     }
+     
+@@ -119,7 +120,11 @@ struct BlogPostPage {
+             PageShell {
+                 SiteDefaults.header(currentPath: "/blog/\(post.metadata.slug)/")
+             } main: {
+-            
++
++            Breadcrumb(trail: trail)
++                .contentColumn(.standard)
++                .padding(.top, 16)
++
+             // Main content using compound BlogPost component
+             Div {
+                 BlogPostComponent(
+diff --git a/Sources/21-dev/Pages/Packages/P256K.swift b/Sources/21-dev/Pages/Packages/P256K.swift
+index 5cbd2fb..321f717 100644
+--- a/Sources/21-dev/Pages/Packages/P256K.swift
++++ b/Sources/21-dev/Pages/Packages/P256K.swift
+@@ -310,6 +310,12 @@ struct P256KPage {
+         ]
+     )
+     
++    /// Where this page sits in the site. Feeds the visible trail and the search-engine data.
++    static let trail = BreadcrumbTrail(
++        [.init(name: "Home", path: "/"), .init(name: "Packages", path: "/packages/")],
++        current: "P256K"
++    )
++
+     static var page: some View {
+         BasePage(
+             title: pageTitle,
+@@ -324,11 +330,7 @@ struct P256KPage {
+                     name: pageTitle,
+                     description: pageDescription
+                 ),
+-                BreadcrumbListSchema(items: [
+-                    BreadcrumbItemSchema(position: 1, name: "Home", item: SiteIdentity.url),
+-                    BreadcrumbItemSchema(position: 2, name: "Packages", item: "\(SiteIdentity.url)packages/"),
+-                    BreadcrumbItemSchema(position: 3, name: "P256K")
+-                ])
++                BreadcrumbListSchema(trail: trail, baseURL: SiteIdentity.url)
+             ],
+             favicon: SiteDefaults.faviconConfig,
+             openGraph: SiteDefaults.openGraphConfig(
+@@ -340,7 +342,11 @@ struct P256KPage {
+             PageShell {
+                 SiteDefaults.header(currentPath: "/packages/p256k/")
+             } main: {
+-            
++
++            Breadcrumb(trail: trail)
++                .contentColumn(.wide)
++                .padding(.top, 16)
++
+             codeHeroSection
+             
+             // Features section using new components
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index 83428a5..bcb5793 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -53,6 +53,9 @@ struct PackagesListingPage {
+         )
+     ]
+     
++    /// Where this page sits in the site. Feeds the visible trail and the search-engine data.
++    static let trail = BreadcrumbTrail([.init(name: "Home", path: "/")], current: "Packages")
++
+     static var page: some View {
+         let itemList = ItemListSchema(id: "\(pageURL)#itemlist", items: packages.enumerated().map { index, pkg in
+             ListItemSchema(
+@@ -77,10 +80,7 @@ struct PackagesListingPage {
+                 ),
+                 itemList,
+                 SiteIdentity.organizationSchema,
+-                BreadcrumbListSchema(items: [
+-                    BreadcrumbItemSchema(position: 1, name: "Home", item: SiteIdentity.url),
+-                    BreadcrumbItemSchema(position: 2, name: "Packages")
+-                ])
++                BreadcrumbListSchema(trail: trail, baseURL: SiteIdentity.url)
+             ],
+             favicon: SiteDefaults.faviconConfig,
+             openGraph: SiteDefaults.openGraphConfig(
+@@ -92,7 +92,15 @@ struct PackagesListingPage {
+             PageShell {
+                 SiteDefaults.header(currentPath: "/packages/")
+             } main: {
+-            
++
++            // The band below is gray; the strip above it matches so the trail reads as part of it.
++            Div {
++                Breadcrumb(trail: trail)
++                    .contentColumn(.standard)
++                    .padding(.top, 16)
++            }
++            .background(.palette(.gray, darkness: 50))
++
+             packagesSection
+             
+             } footer: {
+diff --git a/Sources/DesignSystem/Components/Breadcrumb.swift b/Sources/DesignSystem/Components/Breadcrumb.swift
+index d1fe296..7b9e23d 100644
+--- a/Sources/DesignSystem/Components/Breadcrumb.swift
++++ b/Sources/DesignSystem/Components/Breadcrumb.swift
+@@ -23,49 +23,78 @@ public struct BreadcrumbLevel: Sendable {
+     }
+ }
+ 
+-/// A visual breadcrumb navigation component rendered as a `<nav aria-label="Breadcrumb">`.
++/// A visible breadcrumb trail: `<nav aria-label="Breadcrumb">` holding an ordered list.
+ ///
+-/// The last item is plain text (not a link) since it represents the current page,
+-/// matching Google's structured data pattern where the final ListItem omits the URL.
++/// Every level but the last is a link. The last is the current page: plain text marked
++/// `aria-current="page"`, matching the structured-data pattern where the final item has no URL.
+ ///
+ /// ## Usage
+ /// ```swift
+-/// Breadcrumb(levels: [
+-///     BreadcrumbLevel(name: "Home", href: "/"),
+-///     BreadcrumbLevel(name: "Blog", href: "/blog/"),
+-///     BreadcrumbLevel(name: "Hello World")
+-/// ])
++/// Breadcrumb(trail: BreadcrumbTrail([.init(name: "Home", path: "/")], current: "Blog"))
+ /// ```
+ public struct Breadcrumb: View {
+     private let levels: [BreadcrumbLevel]
+-    
+-    public init(levels: [BreadcrumbLevel]) {
++    private let label: String
++
++    /// Creates a trail from separate levels. The last level should have no `href`.
++    /// - Parameters:
++    ///   - levels: The levels, outermost first
++    ///   - label: The navigation landmark's name (default: "Breadcrumb")
++    public init(levels: [BreadcrumbLevel], label: String = "Breadcrumb") {
+         self.levels = levels
++        self.label = label
+     }
+-    
+-    // RawHTML justified: Slipstream's ViewBuilder cannot infer types for
+-    // for-loop + conditional patterns needed here. The outer <nav> element
+-    // still uses Slipstream's Navigation + AttributeModifier for aria-label.
++
++    /// Creates the visible trail from the same value that feeds the search-engine data.
++    /// - Parameters:
++    ///   - trail: The page's trail
++    ///   - label: The navigation landmark's name (default: "Breadcrumb")
++    public init(trail: BreadcrumbTrail, label: String = "Breadcrumb") {
++        self.init(levels: trail.levels, label: label)
++    }
++
+     public var body: some View {
+-        Navigation {
+-            RawHTML(renderItems())
++        // Nothing to show for a page with no ancestors: a trail of one is not a trail.
++        if levels.count > 1 {
++            Navigation {
++                List(ordered: true) {
++                    ForEach(levels.indices, id: \.self) { index in
++                        ListItem {
++                            if index > 0 {
++                                // The separator is decoration: the list already conveys the order.
++                                Span("›")
++                                    .textColor(.palette(.gray, darkness: 600))
++                                    .margin(.horizontal, 8)
++                                    .ariaHidden()
++                            }
++                            level(levels[index], isLast: index == levels.count - 1)
++                        }
++                        .display(.flex)
++                        .alignItems(.center)
++                    }
++                }
++                .display(.flex)
++                .modifier(ClassModifier(add: "flex-wrap"))
++                .listStyle(.none)
++            }
++            .ariaLabel(label)
++            .fontSize(.small)
+         }
+-        .modifier(AttributeModifier("aria-label", value: "Breadcrumb"))
+-        .fontSize(.small)
+     }
+-    
+-    private func renderItems() -> String {
+-        levels.enumerated().map { index, level in
+-            var html = ""
+-            if index > 0 {
+-                html += "<span class=\"text-gray-400\"> › </span>"
+-            }
+-            if let href = level.href {
+-                html += "<a href=\"\(href)\" class=\"text-gray-500 hover:underline\">\(level.name)</a>"
+-            } else {
+-                html += "<span class=\"text-gray-700\">\(level.name)</span>"
+-            }
+-            return html
+-        }.joined()
++
++    @ViewBuilder
++    private func level(_ level: BreadcrumbLevel, isLast: Bool) -> some View {
++        if let href = level.href, !isLast {
++            Link(level.name, destination: URL(string: href))
++                .textColor(.palette(.gray, darkness: 600))
++                .textDecoration(.underline)
++                .padding(.vertical, 4)
++                .focusRing()
++        } else {
++            Span(level.name)
++                .textColor(.palette(.gray, darkness: 900))
++                .padding(.vertical, 4)
++                .ariaCurrent(.page)
++        }
+     }
+ }
+diff --git a/Sources/DesignSystem/Layouts/PageSection.swift b/Sources/DesignSystem/Layouts/PageSection.swift
+index 21a524b..af29145 100644
+--- a/Sources/DesignSystem/Layouts/PageSection.swift
++++ b/Sources/DesignSystem/Layouts/PageSection.swift
+@@ -61,20 +61,8 @@ public struct PageSection<Content: View>: View {
+         self.content = content()
+     }
+ 
+-    @ViewBuilder
+     private var column: some View {
+-        // Gutters: 24px, then 32px from the `lg` breakpoint. This is what the old
+-        // `16 / sm 24 / lg 32` chain actually rendered, because Slipstream writes no
+-        // prefix for the `small` breakpoint.
+-        let base = Div { content }
+-            .padding(.horizontal, 24)
+-            .padding(.horizontal, 32, condition: .startingAt(.large))
+-            .margin(.horizontal, .auto)
+-        switch width {
+-        case .reading: base.frame(maxWidth: .extraExtraExtraLarge)
+-        case .standard: base.frame(maxWidth: .fourXLarge)
+-        case .wide: base.frame(maxWidth: .sixXLarge)
+-        }
++        Div { content }.contentColumn(width)
+     }
+ 
+     @ViewBuilder
+@@ -95,3 +83,26 @@ public struct PageSection<Content: View>: View {
+         }
+     }
+ }
++
++extension View {
++    /// Makes this element the shared content column: the site's gutters, a maximum width, centred.
++    ///
++    /// ``PageSection`` uses it. Call it directly for a column that is not a band of its own,
++    /// such as a breadcrumb trail above the first section.
++    ///
++    /// Gutters are 24px, then 32px from the `lg` breakpoint. That is what the old
++    /// `16 / sm 24 / lg 32` chain actually rendered, because Slipstream writes no prefix
++    /// for the `small` breakpoint.
++    /// - Parameter width: Maximum width of the column (default: 56rem)
++    @ViewBuilder
++    public func contentColumn(_ width: ContentWidth = .standard) -> some View {
++        let base = padding(.horizontal, 24)
++            .padding(.horizontal, 32, condition: .startingAt(.large))
++            .margin(.horizontal, .auto)
++        switch width {
++        case .reading: base.frame(maxWidth: .extraExtraExtraLarge)
++        case .standard: base.frame(maxWidth: .fourXLarge)
++        case .wide: base.frame(maxWidth: .sixXLarge)
++        }
++    }
++}
+diff --git a/Sources/DesignSystem/Models/BreadcrumbTrail.swift b/Sources/DesignSystem/Models/BreadcrumbTrail.swift
+new file mode 100644
+index 0000000..2863c6c
+--- /dev/null
++++ b/Sources/DesignSystem/Models/BreadcrumbTrail.swift
+@@ -0,0 +1,54 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++/// The path from the home page to the current page, stated once.
++///
++/// The same trail draws the visible ``Breadcrumb`` and, through
++/// `BreadcrumbListSchema(trail:baseURL:)`, the breadcrumb data search engines read.
++/// The two cannot disagree because there is only one list.
++///
++/// ```swift
++/// let trail = BreadcrumbTrail(
++///     [.init(name: "Home", path: "/"), .init(name: "Packages", path: "/packages/")],
++///     current: "P256K"
++/// )
++/// ```
++public struct BreadcrumbTrail: Sendable, Equatable {
++    /// A page above the current one.
++    public struct Ancestor: Sendable, Equatable {
++        /// The name shown in the trail.
++        public let name: String
++        /// The page's path on this site, starting with a slash: `/packages/`.
++        public let path: String
++
++        /// Creates an ancestor. Stops the build if `path` does not start with a slash.
++        public init(name: String, path: String) {
++            precondition(path.hasPrefix("/"), "BreadcrumbTrail: \"\(path)\" must be a site path starting with /")
++            self.name = name
++            self.path = path
++        }
++    }
++
++    /// The pages above the current one, outermost first.
++    public let ancestors: [Ancestor]
++    /// The current page's name. It is shown as text, not as a link.
++    public let current: String
++
++    /// Creates a trail.
++    /// - Parameters:
++    ///   - ancestors: The pages above the current one, outermost first
++    ///   - current: The current page's name
++    public init(_ ancestors: [Ancestor], current: String) {
++        self.ancestors = ancestors
++        self.current = current
++    }
++
++    /// The trail as the levels ``Breadcrumb`` draws: a link per ancestor, then the current page.
++    public var levels: [BreadcrumbLevel] {
++        ancestors.map { BreadcrumbLevel(name: $0.name, href: $0.path) } + [BreadcrumbLevel(name: current)]
++    }
++}
+diff --git a/Sources/DesignSystem/Models/Schema/BreadcrumbListSchema+BreadcrumbTrail.swift b/Sources/DesignSystem/Models/Schema/BreadcrumbListSchema+BreadcrumbTrail.swift
+new file mode 100644
+index 0000000..21bcb41
+--- /dev/null
++++ b/Sources/DesignSystem/Models/Schema/BreadcrumbListSchema+BreadcrumbTrail.swift
+@@ -0,0 +1,28 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import SchemaLib
++
++/// Bridges DesignSystem's `BreadcrumbTrail` to SchemaLib's `BreadcrumbListSchema`.
++extension BreadcrumbListSchema {
++    /// Creates breadcrumb data from the trail the page shows.
++    ///
++    /// Each ancestor gets its absolute address; the current page gets none, as Google's
++    /// guidance for the last item asks.
++    /// - Parameters:
++    ///   - trail: The trail the page shows
++    ///   - baseURL: The site's address, with or without a trailing slash: `https://21.dev/`
++    ///   - id: Stable entity identifier for cross-referencing
++    public init(trail: BreadcrumbTrail, baseURL: String, id: String? = nil) {
++        let origin = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
++        var items = trail.ancestors.enumerated().map { index, ancestor in
++            BreadcrumbItemSchema(position: index + 1, name: ancestor.name, item: origin + ancestor.path)
++        }
++        items.append(BreadcrumbItemSchema(position: trail.ancestors.count + 1, name: trail.current))
++        self.init(id: id, items: items)
++    }
++}
+diff --git a/Tests/DesignSystemTests/Components/BreadcrumbTests.swift b/Tests/DesignSystemTests/Components/BreadcrumbTests.swift
+index 682830b..773d1c8 100644
+--- a/Tests/DesignSystemTests/Components/BreadcrumbTests.swift
++++ b/Tests/DesignSystemTests/Components/BreadcrumbTests.swift
+@@ -50,8 +50,9 @@ struct BreadcrumbTests {
+         let html = try TestUtils.renderHTML(view)
+         
+         #expect(html.contains("Blog"))
+-        // Last item should be a span, not a link
+-        #expect(html.contains("<span class=\"text-gray-700\">Blog</span>"))
++        // Last item should be a span marked as the current page, not a link
++        #expect(html.contains("aria-current=\"page\">Blog</span>"))
++        #expect(!html.contains(">Blog</a>"))
+     }
+     
+     @Test("Breadcrumb renders separator between items")
+@@ -76,6 +77,6 @@ struct BreadcrumbTests {
+         
+         #expect(html.contains("href=\"/\""))
+         #expect(html.contains("href=\"/blog/\""))
+-        #expect(html.contains("<span class=\"text-gray-700\">Hello World</span>"))
++        #expect(html.contains("aria-current=\"page\">Hello World</span>"))
+     }
+ }
+diff --git a/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift b/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
+new file mode 100644
+index 0000000..8571de3
+--- /dev/null
++++ b/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
+@@ -0,0 +1,104 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import SchemaLib
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("BreadcrumbTrail")
++struct BreadcrumbTrailTests {
++
++    private let trail = BreadcrumbTrail(
++        [.init(name: "Home", path: "/"), .init(name: "Packages", path: "/packages/")],
++        current: "P256K"
++    )
++
++    private func json(_ schema: BreadcrumbListSchema) throws -> String {
++        let encoder = JSONEncoder()
++        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
++        return String(decoding: try encoder.encode(schema), as: UTF8.self)
++    }
++
++    @Test("the search-engine data equals the list the pages used to type by hand")
++    func schemaMatchesHandWritten() throws {
++        let byHand = BreadcrumbListSchema(items: [
++            BreadcrumbItemSchema(position: 1, name: "Home", item: "https://21.dev/"),
++            BreadcrumbItemSchema(position: 2, name: "Packages", item: "https://21.dev/packages/"),
++            BreadcrumbItemSchema(position: 3, name: "P256K"),
++        ])
++        #expect(try json(BreadcrumbListSchema(trail: trail, baseURL: "https://21.dev/")) == json(byHand))
++    }
++
++    @Test("a base address with or without a trailing slash gives the same data")
++    func baseURLForms() throws {
++        #expect(try json(BreadcrumbListSchema(trail: trail, baseURL: "https://21.dev")) ==
++            json(BreadcrumbListSchema(trail: trail, baseURL: "https://21.dev/")))
++    }
++
++    @Test("the current page has a position and no address")
++    func currentHasNoItem() {
++        let items = BreadcrumbListSchema(trail: trail, baseURL: "https://21.dev/").itemListElement
++        #expect(items.map(\.position) == [1, 2, 3])
++        #expect(items.last?.item == nil && items.last?.name == "P256K")
++        #expect(items.dropLast().allSatisfy { $0.item?.hasPrefix("https://21.dev/") == true })
++    }
++
++    @Test("the visible trail and the data name the same pages in the same order")
++    func visibleMatchesData() throws {
++        let html = try TestUtils.renderHTML(Breadcrumb(trail: trail))
++        let items = try SwiftSoup.parseBodyFragment(html).select("nav[aria-label=Breadcrumb] > ol > li")
++        let visible = try items.array().map { try $0.select("a, span[aria-current]").text() }
++        let data = BreadcrumbListSchema(trail: trail, baseURL: "https://21.dev/").itemListElement.map(\.name)
++        #expect(visible == data)
++        #expect(visible == ["Home", "Packages", "P256K"])
++    }
++
++    @Test("ancestors are links; the current page is text marked aria-current")
++    func structure() throws {
++        let document = try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(Breadcrumb(trail: trail)))
++        #expect(try document.select("ol > li > a").array().map { try $0.attr("href") } == ["/", "/packages/"])
++        #expect(try document.select("[aria-current=page]").size() == 1)
++        #expect(try document.select("li:last-child a").isEmpty())
++        #expect(try document.select("span[aria-hidden=true]").size() == 2, "one hidden separator between each pair")
++    }
++
++    @Test("a page with no ancestors shows no trail and no empty landmark")
++    func single() throws {
++        let html = try TestUtils.renderHTML(Div { Breadcrumb(trail: BreadcrumbTrail([], current: "Home")) })
++        #expect(!html.contains("<nav") && !html.contains("<ol"))
++    }
++
++    @Test("names are escaped", arguments: ["<script>alert(1)</script>", "R&D \"quoted\"", "a > b"])
++    func escaped(name: String) throws {
++        let hostile = BreadcrumbTrail([.init(name: name, path: "/x/")], current: name)
++        let document = try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(Breadcrumb(trail: hostile)))
++        #expect(try document.select("script").isEmpty())
++        #expect(try document.select("ol > li").size() == 2)
++        #expect(try document.select("a").text() == name)
++        #expect(try document.select("[aria-current]").text() == name)
++    }
++
++    @Test("the trail passes the structural audit and uses no raw HTML")
++    func audit() throws {
++        let html = try TestUtils.renderHTML(Breadcrumb(trail: trail))
++        #expect(try PageAudit.findings(inHTML: html, rules: Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)).isEmpty)
++        #expect(trail.levels.map(\.href) == ["/", "/packages/", nil])
++    }
++
++    @Test("the shared column modifier writes the gutters and one width", arguments: [
++        (ContentWidth.reading, "max-w-3xl"), (.standard, "max-w-4xl"), (.wide, "max-w-6xl"),
++    ])
++    func column(width: ContentWidth, className: String) throws {
++        let html = try TestUtils.renderHTML(Breadcrumb(trail: trail).contentColumn(width))
++        TestUtils.assertContainsTailwindClasses(html, classes: ["px-6", "lg:px-8", "mx-auto", className])
++        #expect(!html.contains("px-4"))
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

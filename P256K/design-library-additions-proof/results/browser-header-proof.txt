@@ -1,0 +1,7 @@
+320 closed {"header":[0,0,320,117],"position":"sticky","logo":[48,40,91,36],"links":[null,null,null],"button":[228,36,44,44],"panelLinks":[[48,97,224,44],[48,141,224,44],[48,185,224,44]],"mainTop":117,"docWidth":320}
+320 open   {"header":[0,0,320,266],"position":"static","logo":[48,40,91,36],"links":[null,null,null],"button":[228,36,44,44],"panelLinks":[[48,97,224,44],[48,141,224,44],[48,185,224,44]],"mainTop":266,"docWidth":320} third Tab lands on SUMMARY
+320 logo still clickable: true | open panel overlaps main: false | tree: ["DisclosureTriangle expanded=true"]
+320 next four Tab stops: ["Blog","P256K","Docs (opens in a new tab","Home"]
+768 closed {"header":[0,0,768,109],"position":"sticky","logo":[64,36,91,36],"links":[[523,36,54,36],[577,36,69,36],[646,36,58,36]],"button":null,"panelLinks":[null,null,null],"mainTop":109,"docWidth":768}
+1024 closed {"header":[0,0,1024,109],"position":"sticky","logo":[128,36,91,36],"links":[[643,36,78,36],[721,36,93,36],[814,36,82,36]],"button":null,"panelLinks":[null,null,null],"mainTop":109,"docWidth":1024}
+1440 closed {"header":[0,0,1440,109],"position":"sticky","logo":[336,36,91,36],"links":[[851,36,78,36],[929,36,93,36],[1022,36,82,36]],"button":null,"panelLinks":[null,null,null],"mainTop":109,"docWidth":1440}

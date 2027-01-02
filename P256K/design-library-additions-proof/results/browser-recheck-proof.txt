@@ -1,0 +1,22 @@
+copy @1440: console errors 0; status nodes in accessibility tree at rest 2 of 5; Enter → 12 lines on clipboard, status "Copied"
+   copied 59x24 left=1108 right=1167 unclipped=true inViewport=true buttonRight=1207 pageWidth=1440
+   failed-msg 176x40 left=991 right=1167 unclipped=true inViewport=true buttonRight=1207 pageWidth=1440
+   in a hidden tab
+   copied 56x24 left=1031 right=1087 unclipped=true inViewport=true buttonRight=1127 pageWidth=1440
+   failed-msg 176x40 left=911 right=1087 unclipped=true inViewport=true buttonRight=1127 pageWidth=1440
+   in a hidden tab
+   in a hidden tab
+copy @320: console errors 0; status nodes in accessibility tree at rest 2 of 5; Enter → 12 lines on clipboard, status "Copied"
+   copied 59x24 left=181 right=240 unclipped=true inViewport=true buttonRight=280 pageWidth=320
+   failed-msg 176x40 left=64 right=240 unclipped=true inViewport=true buttonRight=280 pageWidth=320
+   in a hidden tab
+   copied 56x24 left=183 right=239 unclipped=true inViewport=true buttonRight=279 pageWidth=320
+   failed-msg 176x40 left=63 right=239 unclipped=true inViewport=true buttonRight=279 pageWidth=320
+   in a hidden tab
+   in a hidden tab
+skip link /blog/ @1440x900: {"h1Top":217,"headerBottom":109,"covered":0,"focus":"MAIN"}
+skip link /packages/ @1440x900: {"h1Top":217,"headerBottom":109,"covered":0,"focus":"MAIN"}
+skip link /packages/p256k/ @320x568: {"h1Top":241,"headerBottom":117,"covered":0,"focus":"MAIN"}
+skip link / @320x568: {"h1Top":117,"headerBottom":117,"covered":0,"focus":"MAIN"}
+focus not obscured @320x568, menu closed: 0 of 109 focus stops fully covered (header 117px, position sticky)
+focus not obscured @320x568, menu open:   0 of 101 focus stops fully covered (header 266px, position static)

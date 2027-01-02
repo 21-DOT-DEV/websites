@@ -1,0 +1,285 @@
+From c5abac9c2d5c1bfffa2171ed06bbded94731a2ac Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:09:25 -0800
+Subject: [PATCH 09/15] proof: TextStyle adopted at 22 call sites
+
+---
+ Sources/21-dev/Pages/Blog/BlogListingPage.swift      |  3 +--
+ Sources/21-dev/Pages/Packages/P256K.swift            |  3 +--
+ .../21-dev/Pages/Packages/PackagesListingPage.swift  |  6 ++----
+ Sources/DesignSystem/Components/AboutSection.swift   |  3 +--
+ Sources/DesignSystem/Components/BlogPostHeader.swift | 12 ++++--------
+ .../DesignSystem/Components/CodeHeroSection.swift    |  6 ++----
+ .../Components/FeaturedPackageCard.swift             |  3 +--
+ Sources/DesignSystem/Components/NavigationMenu.swift |  3 +--
+ Sources/DesignSystem/Components/SiteFooter.swift     | 12 ++++--------
+ Sources/DesignSystem/Components/SiteHeader.swift     |  3 +--
+ .../Foundations/Typography+Heading.swift             | 12 ++++--------
+ 11 files changed, 22 insertions(+), 44 deletions(-)
+
+diff --git a/Sources/21-dev/Pages/Blog/BlogListingPage.swift b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+index 9151b38..97c8fd9 100644
+--- a/Sources/21-dev/Pages/Blog/BlogListingPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+@@ -85,8 +85,7 @@ struct BlogListingPage {
+                 H1 {
+                     Text("Blog")
+                 }
+-                .fontSize(.fourXLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title1)
+                 .margin(.bottom, 32)
+                 
+                 if posts.isEmpty {
+diff --git a/Sources/21-dev/Pages/Packages/P256K.swift b/Sources/21-dev/Pages/Packages/P256K.swift
+index 321f717..1a1ecc1 100644
+--- a/Sources/21-dev/Pages/Packages/P256K.swift
++++ b/Sources/21-dev/Pages/Packages/P256K.swift
+@@ -433,8 +433,7 @@ struct P256KPage {
+             Section {
+                 Div {
+                     H2("Need help? Let us help you get started")
+-                        .fontSize(.extraExtraLarge)
+-                        .fontWeight(.bold)
++                        .textStyle(.title3)
+                         .textColor(.palette(.gray, darkness: 900))
+                         .margin(.bottom, 24)
+                     
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index bcb5793..b004992 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -116,8 +116,7 @@ struct PackagesListingPage {
+                 H1 {
+                     Text("Packages")
+                 }
+-                .fontSize(.fourXLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title1)
+                 .margin(.bottom, 16)
+                 
+                 Div {
+@@ -191,8 +190,7 @@ struct PackagesListingPage {
+                     Div {
+                         Text(isExternal ? "View on GitHub →" : "View package →")
+                     }
+-                    .fontSize(.small)
+-                    .fontWeight(.medium)
++                    .textStyle(.label)
+                     .textColor(.palette(.blue, darkness: 600))
+                 }
+             }
+diff --git a/Sources/DesignSystem/Components/AboutSection.swift b/Sources/DesignSystem/Components/AboutSection.swift
+index 510b4d9..3e6217a 100644
+--- a/Sources/DesignSystem/Components/AboutSection.swift
++++ b/Sources/DesignSystem/Components/AboutSection.swift
+@@ -68,8 +68,7 @@ public struct AboutSection: View {
+                     H2 {
+                         Text(title)
+                     }
+-                    .fontSize(.extraExtraExtraLarge)
+-                    .fontWeight(.bold)
++                    .textStyle(.title2)
+                     .textColor(.palette(.gray, darkness: 900))
+                     .margin(.bottom, 24)
+                     
+diff --git a/Sources/DesignSystem/Components/BlogPostHeader.swift b/Sources/DesignSystem/Components/BlogPostHeader.swift
+index 7f9c19d..f0d6f2f 100644
+--- a/Sources/DesignSystem/Components/BlogPostHeader.swift
++++ b/Sources/DesignSystem/Components/BlogPostHeader.swift
+@@ -76,8 +76,7 @@ public struct BlogPostHeader: View {
+             H1 {
+                 Slipstream.Text(metadata.title)
+             }
+-            .fontSize(.fourXLarge)
+-            .fontWeight(.bold)
++            .textStyle(.title1)
+             .textColor(.palette(.gray, darkness: 900))
+             .margin(.bottom, 16)
+             
+@@ -86,8 +85,7 @@ public struct BlogPostHeader: View {
+                 H1 {
+                     Slipstream.Text(metadata.title)
+                 }
+-                .fontSize(.fourXLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title1)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .textDecoration(.none)
+                 .margin(.bottom, 16)
+@@ -97,8 +95,7 @@ public struct BlogPostHeader: View {
+             H2 {
+                 Slipstream.Text(metadata.title)
+             }
+-            .fontSize(.fourXLarge)
+-            .fontWeight(.bold)
++            .textStyle(.title1)
+             .textColor(.palette(.gray, darkness: 900))
+             .margin(.bottom, 16)
+             
+@@ -107,8 +104,7 @@ public struct BlogPostHeader: View {
+                 H2 {
+                     Slipstream.Text(metadata.title)
+                 }
+-                .fontSize(.fourXLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title1)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .textDecoration(.none)
+                 .margin(.bottom, 16)
+diff --git a/Sources/DesignSystem/Components/CodeHeroSection.swift b/Sources/DesignSystem/Components/CodeHeroSection.swift
+index 4241179..594a1f8 100644
+--- a/Sources/DesignSystem/Components/CodeHeroSection.swift
++++ b/Sources/DesignSystem/Components/CodeHeroSection.swift
+@@ -221,8 +221,7 @@ public struct CodeHeroSection: View {
+                             }
+                             
+                             H1(title)
+-                                .fontSize(.fourXLarge) // text-4xl
+-                                .fontWeight(.bold)
++                                .textStyle(.title1)
+                                 .textColor(.palette(.gray, darkness: 900))
+                         }
+                         .display(.flex)
+@@ -231,8 +230,7 @@ public struct CodeHeroSection: View {
+                         
+                         // Main headline
+                         H2(headline)
+-                            .fontSize(.extraExtraExtraLarge) // text-3xl
+-                            .fontWeight(.bold)
++                            .textStyle(.title2)
+                             .textColor(.palette(.gray, darkness: 900))
+                             .margin(.bottom, 24) // mb-6
+                         
+diff --git a/Sources/DesignSystem/Components/FeaturedPackageCard.swift b/Sources/DesignSystem/Components/FeaturedPackageCard.swift
+index 7fd4665..7630038 100644
+--- a/Sources/DesignSystem/Components/FeaturedPackageCard.swift
++++ b/Sources/DesignSystem/Components/FeaturedPackageCard.swift
+@@ -51,8 +51,7 @@ public struct FeaturedPackageCard: View {
+                         H2 {
+                             Text(title)
+                         }
+-                        .fontSize(.extraExtraLarge) // text-2xl
+-                        .fontWeight(.bold)
++                        .textStyle(.title3)
+                         .textColor(.palette(.gray, darkness: 900))
+                         
+                         Div {
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+index 8124517..5681072 100644
+--- a/Sources/DesignSystem/Components/NavigationMenu.swift
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -84,8 +84,7 @@ public struct NavigationMenu: View, StyleModifier {
+                 .display(.block)
+                 .padding(.horizontal, inPanel ? 8 : 12)
+                 .padding(.vertical, inPanel ? 12 : 8)
+-                .fontSize(.small)
+-                .fontWeight(.medium)
++                .textStyle(.label)
+                 .textColor(.palette(.gray, darkness: 700))
+                 .textColor(.palette(.orange, darkness: 700), condition: .hover)
+                 .motion(.colors)
+diff --git a/Sources/DesignSystem/Components/SiteFooter.swift b/Sources/DesignSystem/Components/SiteFooter.swift
+index f4ed584..8ec0eb8 100644
+--- a/Sources/DesignSystem/Components/SiteFooter.swift
++++ b/Sources/DesignSystem/Components/SiteFooter.swift
+@@ -108,8 +108,7 @@ public struct SiteFooter: View, StyleModifier {
+                     // Company info column
+                     Div {
+                         H2(companyName)
+-                            .fontSize(.large)
+-                            .fontWeight(.semibold)
++                            .textStyle(.subheading)
+                             .margin(.bottom, 16)
+                             .textColor(.white)
+                         
+@@ -120,8 +119,7 @@ public struct SiteFooter: View, StyleModifier {
+                     // Resources column
+                     Div {
+                         H2("Resources")
+-                            .fontSize(.large)
+-                            .fontWeight(.semibold)
++                            .textStyle(.subheading)
+                             .margin(.bottom, 16)
+                             .textColor(.white)
+                         
+@@ -139,8 +137,7 @@ public struct SiteFooter: View, StyleModifier {
+                     // Contact column
+                     Div {
+                         H2("Contact")
+-                            .fontSize(.large)
+-                            .fontWeight(.semibold)
++                            .textStyle(.subheading)
+                             .margin(.bottom, 16)
+                             .textColor(.white)
+                         
+@@ -161,8 +158,7 @@ public struct SiteFooter: View, StyleModifier {
+                     // Social links column
+                     Div {
+                         H2("Follow Us")
+-                            .fontSize(.large)
+-                            .fontWeight(.semibold)
++                            .textStyle(.subheading)
+                             .margin(.bottom, 16)
+                             .textColor(.white)
+                         
+diff --git a/Sources/DesignSystem/Components/SiteHeader.swift b/Sources/DesignSystem/Components/SiteHeader.swift
+index 1a6c0b8..86504ca 100644
+--- a/Sources/DesignSystem/Components/SiteHeader.swift
++++ b/Sources/DesignSystem/Components/SiteHeader.swift
+@@ -117,8 +117,7 @@ private struct SiteHeaderLogoTitle: View {
+         Div {
+             Link(URL(string: "/")) {
+                 Text(logoText)
+-                    .fontSize(.extraExtraExtraLarge)       // text-3xl
+-                    .fontWeight(.bold)
++                    .textStyle(.title2)
+                     .textColor(.palette(.gray, darkness: 900))
+             }
+         }
+diff --git a/Sources/DesignSystem/Foundations/Typography+Heading.swift b/Sources/DesignSystem/Foundations/Typography+Heading.swift
+index 6819d47..b107b7d 100644
+--- a/Sources/DesignSystem/Foundations/Typography+Heading.swift
++++ b/Sources/DesignSystem/Foundations/Typography+Heading.swift
+@@ -33,16 +33,14 @@ extension Typography {
+                 H1 {
+                     Slipstream.Text(text)
+                 }
+-                .fontSize(.fourXLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title1)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .margin(.bottom, 32)
+             case 2:
+                 H2 {
+                     Slipstream.Text(text)
+                 }
+-                .fontSize(.extraExtraLarge)
+-                .fontWeight(.bold)
++                .textStyle(.title3)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .margin(.top, 48)
+                 .margin(.bottom, 24)
+@@ -50,8 +48,7 @@ extension Typography {
+                 H3 {
+                     Slipstream.Text(text)
+                 }
+-                .fontSize(.extraLarge)
+-                .fontWeight(.semibold)
++                .textStyle(.heading)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .margin(.top, 32)
+                 .margin(.bottom, 16)
+@@ -59,8 +56,7 @@ extension Typography {
+                 H4 {
+                     Slipstream.Text(text)
+                 }
+-                .fontSize(.extraLarge)
+-                .fontWeight(.semibold)
++                .textStyle(.heading)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .margin(.top, 24)
+                 .margin(.bottom, 12)
+-- 
+2.54.0 (Apple Git-157)
+

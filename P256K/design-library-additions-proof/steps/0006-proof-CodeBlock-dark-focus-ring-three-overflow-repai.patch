@@ -1,0 +1,622 @@
+From a7a0a53c2ed5c1f7f3a1adb4d82e668f9ed61d14 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:43:51 -0800
+Subject: [PATCH 06/15] proof: CodeBlock, dark focus ring, three overflow
+ repairs
+
+---
+ .../Components/BlogPostHeader.swift           |   2 +
+ .../DesignSystem/Components/CodeBlock.swift   | 137 ++++++++++++++++
+ .../Components/CodeHeroSection.swift          | 151 +----------------
+ .../DesignSystem/Components/IconGallery.swift |   2 +-
+ .../Components/TabbedCodeBlock.swift          |  37 ++---
+ .../Utilities/View+Accessibility.swift        |  14 +-
+ .../Components/CodeBlockTests.swift           | 153 ++++++++++++++++++
+ 7 files changed, 315 insertions(+), 181 deletions(-)
+ create mode 100644 Sources/DesignSystem/Components/CodeBlock.swift
+ create mode 100644 Tests/DesignSystemTests/Components/CodeBlockTests.swift
+
+diff --git a/Sources/DesignSystem/Components/BlogPostHeader.swift b/Sources/DesignSystem/Components/BlogPostHeader.swift
+index 68530f0..7f9c19d 100644
+--- a/Sources/DesignSystem/Components/BlogPostHeader.swift
++++ b/Sources/DesignSystem/Components/BlogPostHeader.swift
+@@ -61,6 +61,8 @@ public struct BlogPostHeader: View {
+                             Tag(tagWrapper.text)
+                         }
+                     }
++                    // Tags wrap onto a second line on a narrow screen instead of widening the card.
++                    .modifier(ClassModifier(add: "flex-wrap gap-y-2"))
+                 }
+                 .margin(.bottom, 24)
+             }
+diff --git a/Sources/DesignSystem/Components/CodeBlock.swift b/Sources/DesignSystem/Components/CodeBlock.swift
+new file mode 100644
+index 0000000..84d5c93
+--- /dev/null
++++ b/Sources/DesignSystem/Components/CodeBlock.swift
+@@ -0,0 +1,137 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// A syntax-coloured code sample in a dark panel, with a copy button.
++///
++/// The one code view in the library. `TabbedCodeBlock` and `CodeHeroSection` both use it.
++///
++/// - The code is real preformatted text: one `<pre><code>`, lines separated by line
++///   breaks, colour applied with `<span>`. No `<p>` appears inside `<pre>`.
++/// - A long line scrolls inside the panel. It is never cut off and never widens the page.
++/// - The scrolling area can be focused and scrolled from the keyboard, and has a name.
++/// - Every character is escaped, so a sample can contain `<`, `&` and quotes.
++///
++/// ```swift
++/// CodeBlock(lines: [
++///     CodeLine(text: "import P256K", highlights: [CodeHighlight(text: "import", style: .keyword)]),
++/// ], label: "ECDSA example")
++/// ```
++public struct CodeBlock: View {
++    /// One run of characters in a line and the colour class it takes.
++    public struct Segment: Sendable, Equatable {
++        public let text: String
++        public let cssClass: String
++
++        public init(text: String, cssClass: String) {
++            self.text = text
++            self.cssClass = cssClass
++        }
++    }
++
++    /// The lines to show.
++    public let lines: [CodeLine]
++    /// The name of the scrolling region, announced by screen readers.
++    public let label: String
++    /// The accessible name of the copy button, or `nil` for no button.
++    public let copyLabel: String?
++
++    /// Creates a code block.
++    /// - Parameters:
++    ///   - lines: The lines to show
++    ///   - label: The name of the scrolling region (default: "Code sample")
++    ///   - copyLabel: The accessible name of the copy button; `nil` leaves the button out
++    public init(lines: [CodeLine], label: String = "Code sample", copyLabel: String? = "Copy code") {
++        self.lines = lines
++        self.label = label
++        self.copyLabel = copyLabel
++    }
++
++    /// The sample as plain text: what the copy button puts on the clipboard.
++    public var plainText: String {
++        lines.map(\.text).joined(separator: "\n")
++    }
++
++    /// Splits a line into coloured runs.
++    ///
++    /// Highlights are applied left to right in the order they first occur. A highlight that
++    /// is a word, such as `let`, matches only a whole word, so it does not colour the first
++    /// three letters of `letter`. Text between highlights takes the line's own style.
++    public static func segments(for line: CodeLine) -> [Segment] {
++        let text = line.text
++        guard !text.isEmpty else { return [] }
++        var segments: [Segment] = []
++        var cursor = text.startIndex
++        let ordered = line.highlights
++            .filter { !$0.text.isEmpty }
++            .sorted { (firstMatch(of: $0.text, in: text, from: text.startIndex)?.lowerBound ?? text.endIndex)
++                < (firstMatch(of: $1.text, in: text, from: text.startIndex)?.lowerBound ?? text.endIndex) }
++        for highlight in ordered {
++            guard let range = firstMatch(of: highlight.text, in: text, from: cursor) else { continue }
++            if cursor < range.lowerBound {
++                segments.append(Segment(text: String(text[cursor..<range.lowerBound]), cssClass: line.style.cssClass))
++            }
++            segments.append(Segment(text: highlight.text, cssClass: highlight.style.cssClass))
++            cursor = range.upperBound
++        }
++        if cursor < text.endIndex {
++            segments.append(Segment(text: String(text[cursor...]), cssClass: line.style.cssClass))
++        }
++        return segments
++    }
++
++    /// The first place `needle` occurs at or after `start` without splitting a word.
++    private static func firstMatch(of needle: String, in text: String, from start: String.Index) -> Range<String.Index>? {
++        func isWordCharacter(_ character: Character) -> Bool { character.isLetter || character.isNumber || character == "_" }
++        var searchFrom = start
++        while let range = text.range(of: needle, range: searchFrom..<text.endIndex) {
++            let startsInsideWord = needle.first.map(isWordCharacter) == true
++                && range.lowerBound > text.startIndex
++                && isWordCharacter(text[text.index(before: range.lowerBound)])
++            let endsInsideWord = needle.last.map(isWordCharacter) == true
++                && range.upperBound < text.endIndex
++                && isWordCharacter(text[range.upperBound])
++            if !startsInsideWord && !endsInsideWord { return range }
++            searchFrom = text.index(after: range.lowerBound)
++        }
++        return nil
++    }
++
++    public var body: some View {
++        Div {
++            Preformatted {
++                Code {
++                    ForEach(lines.indices, id: \.self) { index in
++                        ForEach(Self.segments(for: lines[index]), id: \.self) { segment in
++                            Span(segment.text).modifier(ClassModifier(add: segment.cssClass))
++                        }
++                        if index < lines.count - 1 {
++                            DOMString("\n")
++                        }
++                    }
++                }
++            }
++            // `min-w-0` lets the block shrink inside its flex row; `overflow-x-auto` then
++            // scrolls a long line inside the panel instead of clipping it.
++            .modifier(ClassModifier(add: ["flex-1", "min-w-0", "overflow-x-auto"]))
++            // A scrolling area must be reachable and scrollable from the keyboard, and named.
++            .modifier(AttributeModifier(["tabindex": "0", "role": "region"]))
++            .ariaLabel(label)
++            .focusRing(.onDark)
++
++            if let copyLabel {
++                CopyButton(text: plainText, label: copyLabel)
++            }
++        }
++        .display(.flex)
++        .alignItems(.start)
++        .modifier(ClassModifier(add: ["gap-4", "mt-4", "bg-[#1c1e28]", "font-mono", "overflow-hidden", "p-4", "text-xs", "rounded-2xl"]))
++    }
++}
++
++extension CodeBlock.Segment: Hashable {}
+diff --git a/Sources/DesignSystem/Components/CodeHeroSection.swift b/Sources/DesignSystem/Components/CodeHeroSection.swift
+index 113c133..4241179 100644
+--- a/Sources/DesignSystem/Components/CodeHeroSection.swift
++++ b/Sources/DesignSystem/Components/CodeHeroSection.swift
+@@ -79,36 +79,6 @@ public struct CodeHeroSection: View {
+     /// Stored tabs for CSS generation (nil for simple code blocks)
+     public let tabs: Tabs?
+     
+-    // Generate tabs for tabbed code blocks - uses actual tab data
+-    private static func buildTabs(from tabbedBlock: TabbedCodeBlock) -> Tabs {
+-        return Tabs(id: "code-hero", tabs: tabbedBlock.tabs.map { tab in
+-            Tab(tab.title) {
+-                Section {
+-                    Div {
+-                        // Code content with copy button
+-                        Div {
+-                            Preformatted {
+-                                Code {
+-                                    ForEach(tab.codeLines, id: \.text) { line in
+-                                        CodeLineView(line: line)
+-                                    }
+-                                }
+-                            }
+-                            .modifier(ClassModifier(add: "flex-1"))
+-                            
+-                            // Copy button for the tab
+-                            CopyButton(text: tab.codeLines.map(\.text).joined(separator: "\n"), label: "Copy code")
+-                        }
+-                        .display(.flex)
+-                        .alignItems(.start)
+-                        .modifier(ClassModifier(add: "gap-4"))
+-                    }
+-                    .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
+-                }
+-            }
+-        })
+-    }
+-    
+     /// Creates a new CodeHeroSection with a plain text description.
+     ///
+     /// - Parameters:
+@@ -142,7 +112,7 @@ public struct CodeHeroSection: View {
+         // Generate tabs for tabbed code blocks, nil for simple blocks
+         switch codeBlock {
+         case .tabbed(let tabbedBlock):
+-            self.tabs = Self.buildTabs(from: tabbedBlock)
++            self.tabs = tabbedBlock.makeTabs()
+         case .simple:
+             self.tabs = nil
+         }
+@@ -183,7 +153,7 @@ public struct CodeHeroSection: View {
+         // Generate tabs for tabbed code blocks, nil for simple blocks
+         switch codeBlock {
+         case .tabbed(let tabbedBlock):
+-            self.tabs = Self.buildTabs(from: tabbedBlock)
++            self.tabs = tabbedBlock.makeTabs()
+         case .simple:
+             self.tabs = nil
+         }
+@@ -294,6 +264,8 @@ public struct CodeHeroSection: View {
+                             }
+                             .display(.flex)
+                             .alignItems(.center)
++                            // The label and logos wrap on a narrow screen instead of widening the page.
++                            .modifier(ClassModifier(add: "flex-wrap gap-y-2"))
+                             .margin(.bottom, 32) // mb-8
+                         } else if !sponsorLogos.isEmpty {
+                             // Show just logos
+@@ -331,7 +303,7 @@ public struct CodeHeroSection: View {
+                     // Right column - Code block
+                     switch codeBlock {
+                     case .simple(let lines):
+-                        CodeBlockDisplay(lines: lines)
++                        CodeBlock(lines: lines)
+                     case .tabbed:
+                         // Use stored tabs with wrapper for styling consistency
+                         if let tabs = tabs {
+@@ -354,116 +326,3 @@ public struct CodeHeroSection: View {
+         .padding(.vertical, 80) // py-20
+     }
+ }
+-
+-/// A code block display component for syntax-highlighted code samples.
+-/// 
+-/// Renders code lines with proper syntax highlighting in a dark theme container.
+-/// Supports different text styles for comments, keywords, types, variables, etc.
+-private struct CodeBlockDisplay: View {
+-    let lines: [CodeLine]
+-    
+-    init(lines: [CodeLine]) {
+-        self.lines = lines
+-    }
+-    
+-    var body: some View {
+-        Div {
+-            // Render each code line
+-            ForEach(lines, id: \.text) { line in
+-                CodeLineView(line: line)
+-            }
+-        }
+-        .background(.palette(.gray, darkness: 900)) // bg-gray-900
+-        .padding(.all, 24) // p-6
+-        .fontSize(.small) // text-sm
+-        .fontDesign(.monospaced) // font-mono
+-        .textColor(.palette(.green, darkness: 400)) // text-green-400 (default)
+-        .cornerRadius(.large)
+-        .overflow(.auto, axis: .x)
+-    }
+-}
+-
+-/// A single line of code with syntax highlighting.
+-/// 
+-/// Supports different text styles and inline highlights for syntax elements.
+-public struct CodeLineView: View {
+-    public let line: CodeLine
+-    
+-    public init(line: CodeLine) {
+-        self.line = line
+-    }
+-    
+-    public var body: some View {
+-        if line.text.isEmpty {
+-            // Empty lines render as simple line breaks using Slipstream Linebreak API
+-            Linebreak()
+-        } else {
+-            // Each code line is a paragraph element (following working example pattern)
+-            Paragraph {
+-                if line.highlights.isEmpty {
+-                    // Simple line without highlights using Slipstream Span API
+-                    Span(line.text)
+-                        .modifier(ClassModifier(add: line.style.cssClass))
+-                } else {
+-                    // Line with syntax highlighting using span elements
+-                    SyntaxHighlightedText(text: line.text, highlights: line.highlights, baseStyle: line.style)
+-                }
+-            }
+-            .margin(.all, 0) // Remove default paragraph margins
+-        }
+-    }
+-}
+-
+-/// A text component that renders syntax highlighting for code.
+-/// 
+-/// Processes a text string and applies different color styles to highlighted portions.
+-private struct SyntaxHighlightedText: View {
+-    let text: String
+-    let highlights: [CodeHighlight]
+-    let baseStyle: CodeLineStyle
+-    
+-    init(text: String, highlights: [CodeHighlight], baseStyle: CodeLineStyle) {
+-        self.text = text
+-        self.highlights = highlights
+-        self.baseStyle = baseStyle
+-    }
+-    
+-    var body: some View {
+-        // Build HTML with span elements for syntax highlighting
+-        buildHighlightedHTML()
+-    }
+-    
+-    private func buildHighlightedHTML() -> some View {
+-        var html = ""
+-        var currentIndex = text.startIndex
+-        
+-        // Sort highlights by position to process them in order
+-        let sortedHighlights = highlights.sorted { text.range(of: $0.text)?.lowerBound ?? text.endIndex < text.range(of: $1.text)?.lowerBound ?? text.endIndex }
+-        
+-        for highlight in sortedHighlights {
+-            if let range = text.range(of: highlight.text, range: currentIndex..<text.endIndex) {
+-                // Add text before highlight with base style
+-                if currentIndex < range.lowerBound {
+-                    let beforeText = String(text[currentIndex..<range.lowerBound])
+-                    if !beforeText.isEmpty {
+-                        html += "<span class=\"\(baseStyle.cssClass)\">\(beforeText)</span>"
+-                    }
+-                }
+-                
+-                // Add highlighted text
+-                html += "<span class=\"\(highlight.style.cssClass)\">\(highlight.text)</span>"
+-                currentIndex = range.upperBound
+-            }
+-        }
+-        
+-        // Add remaining text with base style
+-        if currentIndex < text.endIndex {
+-            let remainingText = String(text[currentIndex..<text.endIndex])
+-            if !remainingText.isEmpty {
+-                html += "<span class=\"\(baseStyle.cssClass)\">\(remainingText)</span>"
+-            }
+-        }
+-        
+-        return RawHTML(html)
+-    }
+-}
+diff --git a/Sources/DesignSystem/Components/IconGallery.swift b/Sources/DesignSystem/Components/IconGallery.swift
+index f9b58f8..7ecd341 100644
+--- a/Sources/DesignSystem/Components/IconGallery.swift
++++ b/Sources/DesignSystem/Components/IconGallery.swift
+@@ -53,6 +53,6 @@ public struct IconGallery: View {
+                 iconItem(item)
+             }
+         }
+-        .modifier(ClassModifier(add: "grid grid-cols-3 gap-8 md:grid-cols-4 lg:grid-cols-5"))
++        .modifier(ClassModifier(add: "grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-8 md:grid-cols-4 lg:grid-cols-5"))
+     }
+ }
+diff --git a/Sources/DesignSystem/Components/TabbedCodeBlock.swift b/Sources/DesignSystem/Components/TabbedCodeBlock.swift
+index 80a455c..f886b6d 100644
+--- a/Sources/DesignSystem/Components/TabbedCodeBlock.swift
++++ b/Sources/DesignSystem/Components/TabbedCodeBlock.swift
+@@ -26,34 +26,19 @@ public struct TabbedCodeBlock: View {
+         self.tabs = tabs
+     }
+     
++    /// The tab group for these code samples. `CodeHeroSection` uses the same one.
++    /// - Parameter id: Identifier of the tab group, unique on the page
++    public func makeTabs(id: String = "code-hero") -> Tabs {
++        Tabs(id: id, tabs: tabs.map { tab in
++            Tab(tab.title) {
++                CodeBlock(lines: tab.codeLines, label: "\(tab.title) code sample")
++            }
++        })
++    }
++
+     public var body: some View {
+         Div {
+-            Tabs(id: "code-hero", tabs: tabs.map { tab in
+-                Tab(tab.title) {
+-                    Section {
+-                        Div {
+-                            // Code content with copy button
+-                            Div {
+-                                Preformatted {
+-                                    Code {
+-                                        ForEach(tab.codeLines, id: \.text) { line in
+-                                            CodeLineView(line: line)
+-                                        }
+-                                    }
+-                                }
+-                                .modifier(ClassModifier(add: "flex-1"))
+-                                
+-                                // Copy button for the tab
+-                                CopyButton(text: tab.codeLines.map(\.text).joined(separator: "\n"), label: "Copy code")
+-                            }
+-                            .display(.flex)
+-                            .alignItems(.start)
+-                            .modifier(ClassModifier(add: "gap-4"))
+-                        }
+-                        .modifier(ClassModifier(add: "mt-4 bg-[#1c1e28] font-mono h-full overflow-hidden p-4 text-xs rounded-2xl shadow-3xl"))
+-                    }
+-                }
+-            })
++            makeTabs()
+         }
+         .modifier(ClassModifier(add: "w-full border-white/10 lg:border lg:p-10 lg:rounded-3xl"))
+     }
+diff --git a/Sources/DesignSystem/Utilities/View+Accessibility.swift b/Sources/DesignSystem/Utilities/View+Accessibility.swift
+index c0ae55c..8c62fa2 100644
+--- a/Sources/DesignSystem/Utilities/View+Accessibility.swift
++++ b/Sources/DesignSystem/Utilities/View+Accessibility.swift
+@@ -15,19 +15,17 @@ public enum AriaCurrent: String, Sendable {
+ 
+ /// The focus indicator drawn when an element is focused from the keyboard.
+ public enum FocusRing: Sendable {
+-    /// A 2px blue-600 outline, offset 2px. For light and dark surfaces alike.
++    /// A 2px blue-600 outline, offset 2px. For white and light gray surfaces.
+     case standard
++    /// The same outline in blue-400, for dark panels where blue-600 is too close to the fill.
++    case onDark
+ 
+     /// Tailwind classes for the ring. `focus-visible` limits it to keyboard focus.
+     public var classNames: Set<String> {
++        let shape: Set<String> = ["focus-visible:outline", "focus-visible:outline-2", "focus-visible:outline-offset-2"]
+         switch self {
+-        case .standard:
+-            return [
+-                "focus-visible:outline",
+-                "focus-visible:outline-2",
+-                "focus-visible:outline-offset-2",
+-                "focus-visible:outline-blue-600",
+-            ]
++        case .standard: return shape.union(["focus-visible:outline-blue-600"])
++        case .onDark: return shape.union(["focus-visible:outline-blue-400"])
+         }
+     }
+ }
+diff --git a/Tests/DesignSystemTests/Components/CodeBlockTests.swift b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+new file mode 100644
+index 0000000..04e550c
+--- /dev/null
++++ b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+@@ -0,0 +1,153 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("CodeBlock")
++struct CodeBlockTests {
++
++    private let sample = [
++        CodeLine(text: "import P256K", highlights: [CodeHighlight(text: "import", style: .keyword)]),
++        CodeLine(text: ""),
++        CodeLine(text: "// Create a key", style: .comment),
++        CodeLine(text: "let key = try! P256K.Signing.PrivateKey()", highlights: [
++            CodeHighlight(text: "let", style: .keyword),
++            CodeHighlight(text: "try", style: .keyword),
++            CodeHighlight(text: "Signing", style: .type),
++        ]),
++    ]
++
++    private let partRules = Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)
++
++    private func pre(_ lines: [CodeLine]) throws -> Element {
++        try #require(try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(CodeBlock(lines: lines))).select("pre").first())
++    }
++
++    @Test("the text inside <pre> is exactly the sample, line for line")
++    func textIsExact() throws {
++        let code = try #require(try pre(sample).select("code").first())
++        #expect(code.getChildNodes().map { ($0 as? TextNode)?.getWholeText() ?? (try? ($0 as? Element)?.text(trimAndNormaliseWhitespace: false)) ?? "" }.joined()
++            == "import P256K\n\n// Create a key\nlet key = try! P256K.Signing.PrivateKey()")
++        #expect(CodeBlock(lines: sample).plainText == "import P256K\n\n// Create a key\nlet key = try! P256K.Signing.PrivateKey()")
++    }
++
++    @Test("only phrasing content appears inside <pre>: no <p>, <br> or <div>")
++    func validMarkup() throws {
++        let block = try pre(sample)
++        #expect(try block.select("p, br, div").isEmpty())
++        #expect(try block.children().array().map { $0.tagName() } == ["code"])
++        #expect(try block.select("code > span").size() == 9)
++    }
++
++    @Test("no whitespace is added around the code")
++    func noPadding() throws {
++        let html = try TestUtils.renderHTML(CodeBlock(lines: sample))
++        #expect(html.contains("><code><span"))
++        #expect(html.contains("</span></code></pre>"))
++    }
++
++    @Test("the scrolling area can be focused, is named, and scrolls sideways")
++    func scrollRegion() throws {
++        let block = try #require(try SwiftSoup.parseBodyFragment(
++            try TestUtils.renderHTML(CodeBlock(lines: sample, label: "ECDSA example"))
++        ).select("pre").first())
++        #expect(try block.attr("tabindex") == "0")
++        #expect(try block.attr("role") == "region")
++        #expect(try block.attr("aria-label") == "ECDSA example")
++        let classes = try block.classNames()
++        #expect(classes.contains("overflow-x-auto") && classes.contains("min-w-0"))
++        #expect(classes.contains("focus-visible:outline-blue-400"))
++    }
++
++    @Test("highlights colour whole words only")
++    func wholeWords() {
++        let line = CodeLine(text: "let letter = outlet", highlights: [CodeHighlight(text: "let", style: .keyword)])
++        #expect(CodeBlock.segments(for: line) == [
++            .init(text: "let", cssClass: "text-[#FF7AB2]"),
++            .init(text: " letter = outlet", cssClass: "text-white"),
++        ])
++    }
++
++    @Test("a highlight that is not a word still matches inside punctuation")
++    func nonWordHighlight() {
++        let line = CodeLine(text: "let s = \"Hi\".count", highlights: [CodeHighlight(text: "\"Hi\"", style: .string)])
++        #expect(CodeBlock.segments(for: line).map(\.text) == ["let s = ", "\"Hi\"", ".count"])
++    }
++
++    @Test("segments always rebuild the line", arguments: [
++        "", "plain", "let a = b", "x.let.y", "tryagain try", "  indented()", "a\tb",
++    ])
++    func segmentsRebuildLine(text: String) {
++        let line = CodeLine(text: text, highlights: [
++            CodeHighlight(text: "let", style: .keyword), CodeHighlight(text: "try", style: .keyword),
++            CodeHighlight(text: "missing", style: .type), CodeHighlight(text: "", style: .type),
++        ])
++        #expect(CodeBlock.segments(for: line).map(\.text).joined() == text)
++    }
++
++    @Test("the same word highlighted twice colours two occurrences, in order")
++    func repeated() {
++        let line = CodeLine(text: "try a; try b", highlights: [
++            CodeHighlight(text: "try", style: .keyword), CodeHighlight(text: "try", style: .keyword),
++        ])
++        #expect(CodeBlock.segments(for: line).filter { $0.cssClass == "text-[#FF7AB2]" }.count == 2)
++    }
++
++    @Test("code is escaped, not interpreted", arguments: [
++        "let a = b < c && d > e", "print(\"</pre><script>alert(1)</script>\")", "x = `${y}` & 'z'",
++    ])
++    func escaped(text: String) throws {
++        let html = try TestUtils.renderHTML(CodeBlock(lines: [CodeLine(text: text)]))
++        let document = try SwiftSoup.parseBodyFragment(html)
++        #expect(try document.select("script").isEmpty())
++        #expect(try document.select("pre").size() == 1)
++        #expect(try document.select("pre code").first()?.text(trimAndNormaliseWhitespace: false) == text)
++        #expect(try document.select("button[data-copy-text]").attr("data-copy-text") == text)
++    }
++
++    @Test("the copy button carries the plain text and can be left out")
++    func copy() throws {
++        let with = try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(CodeBlock(lines: sample)))
++        #expect(try with.select("button[data-copy-text]").attr("data-copy-text") == CodeBlock(lines: sample).plainText)
++        #expect(try with.select("button").attr("aria-label") == "Copy code")
++        let without = try TestUtils.renderHTML(CodeBlock(lines: sample, copyLabel: nil))
++        #expect(!without.contains("<button"))
++    }
++
++    @Test("an empty sample renders an empty block and passes the audit")
++    func empty() throws {
++        let html = try TestUtils.renderHTML(CodeBlock(lines: []))
++        #expect(try SwiftSoup.parseBodyFragment(html).select("pre code").first()?.children().isEmpty() == true)
++        #expect(try PageAudit.findings(inHTML: html, rules: partRules).isEmpty)
++    }
++
++    @Test("both consumers render through it, with no paragraph inside pre and no inline handler")
++    func consumers() throws {
++        let tabs = [CodeTab(title: "A", codeLines: sample), CodeTab(title: "B", codeLines: sample)]
++        let hero = CodeHeroSection(
++            title: "T", headline: "H", description: "D",
++            ctaButton: CTAButton(text: "Go", href: "/"), codeBlock: .tabbed(TabbedCodeBlock(tabs: tabs))
++        )
++        let simple = CodeHeroSection(
++            title: "T", headline: "H", description: "D", ctaButton: CTAButton(text: "Go", href: "/"), codeLines: sample
++        )
++        for view in [TabbedCodeBlock(tabs: tabs), hero, simple] as [any View] {
++            let html = try TestUtils.renderHTML(view)
++            let document = try SwiftSoup.parseBodyFragment(html)
++            #expect(try document.select("pre p, pre br").isEmpty())
++            #expect(try document.select("pre[tabindex=0][role=region][aria-label]").size() == document.select("pre").size())
++            #expect(!html.contains("onclick"))
++            #expect(try PageAudit.findings(inHTML: html, rules: partRules.subtracting([.headingOrder])).isEmpty)
++        }
++        #expect(try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(hero)).select("pre").array().map { try $0.attr("aria-label") }
++            == ["A code sample", "B code sample"])
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,32 @@
+From 2ceeb2cc066ae9f7bea8b666af9f0f56fe74ec78 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:51:27 -0800
+Subject: [PATCH 12/15] proof: contrast audit test for a mismatched surface
+
+---
+ Tests/DesignSystemTests/Audit/ContrastAuditTests.swift | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+index 65d4a23..10fcd6c 100644
+--- a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
++++ b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+@@ -134,6 +134,15 @@ struct ContrastAuditTests {
+         #expect(onDark.isEmpty)
+     }
+ 
++    @Test("catches text coloured for one surface but placed on another")
++    func mismatchedSurface() throws {
++        // The colour tokens cannot stop this: the role says `page`, the container is `inverse`.
++        let html = try TestUtils.renderHTML(Div { Paragraph("x").foreground(.muted, on: .page) }.surface(.inverse))
++        let findings = try ContrastAudit.findings(inHTML: html)
++        #expect(findings.map { "\($0.text) on \($0.background)" } == ["text-gray-600 on bg-gray-900"])
++        #expect(abs((findings.first?.ratio ?? 0) - 2.35) < 0.01)
++    }
++
+     @Test("parts built on the colour tokens pass; a part with a known failure is caught")
+     func parts() throws {
+         let good = try TestUtils.renderHTML(Paragraph("Muted").foreground(.muted, on: .page))
+-- 
+2.54.0 (Apple Git-157)
+

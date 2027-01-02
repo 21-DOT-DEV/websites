@@ -1,0 +1,4 @@
+axe-core 4.14.1 | combos scanned: 64
+color-contrast [serious] wcag143 | pages 7/8 | page×width×scheme hits 56 | max nodes on one page 25 | node hits light 143 dark 143
+horizontal overflow: []
+console errors: []

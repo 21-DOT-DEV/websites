@@ -1,0 +1,59 @@
+# Proof build with all twenty items and the second-review fixes, served by the Docker nginx command
+## motion.mjs
+  no-preference /packages/p256k/: 66 of 611 elements
+prefers-reduced-motion: no-preference | 181 of 1321 elements on 8 pages still transition or animate
+    137 × color,background-color,border-color,… 0.15s
+    22 × color,background-color,border-color,… 0.2s
+    11 × transform 0.3s
+    5 × all 0.15s
+    3 × all 0.3s
+    3 × color,background-color,border-color,… 0.3s
+  reduce /packages/p256k/: 0 of 611 elements
+prefers-reduced-motion: reduce | 0 of 1321 elements on 8 pages still transition or animate
+## inline.mjs /packages/p256k/
+{"link":"libsecp256k1","after":" i","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(148, 163, 184)","linkVsText":1.09}
+{"link":"Install via SPM","after":" s","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"Migrating to P256K","after":" g","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"Install via SPM","after":". ","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(249, 115, 22)","linkVsText":1}
+{"link":"documentation site","after":". ","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(249, 115, 22)","linkVsText":1}
+{"link":"GitHub repository","after":".","straySpace":false,"underline":true,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(249, 115, 22)","linkVsText":1}
+6 links in running text | stray space before punctuation: 0 | underlined: 6 | below 3:1 against surrounding text and not underlined: 0
+## codepanel.mjs
+320 [{"preClient":192,"preScroll":340,"preOverflowX":"auto","panelLeft":24,"panelRight":296,"panelOverflow":"hidden","buttonRight":280,"viewport":320,"pInPre":0,"tabindex":"0","longestLine":0}]
+768 [{"preClient":640,"preScroll":640,"preOverflowX":"auto","panelLeft":24,"panelRight":744,"panelOverflow":"hidden","buttonRight":728,"viewport":768,"pInPre":0,"tabindex":"0","longestLine":0}]
+1440 [{"preClient":358,"preScroll":358,"preOverflowX":"auto","panelLeft":785,"panelRight":1223,"panelOverflow":"hidden","buttonRight":1207,"viewport":1440,"pInPre":0,"tabindex":"0","longestLine":0}]
+## codekeys.mjs
+focused pre: {"left":0,"focused":true,"outline":"2px solid rgb(96, 165, 250)","text":12,"firstLine":"import P256K","lastLine":"let valid = pub.isValidSignature(sig, for: msg)"}
+after six Right-arrow presses: {"left":148,"max":148}
+next Tab stop: {"tag":"BUTTON","name":"Copy code","left":248,"right":280,"inViewport":true}
+clipboard after Enter: 12 lines, first: "import P256K" last: "let valid = pub.isValidSignature(sig, for: msg)"
+regions in the accessibility tree: ["region \"ECDSA code sample\" focusable=true"]
+## overflow.mjs 320
+/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/p256k/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/blog/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/blog/hello-world/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/blog/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+## overflow.mjs 375
+/ at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/packages/ at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/packages/p256k/ at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/blog/ at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/blog/hello-world/ at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/404.html at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/blog/404.html at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+/packages/404.html at 375px: document 375px wide, viewport 375px, 0 elements past the right edge
+## overflow.mjs 768
+/ at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/packages/ at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/packages/p256k/ at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/blog/ at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/blog/hello-world/ at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/404.html at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/blog/404.html at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+/packages/404.html at 768px: document 768px wide, viewport 768px, 0 elements past the right edge
+## resize.mjs
+menu opened at 320px: header static | then widened to 1024px and scrolled 1500px: {"position":"sticky","top":0,"detailsOpen":true}

@@ -1,0 +1,85 @@
+From 936218abc73b576174b9791936fc2b85dbe8579d Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:39:07 -0800
+Subject: [PATCH 11/15] proof: menu panel in flow so it cannot cover focused
+ content
+
+---
+ .../DesignSystem/Components/NavigationMenu.swift  | 15 +++++++++------
+ Sources/DesignSystem/Components/SiteHeader.swift  | 13 +++++++++----
+ 2 files changed, 18 insertions(+), 10 deletions(-)
+
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+index 5681072..29efec9 100644
+--- a/Sources/DesignSystem/Components/NavigationMenu.swift
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -128,6 +128,7 @@ public struct NavigationMenu: View, StyleModifier {
+                     .hidden()
+                     .display(.flex, condition: .startingAt(.medium))
+                     .alignItems(.center)
++                    .justifyContent(.end)
+ 
+                 Details {
+                     Summary {
+@@ -144,14 +145,16 @@ public struct NavigationMenu: View, StyleModifier {
+                     .listStyle(.none)
+                     .cornerRadius(.medium)
+                     .focusRing()
++                    // The button keeps to the right edge whether or not the panel is open.
++                    .margin(.left, .auto)
+ 
++                    // The panel is ordinary content below the button, not an overlay. Opening it
++                    // makes the header taller and moves the page down, so it can never sit on top
++                    // of a link the visitor has tabbed to.
+                     list(inPanel: true)
+-                        .position(.absolute)
+-                        .background(.white)
+-                        .border(.palette(.gray, darkness: 200), width: 1, edges: [.bottom])
+-                        .padding(.horizontal, 24)
+-                        .padding(.vertical, 8)
+-                        .modifier(ClassModifier(add: "inset-x-0 top-full shadow-md"))
++                        .border(.palette(.gray, darkness: 200), width: 1, edges: [.top])
++                        .margin(.top, 8)
++                        .padding(.top, 8)
+                 }
+                 .hidden(condition: .startingAt(.medium))
+                 .modifier(ClassModifier(add: "nav-disclosure"))
+diff --git a/Sources/DesignSystem/Components/SiteHeader.swift b/Sources/DesignSystem/Components/SiteHeader.swift
+index 86504ca..87931dc 100644
+--- a/Sources/DesignSystem/Components/SiteHeader.swift
++++ b/Sources/DesignSystem/Components/SiteHeader.swift
+@@ -67,14 +67,19 @@ public struct SiteHeader: View {
+         Header {
+             Section {
+                 Div {
++                    // Logo and menu share one grid cell. The menu spans the full width so its
++                    // open panel can run under the logo row; the logo stays on top for clicks.
+                     SiteHeaderLogoTitle(logoText: logoText)
++                        .modifier(ClassModifier(add: [
++                            "col-start-1", "row-start-1", "justify-self-start", "self-start",
++                            "relative", "z-10", "mt-1", "md:mt-0",
++                        ]))
+                     if !navigationLinks.isEmpty {
+                         NavigationMenu(links: navigationLinks, currentPath: currentPath)
++                            .modifier(ClassModifier(add: ["col-start-1", "row-start-1"]))
+                     }
+                 }
+-                .display(.flex)
+-                .alignItems(.center)
+-                .justifyContent(.between)
++                .modifier(ClassModifier(add: ["grid", "grid-cols-1"]))
+                 .padding(.horizontal, 32)
+                 .padding(.horizontal, 48, condition: .startingAt(.medium))
+                 .padding(.vertical, 20)
+@@ -94,7 +99,7 @@ public struct SiteHeader: View {
+         .placement(top: 0)                          // top-0
+         .background(.ultraThin)                     // backdrop-blur-sm
+         .zIndex(50)
+-        // While the menu is open the header scrolls with the page, so its panel cannot cover focused content.
++        // While the menu is open the header is tall. It scrolls with the page instead of staying fixed over it.
+         .modifier(ClassModifier(add: "has-[details[open]]:static"))
+     }
+ }
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,3314 @@
+From e78cdbdc2098bcf2095356083bff63965dd27de7 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 11:36:29 -0800
+Subject: [PATCH 01/15] proof: eight additions (snapshot before expanding to
+ twenty)
+
+---
+ Resources/21-dev/assets/copy.js               |  23 +++
+ .../21-dev/Pages/Blog/BlogListingPage.swift   |   8 +-
+ .../21-dev/Pages/Blog/BlogNotFoundPage.swift  |   8 +-
+ Sources/21-dev/Pages/Blog/BlogPostPage.swift  |   8 +-
+ Sources/21-dev/Pages/Homepage.swift           |   8 +-
+ Sources/21-dev/Pages/NotFoundPage.swift       |   8 +-
+ Sources/21-dev/Pages/Packages/P256K.swift     |  10 +-
+ .../Pages/Packages/PackagesListingPage.swift  |   8 +-
+ .../Pages/Packages/PackagesNotFoundPage.swift |   8 +-
+ Sources/21-dev/Shared/SiteDefaults.swift      |   7 +-
+ Sources/21-dev/SiteGenerator.swift            |  13 ++
+ Sources/DesignSystem/Audit/PageAudit.swift    | 145 +++++++++++++
+ .../Components/CodeHeroSection.swift          |  14 +-
+ .../DesignSystem/Components/CopyButton.swift  |  86 ++++++++
+ .../DesignSystem/Components/IconGallery.swift |   3 +
+ .../Components/InstallationSection.swift      |  14 +-
+ .../Components/NavigationMenu.swift           | 163 +++++++++++++++
+ .../Components/SectionIntro.swift             |   9 +-
+ .../DesignSystem/Components/SiteFooter.swift  |   9 +-
+ .../DesignSystem/Components/SiteHeader.swift  | 194 +++---------------
+ .../Components/SocialLinkView.swift           |   2 +-
+ .../Components/TabbedCodeBlock.swift          |  14 +-
+ .../DesignSystem/Foundations/TextStyle.swift  |  61 ++++++
+ .../DesignSystem/Icons/ArrowRightIcon.swift   |  14 +-
+ .../Icons/BitchatPlaceholderIcon.swift        |  12 +-
+ Sources/DesignSystem/Icons/BittrIcon.swift    |  12 +-
+ Sources/DesignSystem/Icons/ChevronIcon.swift  |  14 +-
+ Sources/DesignSystem/Icons/CloudIcon.swift    |  14 +-
+ .../DesignSystem/Icons/CodeBracketsIcon.swift |  14 +-
+ Sources/DesignSystem/Icons/CopyIcon.swift     |  14 +-
+ Sources/DesignSystem/Icons/DamusIcon.swift    |  12 +-
+ .../Icons/DamusPlaceholderIcon.swift          |  12 +-
+ .../DesignSystem/Icons/FullyNodedIcon.swift   |  14 +-
+ .../Icons/GalaxoidLabsPlaceholderIcon.swift   |  12 +-
+ Sources/DesignSystem/Icons/GeyserLogo.swift   |   2 +
+ Sources/DesignSystem/Icons/GitHubIcon.swift   |  14 +-
+ .../GordianSeedToolPlaceholderIcon.swift      |  12 +-
+ Sources/DesignSystem/Icons/HeartIcon.swift    |  14 +-
+ Sources/DesignSystem/Icons/IconRole.swift     |  32 +++
+ .../DesignSystem/Icons/LightningIcon.swift    |  14 +-
+ .../DesignSystem/Icons/MacadamiaIcon.swift    |  14 +-
+ Sources/DesignSystem/Icons/NosIcon.swift      |  12 +-
+ Sources/DesignSystem/Icons/NostrIcon.swift    |  14 +-
+ .../Icons/NostrTVPlaceholderIcon.swift        |  12 +-
+ Sources/DesignSystem/Icons/NosturIcon.swift   |  12 +-
+ .../Icons/OlasPlaceholderIcon.swift           |  12 +-
+ Sources/DesignSystem/Icons/OpenSatsLogo.swift |   2 +
+ .../Icons/PrimalPlaceholderIcon.swift         |  12 +-
+ .../DesignSystem/Icons/SignatureIcon.swift    |  14 +-
+ .../Icons/SwiftPackagesIcon.swift             |  14 +-
+ .../Icons/SynonymPlaceholderIcon.swift        |  12 +-
+ Sources/DesignSystem/Icons/TwitterIcon.swift  |  14 +-
+ Sources/DesignSystem/Layouts/BasePage.swift   |   2 +
+ .../DesignSystem/Layouts/PageSection.swift    |  97 +++++++++
+ Sources/DesignSystem/Layouts/PageShell.swift  |  69 +++++++
+ Sources/DesignSystem/Tokens/ColorTokens.swift | 155 ++++++++++++++
+ .../Utilities/View+Accessibility.swift        |  79 +++++++
+ .../Audit/PageAuditTests.swift                | 101 +++++++++
+ .../Components/CopyButtonTests.swift          |  62 ++++++
+ .../Components/NavigationMenuTests.swift      | 122 +++++++++++
+ .../Components/SiteFooterTests.swift          |   8 +-
+ .../Components/SiteHeaderTests.swift          |  16 +-
+ .../Components/SocialLinkViewTests.swift      |   8 +-
+ .../Foundations/TextStyleTests.swift          |  40 ++++
+ .../Icons/IconRoleTests.swift                 |  84 ++++++++
+ .../Layouts/PageSectionTests.swift            |  61 ++++++
+ .../Layouts/PageShellTests.swift              |  57 +++++
+ .../Tokens/ColorTokenTests.swift              |  56 +++++
+ .../AccessibilityModifierTests.swift          |  76 +++++++
+ .../IntegrationTests/CSSCollectionTests.swift |  28 +--
+ 70 files changed, 2020 insertions(+), 300 deletions(-)
+ create mode 100644 Resources/21-dev/assets/copy.js
+ create mode 100644 Sources/DesignSystem/Audit/PageAudit.swift
+ create mode 100644 Sources/DesignSystem/Components/CopyButton.swift
+ create mode 100644 Sources/DesignSystem/Components/NavigationMenu.swift
+ create mode 100644 Sources/DesignSystem/Foundations/TextStyle.swift
+ create mode 100644 Sources/DesignSystem/Icons/IconRole.swift
+ create mode 100644 Sources/DesignSystem/Layouts/PageSection.swift
+ create mode 100644 Sources/DesignSystem/Layouts/PageShell.swift
+ create mode 100644 Sources/DesignSystem/Tokens/ColorTokens.swift
+ create mode 100644 Sources/DesignSystem/Utilities/View+Accessibility.swift
+ create mode 100644 Tests/DesignSystemTests/Audit/PageAuditTests.swift
+ create mode 100644 Tests/DesignSystemTests/Components/CopyButtonTests.swift
+ create mode 100644 Tests/DesignSystemTests/Components/NavigationMenuTests.swift
+ create mode 100644 Tests/DesignSystemTests/Foundations/TextStyleTests.swift
+ create mode 100644 Tests/DesignSystemTests/Icons/IconRoleTests.swift
+ create mode 100644 Tests/DesignSystemTests/Layouts/PageSectionTests.swift
+ create mode 100644 Tests/DesignSystemTests/Layouts/PageShellTests.swift
+ create mode 100644 Tests/DesignSystemTests/Tokens/ColorTokenTests.swift
+ create mode 100644 Tests/DesignSystemTests/Utilities/AccessibilityModifierTests.swift
+
+diff --git a/Resources/21-dev/assets/copy.js b/Resources/21-dev/assets/copy.js
+new file mode 100644
+index 0000000..4208fd2
+--- /dev/null
++++ b/Resources/21-dev/assets/copy.js
+@@ -0,0 +1,23 @@
++// Enables CopyButton. Loaded with <script src="/assets/copy.js" defer>, which the site's
++// Content-Security-Policy (script-src 'self') allows. Without it the buttons stay hidden.
++(() => {
++  if (!navigator.clipboard || !window.isSecureContext) return;
++  for (const button of document.querySelectorAll('button[data-copy-text]')) {
++    const status = button.nextElementSibling;
++    let timer;
++    button.hidden = false;
++    button.addEventListener('click', async () => {
++      let message = button.dataset.copiedMessage;
++      try {
++        await navigator.clipboard.writeText(button.dataset.copyText);
++      } catch {
++        message = button.dataset.failedMessage;
++      }
++      // Clear first, then set on the next frame, so a repeated message is announced again.
++      status.textContent = '';
++      requestAnimationFrame(() => { status.textContent = message; });
++      clearTimeout(timer);
++      timer = setTimeout(() => { status.textContent = ''; }, 2000);
++    });
++  }
++})();
+diff --git a/Sources/21-dev/Pages/Blog/BlogListingPage.swift b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+index 4906b77..acbda6f 100644
+--- a/Sources/21-dev/Pages/Blog/BlogListingPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+@@ -56,12 +56,16 @@ struct BlogListingPage {
+             ),
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header(currentPath: "/blog/")
++            } main: {
+             
+             // Blog posts section
+             blogPostsSection(posts: posts)
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+     
+diff --git a/Sources/21-dev/Pages/Blog/BlogNotFoundPage.swift b/Sources/21-dev/Pages/Blog/BlogNotFoundPage.swift
+index c95d765..49ebdea 100644
+--- a/Sources/21-dev/Pages/Blog/BlogNotFoundPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogNotFoundPage.swift
+@@ -25,7 +25,9 @@ struct BlogNotFoundPage {
+             favicon: SiteDefaults.faviconConfig,
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header()
++            } main: {
+             
+             NotFoundContent(
+                 headline: "404: Post not found",
+@@ -36,7 +38,9 @@ struct BlogNotFoundPage {
+                 ]
+             )
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Pages/Blog/BlogPostPage.swift b/Sources/21-dev/Pages/Blog/BlogPostPage.swift
+index 36e19ad..38b7ca8 100644
+--- a/Sources/21-dev/Pages/Blog/BlogPostPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogPostPage.swift
+@@ -116,7 +116,9 @@ struct BlogPostPage {
+             llmsTxtURL: SiteIdentity.llmsTxtURL,
+             alternateMarkdownURL: URL(string: "\(SiteIdentity.url)data/blog/\(post.metadata.slug).md")
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header(currentPath: "/blog/\(post.metadata.slug)/")
++            } main: {
+             
+             // Main content using compound BlogPost component
+             Div {
+@@ -148,7 +150,9 @@ struct BlogPostPage {
+             .padding(.vertical, 64)
+             .background(.white)
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Pages/Homepage.swift b/Sources/21-dev/Pages/Homepage.swift
+index 8b08613..68458ee 100644
+--- a/Sources/21-dev/Pages/Homepage.swift
++++ b/Sources/21-dev/Pages/Homepage.swift
+@@ -40,7 +40,9 @@ struct Homepage {
+             ),
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header(currentPath: "/")
++            } main: {
+ 
+             HeroSection(
+                 headline: "Equipping developers with the tools they need today to build the Bitcoin apps of tomorrow. 📱",
+@@ -76,7 +78,9 @@ struct Homepage {
+                 )
+             )
+ 
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Pages/NotFoundPage.swift b/Sources/21-dev/Pages/NotFoundPage.swift
+index 6960ff1..98301c9 100644
+--- a/Sources/21-dev/Pages/NotFoundPage.swift
++++ b/Sources/21-dev/Pages/NotFoundPage.swift
+@@ -25,7 +25,9 @@ struct NotFoundPage {
+             favicon: SiteDefaults.faviconConfig,
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header()
++            } main: {
+             
+             NotFoundContent(
+                 headline: "404: Page not found",
+@@ -37,7 +39,9 @@ struct NotFoundPage {
+                 ]
+             )
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Pages/Packages/P256K.swift b/Sources/21-dev/Pages/Packages/P256K.swift
+index 3425516..cd80e13 100644
+--- a/Sources/21-dev/Pages/Packages/P256K.swift
++++ b/Sources/21-dev/Pages/Packages/P256K.swift
+@@ -349,7 +349,9 @@ struct P256KPage {
+             ),
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header(currentPath: "/packages/p256k/")
++            } main: {
+             
+             codeHeroSection
+             
+@@ -463,7 +465,11 @@ struct P256KPage {
+             .padding(.vertical, 64)
+             .background(.palette(.orange, darkness: 50))
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
++            // Enables the copy buttons. Served from this origin, so the Content-Security-Policy allows it.
++            Script(URL(string: "/assets/copy.js"), executionMode: .defer)
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index a1a9eab..2a4ded7 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -89,11 +89,15 @@ struct PackagesListingPage {
+             ),
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header(currentPath: "/packages/")
++            } main: {
+             
+             packagesSection
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+     
+diff --git a/Sources/21-dev/Pages/Packages/PackagesNotFoundPage.swift b/Sources/21-dev/Pages/Packages/PackagesNotFoundPage.swift
+index 1f63f5e..db852c8 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesNotFoundPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesNotFoundPage.swift
+@@ -25,7 +25,9 @@ struct PackagesNotFoundPage {
+             favicon: SiteDefaults.faviconConfig,
+             llmsTxtURL: SiteIdentity.llmsTxtURL
+         ) {
+-            SiteDefaults.header
++            PageShell {
++                SiteDefaults.header()
++            } main: {
+             
+             NotFoundContent(
+                 headline: "404: Package not found",
+@@ -36,7 +38,9 @@ struct PackagesNotFoundPage {
+                 ]
+             )
+             
+-            SiteDefaults.footer
++            } footer: {
++                SiteDefaults.footer
++            }
+         }
+     }
+ }
+diff --git a/Sources/21-dev/Shared/SiteDefaults.swift b/Sources/21-dev/Shared/SiteDefaults.swift
+index bc65220..7b37574 100644
+--- a/Sources/21-dev/Shared/SiteDefaults.swift
++++ b/Sources/21-dev/Shared/SiteDefaults.swift
+@@ -48,14 +48,17 @@ public struct SiteDefaults {
+     }
+     
+     /// Default site header with logo and navigation links
+-    public static let header = SiteHeader(
++    public static func header(currentPath: String? = nil) -> SiteHeader {
++        SiteHeader(
+         logoText: SiteIdentity.name,
+         navigationLinks: [
+             NavigationLink(title: "Blog", href: "/blog/"),
+             NavigationLink(title: "P256K", href: "/packages/p256k/"),
+             NavigationLink(title: "Docs", href: SiteIdentity.docsBaseURL + "documentation/", isExternal: true)
+-        ]
++        ],
++        currentPath: currentPath
+     )
++    }
+     
+     /// Default site footer with company info, links, and social media
+     public static let footer = SiteFooter(
+diff --git a/Sources/21-dev/SiteGenerator.swift b/Sources/21-dev/SiteGenerator.swift
+index 71d64e0..324d707 100644
+--- a/Sources/21-dev/SiteGenerator.swift
++++ b/Sources/21-dev/SiteGenerator.swift
+@@ -266,6 +266,19 @@ struct SiteGenerator {
+             stylesheet: "../../Resources/21-dev/static/style.input.css"
+         )
+         
++        // Refuse to ship a page that fails a structural accessibility rule.
++        var auditFailures = 0
++        for (path, view) in allPages.sorted(by: { $0.key < $1.key }) {
++            for finding in try PageAudit.findings(inHTML: try renderHTML(view)) {
++                print("❌ \(path): \(finding)")
++                auditFailures += 1
++            }
++        }
++        guard auditFailures == 0 else {
++            fatalError("PageAudit found \(auditFailures) problem(s); no site was published")
++        }
++        print("✅ PageAudit passed on \(allPages.count) pages")
++
+         // Generate sitemap.xml
+         try generateSitemapXML(from: sitemap, to: outputURL)
+         
+diff --git a/Sources/DesignSystem/Audit/PageAudit.swift b/Sources/DesignSystem/Audit/PageAudit.swift
+new file mode 100644
+index 0000000..469a79f
+--- /dev/null
++++ b/Sources/DesignSystem/Audit/PageAudit.swift
+@@ -0,0 +1,145 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import SwiftSoup
++
++/// Structural accessibility checks that run on rendered HTML, with no browser.
++///
++/// Call it from tests on a component, or from a site generator on every page before writing files.
++public enum PageAudit {
++    /// One rule the audit can apply. `criterion` names the WCAG 2.2 success criterion it serves.
++    public enum Rule: String, Sendable, CaseIterable {
++        case oneMainLandmark, oneH1, headingOrder, linkName, buttonName, imageAlt
++        case iconSemantics, altOnNonImage, inlineEventHandler, uniqueIDs
++
++        /// What the rule protects. Three rules are common practice rather than WCAG failures.
++        public var criterion: String {
++            switch self {
++            case .oneMainLandmark: "best practice; supports WCAG 2.2 1.3.1 Info and Relationships (A) and 2.4.1 Bypass Blocks (A)"
++            case .oneH1, .headingOrder: "best practice; supports WCAG 2.2 1.3.1 Info and Relationships (A)"
++            case .linkName: "WCAG 2.2 2.4.4 Link Purpose (In Context) (A)"
++            case .buttonName, .altOnNonImage: "WCAG 2.2 4.1.2 Name, Role, Value (A)"
++            case .imageAlt, .iconSemantics: "WCAG 2.2 1.1.1 Non-text Content (A)"
++            case .uniqueIDs: "valid HTML; duplicate or empty ids break label and ARIA references"
++            case .inlineEventHandler: "not WCAG: blocked by a Content-Security-Policy without 'unsafe-inline'"
++            }
++        }
++    }
++
++    /// One problem found in the document.
++    public struct Finding: Sendable, Equatable, CustomStringConvertible {
++        public let rule: Rule
++        public let detail: String
++        public var description: String { "\(rule.rawValue): \(detail) [\(rule.criterion)]" }
++    }
++
++    /// Rules that only make sense for a whole page, not for a component rendered alone.
++    public static let pageOnlyRules: Set<Rule> = [.oneMainLandmark, .oneH1]
++
++    /// Returns every finding in `html` for the given rules.
++    public static func findings(inHTML html: String, rules: Set<Rule> = Set(Rule.allCases)) throws -> [Finding] {
++        let document = try SwiftSoup.parse(html)
++        var findings: [Finding] = []
++        func add(_ rule: Rule, _ detail: String) {
++            if rules.contains(rule) { findings.append(Finding(rule: rule, detail: detail)) }
++        }
++
++        let mains = try document.select("main, [role=main]").size()
++        if mains != 1 { add(.oneMainLandmark, "found \(mains) main landmarks, expected 1") }
++
++        let headings = try document.select("h1, h2, h3, h4, h5, h6").array()
++        let h1s = headings.filter { $0.tagName() == "h1" }.count
++        if h1s != 1 { add(.oneH1, "found \(h1s) <h1> elements, expected 1") }
++        var previous = 0
++        for heading in headings {
++            let level = Int(heading.tagName().dropFirst()) ?? 0
++            if previous != 0, level > previous + 1 {
++                add(.headingOrder, "<h\(level)> \"\(try heading.text().prefix(40))\" follows <h\(previous)>")
++            }
++            previous = level
++        }
++
++        for link in try document.select("a[href]").array() where try accessibleName(of: link, in: document).isEmpty {
++            add(.linkName, "link to \(try link.attr("href")) has no accessible name")
++        }
++        for button in try document.select("button, summary, [role=button]").array() where try accessibleName(of: button, in: document).isEmpty {
++            add(.buttonName, "<\(button.tagName())> has no accessible name")
++        }
++        for image in try document.select("img, input[type=image]").array() where !image.hasAttr("alt") {
++            add(.imageAlt, "<\(image.tagName())> \(try image.attr("src")) has no alt attribute")
++        }
++        for svg in try document.select("svg").array() {
++            if try isHidden(svg) { continue }
++            let role = try svg.attr("role")
++            let presentational = role == "presentation" || role == "none"
++            let name = try accessibleName(of: svg, in: document)
++            let named = role == "img" && !name.isEmpty
++            if !presentational && !named { add(.iconSemantics, "svg \(try svg.attr("viewBox")) is neither hidden nor named") }
++        }
++        for element in try document.select("[alt]").array() where !["img", "area", "input"].contains(element.tagName()) {
++            add(.altOnNonImage, "<\(element.tagName())> carries alt=\"\(try element.attr("alt"))\", which names nothing")
++        }
++        for element in try document.select("*").array() {
++            for attribute in element.getAttributes()?.asList() ?? [] where eventHandlers.contains(attribute.getKey().lowercased()) {
++                add(.inlineEventHandler, "<\(element.tagName())> has an inline \(attribute.getKey()) handler")
++            }
++        }
++        var seen: [String: Int] = [:]
++        for element in try document.select("[id]").array() { seen[try element.attr("id"), default: 0] += 1 }
++        for (id, count) in seen.sorted(by: { $0.key < $1.key }) where id.isEmpty || count > 1 {
++            add(.uniqueIDs, id.isEmpty ? "\(count) empty id attributes" : "id \"\(id)\" is used \(count) times")
++        }
++        return findings
++    }
++
++    /// The inline handlers the rule looks for. Not every `on…` attribute is a handler.
++    static let eventHandlers: Set<String> = [
++        "onclick", "ondblclick", "onchange", "oninput", "onsubmit", "onreset", "onload", "onerror",
++        "onfocus", "onblur", "onkeydown", "onkeyup", "onkeypress", "onmousedown", "onmouseup",
++        "onmouseover", "onmouseout", "onmouseenter", "onmouseleave", "onpointerdown", "onpointerup",
++        "ontouchstart", "ontouchend", "ontoggle", "onscroll",
++    ]
++
++    /// True when the element or an ancestor is removed from the accessibility tree by
++    /// `aria-hidden="true"`, the `hidden` attribute, or Tailwind's `hidden` class.
++    /// Limits: it cannot see `display: none` set by any other class or stylesheet.
++    static func isHidden(_ element: Element) throws -> Bool {
++        var current: Element? = element
++        while let node = current {
++            if try node.attr("aria-hidden") == "true" || node.hasAttr("hidden") || node.hasClass("hidden") { return true }
++            current = node.parent()
++        }
++        return false
++    }
++
++    /// A simplified accessible-name computation: `aria-label`; then `aria-labelledby`, resolved
++    /// to the text of the elements it names; then text and image names in the subtree, ignoring
++    /// hidden parts; then `title`.
++    static func accessibleName(of element: Element, in document: Document) throws -> String {
++        let label = try element.attr("aria-label").trimmingCharacters(in: .whitespacesAndNewlines)
++        if !label.isEmpty { return label }
++        if element.hasAttr("aria-labelledby") {
++            let ids = try element.attr("aria-labelledby").split(separator: " ")
++            let text = try ids.compactMap { try document.getElementById(String($0))?.text() }.joined(separator: " ")
++            return text.trimmingCharacters(in: .whitespacesAndNewlines)
++        }
++        let content = try element.getChildNodes().map { try visibleName(of: $0) }.joined(separator: " ")
++            .trimmingCharacters(in: .whitespacesAndNewlines)
++        if !content.isEmpty { return content }
++        return try element.attr("title").trimmingCharacters(in: .whitespacesAndNewlines)
++    }
++
++    private static func visibleName(of node: Node) throws -> String {
++        if let text = node as? TextNode { return text.text() }
++        guard let element = node as? Element else { return "" }
++        if try element.attr("aria-hidden") == "true" || element.hasAttr("hidden") || element.hasClass("hidden") { return "" }
++        if element.tagName() == "img" { return try element.attr("alt") }
++        if try element.attr("role") == "img" { return try element.attr("aria-label") }
++        return try element.getChildNodes().map { try visibleName(of: $0) }.joined(separator: " ")
++    }
++}
+diff --git a/Sources/DesignSystem/Components/CodeHeroSection.swift b/Sources/DesignSystem/Components/CodeHeroSection.swift
+index d6e5de9..113c133 100644
+--- a/Sources/DesignSystem/Components/CodeHeroSection.swift
++++ b/Sources/DesignSystem/Components/CodeHeroSection.swift
+@@ -97,19 +97,7 @@ public struct CodeHeroSection: View {
+                             .modifier(ClassModifier(add: "flex-1"))
+                             
+                             // Copy button for the tab
+-                            Button(
+-                                action: "navigator.clipboard.writeText(`\(tab.codeLines.map(\.text).joined(separator: "\\n"))`)"
+-                            ) {
+-                                CopyIcon()
+-                            }
+-                            .padding(.all, 8)
+-                            .background(.palette(.gray, darkness: 100))
+-                            .textColor(.palette(.gray, darkness: 500))
+-                            .background(.palette(.gray, darkness: 200), condition: .hover)
+-                            .textColor(.palette(.gray, darkness: 700), condition: .hover)
+-                            .transition(.colors)
+-                            .cornerRadius(.medium)
+-                            .modifier(ClassModifier(add: "flex-shrink-0"))
++                            CopyButton(text: tab.codeLines.map(\.text).joined(separator: "\n"), label: "Copy code")
+                         }
+                         .display(.flex)
+                         .alignItems(.start)
+diff --git a/Sources/DesignSystem/Components/CopyButton.swift b/Sources/DesignSystem/Components/CopyButton.swift
+new file mode 100644
+index 0000000..99f2844
+--- /dev/null
++++ b/Sources/DesignSystem/Components/CopyButton.swift
+@@ -0,0 +1,86 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// A button that copies a fixed string to the clipboard.
++///
++/// The button is rendered with the `hidden` attribute and carries no inline script.
++/// A small external script (`copy.js`) reveals it when the Clipboard API is available,
++/// so visitors without JavaScript never see a button that does nothing.
++///
++/// ```swift
++/// CopyButton(text: "pod 'swift-secp256k1'", label: "Copy CocoaPods line")
++/// ```
++public struct CopyButton: View {
++    public let text: String
++    public let label: String
++    public let copiedMessage: String
++    public let failedMessage: String
++
++    /// Creates a copy button.
++    /// - Parameters:
++    ///   - text: The exact string placed on the clipboard
++    ///   - label: The accessible name of the button (default: "Copy")
++    ///   - copiedMessage: Announced and shown for two seconds after a successful copy
++    ///   - failedMessage: Announced and shown when the browser refuses the copy
++    public init(
++        text: String,
++        label: String = "Copy",
++        copiedMessage: String = "Copied",
++        failedMessage: String = "Copy failed. Select the text and copy it."
++    ) {
++        self.text = text
++        self.label = label
++        self.copiedMessage = copiedMessage
++        self.failedMessage = failedMessage
++    }
++
++    public var body: some View {
++        Span {
++            Button {
++                CopyIcon()
++            }
++            .padding(.all, 8)
++            .background(.palette(.gray, darkness: 100))
++            .textColor(.palette(.gray, darkness: 700))
++            .background(.palette(.gray, darkness: 200), condition: .hover)
++            .transition(.colors)
++            .cornerRadius(.medium)
++            .focusRing()
++            .ariaLabel(label)
++            .modifier(AttributeModifier([
++                "type": "button",
++                "data-copy-text": text,
++                "data-copied-message": copiedMessage,
++                "data-failed-message": failedMessage,
++            ]))
++            .modifier(ConditionalAttributeModifier("hidden", condition: true))
++
++            // Filled by copy.js. `role="status"` makes screen readers announce the change.
++            // It stays rendered while empty (zero size, no fill) so the live region exists
++            // before its text changes. It sits to the left of the button, inside the code
++            // panel, because the panel clips anything drawn above it.
++            Span { }
++                .position(.absolute)
++                .fontSize(.extraSmall)
++                .textColor(.white)
++                .background(.palette(.gray, darkness: 900))
++                .cornerRadius(.medium)
++                .padding(.horizontal, 8)
++                .padding(.vertical, 4)
++                .modifier(ClassModifier(add: [
++                    "right-full", "top-0", "mr-2", "w-max", "max-w-[11rem]",
++                    "empty:p-0", "empty:bg-transparent",
++                ]))
++                .modifier(AttributeModifier("role", value: "status"))
++        }
++        .position(.relative)
++        .display(.inlineFlex)
++        .modifier(ClassModifier(add: "flex-shrink-0"))
++    }
++}
+diff --git a/Sources/DesignSystem/Components/IconGallery.swift b/Sources/DesignSystem/Components/IconGallery.swift
+index dd2e9cd..f9b58f8 100644
+--- a/Sources/DesignSystem/Components/IconGallery.swift
++++ b/Sources/DesignSystem/Components/IconGallery.swift
+@@ -24,6 +24,9 @@ public struct IconGallery: View {
+             if let urlString = item.link, let url = URL(string: urlString) {
+                 Link(url) {
+                     iconContent(item)
++                    // The name is real text, hidden visually: icons may draw the same word, and
++                    // `aria-label` over drawn text trips the label-in-name check (WCAG 2.5.3).
++                    Span(item.title).visuallyHidden()
+                 }
+             } else {
+                 iconContent(item)
+diff --git a/Sources/DesignSystem/Components/InstallationSection.swift b/Sources/DesignSystem/Components/InstallationSection.swift
+index 8d824f3..9673aa6 100644
+--- a/Sources/DesignSystem/Components/InstallationSection.swift
++++ b/Sources/DesignSystem/Components/InstallationSection.swift
+@@ -57,19 +57,7 @@ public struct InstallationSection: View {
+                         .modifier(ClassModifier(add: "flex-1"))
+                     
+                     // Copy button with proper styling
+-                    Button(
+-                        action: "navigator.clipboard.writeText(`\(option.codeSnippet)`)"
+-                    ) {
+-                        CopyIcon()
+-                    }
+-                    .padding(.all, 8)
+-                    .background(.palette(.gray, darkness: 100))
+-                    .textColor(.palette(.gray, darkness: 500))
+-                    .background(.palette(.gray, darkness: 200), condition: .hover)
+-                    .textColor(.palette(.gray, darkness: 700), condition: .hover)
+-                    .transition(.colors)
+-                    .cornerRadius(.medium)
+-                    .modifier(ClassModifier(add: "flex-shrink-0"))
++                    CopyButton(text: option.codeSnippet, label: "Copy code")
+                 }
+                 .display(.flex)
+                 .alignItems(.center)
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+new file mode 100644
+index 0000000..5d22e15
+--- /dev/null
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -0,0 +1,163 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import Slipstream
++
++/// A site navigation landmark that works without JavaScript.
++///
++/// On wide screens the links sit in a row. Below the `md` breakpoint (768px) they
++/// collapse into a native `<details>` disclosure, which the keyboard and screen
++/// readers can operate without any script. The link for the current page carries
++/// `aria-current="page"`.
++///
++/// ```swift
++/// NavigationMenu(
++///     links: [NavigationLink(title: "Blog", href: "/blog/")],
++///     currentPath: "/blog/"
++/// )
++/// ```
++public struct NavigationMenu: View, StyleModifier {
++    /// The one rule the menu cannot express as a Tailwind class: Safari draws its own
++    /// disclosure triangle through this pseudo-element.
++    public var style: String {
++        """
++        .nav-disclosure > summary::-webkit-details-marker {
++            display: none;
++        }
++        """
++    }
++
++    public var componentName: String { "NavigationMenu" }
++
++    /// When the links collapse behind a disclosure.
++    public enum Collapse: Sendable {
++        /// Links are always visible and wrap onto a second line when space runs out.
++        case never
++        /// Links collapse into a disclosure below 768px.
++        case belowMedium
++    }
++
++    public let links: [NavigationLink]
++    public let currentPath: String?
++    public let label: String
++    public let menuLabel: String
++    public let collapse: Collapse
++
++    /// Creates a navigation menu.
++    /// - Parameters:
++    ///   - links: The destinations, in display order
++    ///   - currentPath: The path of the page being rendered, such as `/blog/`; the matching link is marked current
++    ///   - label: The accessible name of the landmark (default: "Main")
++    ///   - menuLabel: The accessible name of the disclosure button (default: "Menu")
++    ///   - collapse: When the links collapse behind the disclosure (default: below 768px)
++    public init(
++        links: [NavigationLink],
++        currentPath: String? = nil,
++        label: String = "Main",
++        menuLabel: String = "Menu",
++        collapse: Collapse = .belowMedium
++    ) {
++        self.links = links
++        self.currentPath = currentPath
++        self.label = label
++        self.menuLabel = menuLabel
++        self.collapse = collapse
++    }
++
++    /// Whether `href` points at the page being rendered. Trailing slashes are ignored.
++    public static func isCurrent(_ href: String, currentPath: String?) -> Bool {
++        guard let currentPath else { return false }
++        func normalized(_ path: String) -> String {
++            path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
++        }
++        return normalized(href) == normalized(currentPath)
++    }
++
++    private func item(_ link: NavigationLink, inPanel: Bool) -> some View {
++        ListItem {
++            Link(link.title, destination: URL(string: link.href), openInNewTab: link.isExternal)
++                .display(.block)
++                .padding(.horizontal, inPanel ? 8 : 12)
++                .padding(.vertical, inPanel ? 12 : 8)
++                .fontSize(.small)
++                .fontWeight(.medium)
++                .textColor(.palette(.gray, darkness: 700))
++                .textColor(.palette(.orange, darkness: 700), condition: .hover)
++                .transition(.colors)
++                .cornerRadius(.medium)
++                .focusRing()
++                .modifier(ClassModifier(add: [
++                    "aria-[current=page]:text-gray-900",
++                    "aria-[current=page]:font-semibold",
++                    "aria-[current=page]:underline",
++                    "aria-[current=page]:underline-offset-4",
++                ]))
++                .ariaCurrent(Self.isCurrent(link.href, currentPath: currentPath) ? .page : nil)
++        }
++    }
++
++    private func list(inPanel: Bool) -> some View {
++        List {
++            ForEach(links, id: \.href) { (link: NavigationLink) in
++                item(link, inPanel: inPanel)
++            }
++        }
++        .listStyle(.none)
++    }
++
++    public var body: some View {
++        if !links.isEmpty {
++            menu
++        }
++    }
++
++    private var menu: some View {
++        Navigation {
++            switch collapse {
++            case .never:
++                list(inPanel: false)
++                    .display(.flex)
++                    .alignItems(.center)
++                    .modifier(ClassModifier(add: "flex-wrap"))
++            case .belowMedium:
++                list(inPanel: false)
++                    .hidden()
++                    .display(.flex, condition: .startingAt(.medium))
++                    .alignItems(.center)
++
++                Details {
++                    Summary {
++                        Span("☰").ariaHidden()
++                        Span(menuLabel).visuallyHidden()
++                    }
++                    .display(.flex)
++                    .alignItems(.center)
++                    .justifyContent(.center)
++                    .frame(width: 44, height: 44)
++                    .fontSize(.extraExtraLarge)
++                    .textColor(.palette(.gray, darkness: 900))
++                    .pointerStyle(.pointer)
++                    .listStyle(.none)
++                    .cornerRadius(.medium)
++                    .focusRing()
++
++                    list(inPanel: true)
++                        .position(.absolute)
++                        .background(.white)
++                        .border(.palette(.gray, darkness: 200), width: 1, edges: [.bottom])
++                        .padding(.horizontal, 24)
++                        .padding(.vertical, 8)
++                        .modifier(ClassModifier(add: "inset-x-0 top-full shadow-md"))
++                }
++                .hidden(condition: .startingAt(.medium))
++                .modifier(ClassModifier(add: "nav-disclosure"))
++            }
++        }
++        .ariaLabel(label)
++    }
++}
+diff --git a/Sources/DesignSystem/Components/SectionIntro.swift b/Sources/DesignSystem/Components/SectionIntro.swift
+index a61c7ac..c81c41e 100644
+--- a/Sources/DesignSystem/Components/SectionIntro.swift
++++ b/Sources/DesignSystem/Components/SectionIntro.swift
+@@ -67,6 +67,14 @@ public struct SectionIntro<Content: View>: View {
+     }
+     
+     public var body: some View {
++        if let sectionId, !sectionId.isEmpty {
++            section.id(sectionId)
++        } else {
++            section
++        }
++    }
++
++    private var section: some View {
+         Section {
+             Div {
+                 // Intro content
+@@ -104,6 +112,5 @@ public struct SectionIntro<Content: View>: View {
+             .padding(.horizontal, 24, condition: .startingAt(.small))
+         }
+         .padding(.vertical, 64)
+-        .id(sectionId ?? "")
+     }
+ }
+diff --git a/Sources/DesignSystem/Components/SiteFooter.swift b/Sources/DesignSystem/Components/SiteFooter.swift
+index 9150957..c3b9867 100644
+--- a/Sources/DesignSystem/Components/SiteFooter.swift
++++ b/Sources/DesignSystem/Components/SiteFooter.swift
+@@ -107,7 +107,7 @@ public struct SiteFooter: View, StyleModifier {
+                 Div {
+                     // Company info column
+                     Div {
+-                        H3(companyName)
++                        H2(companyName)
+                             .fontSize(.large)
+                             .fontWeight(.semibold)
+                             .margin(.bottom, 16)
+@@ -119,7 +119,7 @@ public struct SiteFooter: View, StyleModifier {
+                     
+                     // Resources column
+                     Div {
+-                        H3("Resources")
++                        H2("Resources")
+                             .fontSize(.large)
+                             .fontWeight(.semibold)
+                             .margin(.bottom, 16)
+@@ -138,7 +138,7 @@ public struct SiteFooter: View, StyleModifier {
+                     
+                     // Contact column
+                     Div {
+-                        H3("Contact")
++                        H2("Contact")
+                             .fontSize(.large)
+                             .fontWeight(.semibold)
+                             .margin(.bottom, 16)
+@@ -153,7 +153,6 @@ public struct SiteFooter: View, StyleModifier {
+                                 .textColor(.palette(.gray, darkness: 400))
+                                 .transition(.colors)
+                                 .textColor(.white, condition: .hover)
+-                                .accessibilityLabel("Contact Us")
+                             }
+                             .margin(.bottom, 8)
+                         }
+@@ -161,7 +160,7 @@ public struct SiteFooter: View, StyleModifier {
+                     
+                     // Social links column
+                     Div {
+-                        H3("Follow Us")
++                        H2("Follow Us")
+                             .fontSize(.large)
+                             .fontWeight(.semibold)
+                             .margin(.bottom, 16)
+diff --git a/Sources/DesignSystem/Components/SiteHeader.swift b/Sources/DesignSystem/Components/SiteHeader.swift
+index 0e64cc7..1a6c0b8 100644
+--- a/Sources/DesignSystem/Components/SiteHeader.swift
++++ b/Sources/DesignSystem/Components/SiteHeader.swift
+@@ -44,74 +44,42 @@ import Slipstream
+ /// - `flex-grow` - Flex grow properties
+ /// - `menu-button`, `menu-items` - Custom classes for CSS toggle functionality
+ /// - `aria-current-page` - Conditional accessibility attribute
+-public struct SiteHeader: View, StyleModifier {
+-    /// The text to display as the site logo/title
++public struct SiteHeader: View {
++    /// The site name or logo text
+     public let logoText: String
+-    /// Array of navigation links to display in the header
++    /// Navigation links to display
+     public let navigationLinks: [NavigationLink]
+-    
+-    /// Creates a header with configurable branding and navigation links.
++    /// The path of the page being rendered, such as `/blog/`; the matching link is marked current
++    public let currentPath: String?
++
++    /// Creates a site header.
+     /// - Parameters:
+-    ///   - logoText: The text to display as the site logo/title
+-    ///   - navigationLinks: Array of navigation links to display
+-    public init(logoText: String, navigationLinks: [NavigationLink]) {
++    ///   - logoText: The site name or logo text
++    ///   - navigationLinks: Array of navigation links
++    ///   - currentPath: The path of the page being rendered (default: none, so no link is marked current)
++    public init(logoText: String, navigationLinks: [NavigationLink], currentPath: String? = nil) {
+         self.logoText = logoText
+         self.navigationLinks = navigationLinks
++        self.currentPath = currentPath
+     }
+-    
+-    // Instance-based CSS generation for mobile menu functionality
+-    public var style: String {
+-        return """
+-        /* SiteHeader Mobile Menu Styles */
+-        @media (max-width: 767px) {
+-            .menu-button {
+-                background: none;
+-            }
+-            .menu-items {
+-                display: none;
+-            }
+ 
+-            div:has(#menu-toggle:checked) ~ .menu-items {
+-                display: flex;
+-            }
+-        }
+-        """
+-    }
+-    
+-    public var componentName: String {
+-        return "SiteHeader"
+-    }
+-    
+     public var body: some View {
+         Header {
+             Section {
+                 Div {
+-                    // Logo and hamburger container (matches working example: flex justify-between items-center flex-row)
+-                    Div {
+-                        // Logo/Site Title
+-                        SiteHeaderLogoTitle(logoText: logoText)
+-                        // Mobile Menu Toggle
+-                        SiteHeaderMobileToggle()
++                    SiteHeaderLogoTitle(logoText: logoText)
++                    if !navigationLinks.isEmpty {
++                        NavigationMenu(links: navigationLinks, currentPath: currentPath)
+                     }
+-                    .display(.flex)                     // flex
+-                    .justifyContent(.between)   // justify-between
+-                    .alignItems(.center)        // items-center
+-                    .flexDirection(.x)          // flex-row
+-
+-                    // Navigation Links (matches working example navigation structure)
+-                    HeaderNavigationLinks(links: navigationLinks)
+                 }
+-                .display(.flex)                         // flex
+-                .padding(.horizontal, 32)               // px-8 equivalent (8 * 4 = 32pt)
+-                .flexDirection(.y)                      // flex-col
+-                .flexDirection(.x, condition: .startingAt(.medium)) // md:flex-row
+-                .alignItems(.center, condition: .startingAt(.medium)) // md:items-center
+-                .justifyContent(.between, condition: .startingAt(.medium)) // md:justify-between
+-                .padding(.horizontal, 48, condition: .startingAt(.medium)) // md:px-12
+-                .margin(.horizontal, .auto)                // mx-auto
+-                .padding(.vertical, 20)                 // py-5 equivalent (5 * 4 = 20pt)
+-                .position(.relative)                    // relative
+-                .frame(width: .full) // w-full
++                .display(.flex)
++                .alignItems(.center)
++                .justifyContent(.between)
++                .padding(.horizontal, 32)
++                .padding(.horizontal, 48, condition: .startingAt(.medium))
++                .padding(.vertical, 20)
++                .margin(.horizontal, .auto)
++                .frame(width: .full)
+             }
+             .frame(maxWidth: .fourXLarge)               // max-w-4xl
+             .margin(.horizontal, .auto)                 // mx-auto
+@@ -126,6 +94,8 @@ public struct SiteHeader: View, StyleModifier {
+         .placement(top: 0)                          // top-0
+         .background(.ultraThin)                     // backdrop-blur-sm
+         .zIndex(50)
++        // While the menu is open the header scrolls with the page, so its panel cannot cover focused content.
++        .modifier(ClassModifier(add: "has-[details[open]]:static"))
+     }
+ }
+ 
+@@ -156,117 +126,3 @@ private struct SiteHeaderLogoTitle: View {
+         .fontWeight(.medium)
+     }
+ }
+-
+-/// The mobile hamburger menu toggle component.
+-/// 
+-/// Provides a checkbox-based toggle mechanism for mobile navigation.
+-/// Uses a hamburger icon (☰) and is hidden on medium+ screen sizes.
+-/// The toggle works through CSS-only interactions for better performance.
+-private struct SiteHeaderMobileToggle: View {
+-    var body: some View {
+-        Checkbox(name: "menu-toggle", id: "menu-toggle")
+-            .hidden()                               // hidden
+-        Label("☰", for: "menu-toggle")
+-            .pointerStyle(.pointer)
+-            .modifier(ClassModifier(add: "menu-button"))
+-            .fontSize(.extraExtraExtraLarge)                // text-3xl
+-            .hidden(condition: .startingAt(.medium))
+-    }
+-}
+-
+-/// A container component for rendering navigation links in the header.
+-/// 
+-/// Handles responsive visibility and spacing for multiple navigation items.
+-/// On mobile, links are hidden by default and revealed via the hamburger toggle.
+-/// On desktop, links are displayed horizontally with proper spacing.
+-/// 
+-/// The component uses CSS flexbox for layout and includes proper mobile menu behavior
+-/// through the `menu-items` class that works with the hamburger toggle.
+-private struct HeaderNavigationLinks: View {
+-    /// The navigation links to render
+-    let links: [NavigationLink]
+-    
+-    /// Creates a navigation links container.
+-    /// - Parameter links: The navigation links to render
+-    init(links: [NavigationLink]) {
+-        self.links = links
+-    }
+-    
+-    var body: some View {
+-        Navigation {
+-            // Use ForEach for type-safe navigation link rendering
+-            ForEach(links, id: \.href) { (link: NavigationLink) in
+-                HeaderNavigationLink(
+-                    title: link.title,
+-                    href: link.href,
+-                    isActive: link.href == links.first?.href, // First link is active
+-                    isExternal: link.isExternal
+-                )
+-            }
+-        }
+-        // TODO: Missing Slipstream APIs - using ClassModifier for:
+-        // - menu-items (custom class for mobile toggle functionality)
+-        .modifier(ClassModifier(add: "menu-items"))
+-        .flexDirection(.y)                              // flex-col
+-        // TODO: Missing Slipstream APIs - using ClassModifier for:
+-        // - flex-grow (flex grow)
+-        .modifier(ClassModifier(add: "flex-grow"))
+-        .alignItems(.center)                            // items-center
+-        .hidden()                                   // hidden
+-        .display(.flex, condition: .startingAt(.medium)) // md:flex
+-        .flexDirection(.x, condition: .startingAt(.medium)) // md:flex-row
+-        .justifyContent(.end, condition: .startingAt(.medium)) // md:justify-end
+-        .padding(.bottom, 0, condition: .startingAt(.medium)) // md:pb-0
+-    }
+-}
+-
+-/// A navigation link component for the header.
+-/// 
+-/// Handles both internal and external links with proper styling and responsive behavior.
+-/// Links adapt their display and padding based on screen size, showing as block elements
+-/// on mobile and inline-block on desktop with increased horizontal padding.
+-/// 
+-/// ## Features
+-/// - Responsive padding that increases on larger screens
+-/// - Hover effects with color transitions
+-/// - Active state indication with `aria-current-page`
+-/// - Proper handling of external links
+-private struct HeaderNavigationLink: View {
+-    /// The display text for the link
+-    let title: String
+-    /// The URL or path the link points to
+-    let href: String
+-    /// Whether this link represents the currently active page
+-    let isActive: Bool
+-    /// Whether this link points to an external domain
+-    let isExternal: Bool
+-    
+-    /// Creates a navigation link component.
+-    /// - Parameters:
+-    ///   - title: The display text for the link
+-    ///   - href: The URL or path the link points to
+-    ///   - isActive: Whether this link represents the currently active page (defaults to false)
+-    ///   - isExternal: Whether this link points to an external domain (defaults to false)
+-    init(title: String, href: String, isActive: Bool = false, isExternal: Bool = false) {
+-        self.title = title
+-        self.href = href
+-        self.isActive = isActive
+-        self.isExternal = isExternal
+-    }
+-    
+-    var body: some View {
+-        Link(title, destination: URL(string: href), openInNewTab: isExternal)
+-            .display(.block)                            // block
+-            .display(.inlineBlock, condition: .startingAt(.medium)) // md:inline-block
+-            .padding(.horizontal, 12, condition: .startingAt(.medium)) // md:px-3 (3 * 4 = 12pt)
+-            .padding(.horizontal, 24, condition: .startingAt(.large)) // lg:px-6 (6 * 4 = 24pt)
+-            .padding(.horizontal, 8)                    // px-2 equivalent (2 * 4 = 8pt)
+-            .padding(.vertical, 8)                      // py-2 equivalent (2 * 4 = 8pt)
+-            .fontSize(.small)                       // text-sm
+-            .textColor(.palette(.gray, darkness: 700))  // text-gray-700
+-            .fontWeight(.medium)                        // font-medium
+-            .textColor(.palette(.orange, darkness: 500), condition: .hover)
+-            .transition(.colors)
+-            .modifier(ClassModifier(add: isActive ? ["aria-current-page"] : []))
+-    }
+-}
+diff --git a/Sources/DesignSystem/Components/SocialLinkView.swift b/Sources/DesignSystem/Components/SocialLinkView.swift
+index 5e3e51d..94548b3 100644
+--- a/Sources/DesignSystem/Components/SocialLinkView.swift
++++ b/Sources/DesignSystem/Components/SocialLinkView.swift
+@@ -22,7 +22,7 @@ public struct SocialLinkView: View {
+             linkContent
+         }
+         .modifier(ClassModifier(add: commonStyling))
+-        .accessibilityLabel(socialLink.ariaLabel)
++        .ariaLabel(socialLink.ariaLabel)
+     }
+     
+     @ViewBuilder
+diff --git a/Sources/DesignSystem/Components/TabbedCodeBlock.swift b/Sources/DesignSystem/Components/TabbedCodeBlock.swift
+index 4a7c051..80a455c 100644
+--- a/Sources/DesignSystem/Components/TabbedCodeBlock.swift
++++ b/Sources/DesignSystem/Components/TabbedCodeBlock.swift
+@@ -44,19 +44,7 @@ public struct TabbedCodeBlock: View {
+                                 .modifier(ClassModifier(add: "flex-1"))
+                                 
+                                 // Copy button for the tab
+-                                Button(
+-                                    action: "navigator.clipboard.writeText(`\(tab.codeLines.map(\.text).joined(separator: "\\n"))`)"
+-                                ) {
+-                                    CopyIcon()
+-                                }
+-                                .padding(.all, 8)
+-                                .background(.palette(.gray, darkness: 100))
+-                                .textColor(.palette(.gray, darkness: 500))
+-                                .background(.palette(.gray, darkness: 200), condition: .hover)
+-                                .textColor(.palette(.gray, darkness: 700), condition: .hover)
+-                                .transition(.colors)
+-                                .cornerRadius(.medium)
+-                                .modifier(ClassModifier(add: "flex-shrink-0"))
++                                CopyButton(text: tab.codeLines.map(\.text).joined(separator: "\n"), label: "Copy code")
+                             }
+                             .display(.flex)
+                             .alignItems(.start)
+diff --git a/Sources/DesignSystem/Foundations/TextStyle.swift b/Sources/DesignSystem/Foundations/TextStyle.swift
+new file mode 100644
+index 0000000..1d73d32
+--- /dev/null
++++ b/Sources/DesignSystem/Foundations/TextStyle.swift
+@@ -0,0 +1,61 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// A named combination of font size, weight and line height.
++///
++/// Colour is not part of a text style; pair it with `foreground(_:on:)`.
++public enum TextStyle: String, Sendable, CaseIterable {
++    /// 36px, 60px from `md`; bold. The home page headline.
++    case display
++    /// 36px bold. A page's `<h1>`.
++    case title1
++    /// 30px bold. A section heading.
++    case title2
++    /// 24px bold. A card or sub-section heading.
++    case title3
++    /// 20px semibold. A heading inside running text.
++    case heading
++    /// 18px semibold. Column and list headings.
++    case subheading
++    /// 20px regular. The sentence under a heading.
++    case lead
++    /// 18px regular, 28px line height. Long-form paragraphs.
++    case bodyLarge
++    /// 16px regular.
++    case body
++    /// 14px medium. Navigation, buttons, link rows.
++    case label
++    /// 14px regular. Dates and helper text.
++    case caption
++    /// 12px medium, upper case, widely tracked. The line above a section heading.
++    case eyebrow
++}
++
++extension View {
++    /// Applies a named text style.
++    @ViewBuilder
++    public func textStyle(_ style: TextStyle) -> some View {
++        switch style {
++        case .display:
++            fontSize(.fourXLarge).fontSize(.sixXLarge, condition: .startingAt(.medium)).fontWeight(.bold)
++        case .title1: fontSize(.fourXLarge).fontWeight(.bold)
++        case .title2: fontSize(.extraExtraExtraLarge).fontWeight(.bold)
++        case .title3: fontSize(.extraExtraLarge).fontWeight(.bold)
++        case .heading: fontSize(.extraLarge).fontWeight(.semibold)
++        case .subheading: fontSize(.large).fontWeight(.semibold)
++        case .lead: fontSize(.extraLarge).fontWeight(.regular)
++        case .bodyLarge: fontSize(.large).fontWeight(.regular).modifier(ClassModifier(add: "leading-7"))
++        case .body: fontSize(.base).fontWeight(.regular)
++        case .label: fontSize(.small).fontWeight(.medium)
++        case .caption: fontSize(.small).fontWeight(.regular)
++        case .eyebrow:
++            fontSize(.extraSmall).fontWeight(.medium).modifier(ClassModifier(add: ["uppercase", "tracking-widest"]))
++        }
++    }
++}
+diff --git a/Sources/DesignSystem/Icons/ArrowRightIcon.swift b/Sources/DesignSystem/Icons/ArrowRightIcon.swift
+index c27667d..72fd9e5 100644
+--- a/Sources/DesignSystem/Icons/ArrowRightIcon.swift
++++ b/Sources/DesignSystem/Icons/ArrowRightIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Arrow right icon component
+ public struct ArrowRightIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 20 20") {
+             SVGPath("M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z")
+         }
+diff --git a/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift b/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
+index 4ac616f..cc02ef5 100644
+--- a/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Bitchat placeholder icon component with text styling
+ public struct BitchatPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/BittrIcon.swift b/Sources/DesignSystem/Icons/BittrIcon.swift
+index e8d6828..6eca32a 100644
+--- a/Sources/DesignSystem/Icons/BittrIcon.swift
++++ b/Sources/DesignSystem/Icons/BittrIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Bittr app icon component with solid fills
+ public struct BittrIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "-69 -22.5 414 414") {
+             SVGGroup {
+                 // Yellow background
+diff --git a/Sources/DesignSystem/Icons/ChevronIcon.swift b/Sources/DesignSystem/Icons/ChevronIcon.swift
+index 1e1ea26..5580eda 100644
+--- a/Sources/DesignSystem/Icons/ChevronIcon.swift
++++ b/Sources/DesignSystem/Icons/ChevronIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Chevron right icon component, ideal for accordions and expandable content
+ public struct ChevronIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 20 20") {
+             SVGPath("M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z")
+         }
+diff --git a/Sources/DesignSystem/Icons/CloudIcon.swift b/Sources/DesignSystem/Icons/CloudIcon.swift
+index cc57f21..510856c 100644
+--- a/Sources/DesignSystem/Icons/CloudIcon.swift
++++ b/Sources/DesignSystem/Icons/CloudIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Cloud icon component
+ public struct CloudIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z")
+         }
+diff --git a/Sources/DesignSystem/Icons/CodeBracketsIcon.swift b/Sources/DesignSystem/Icons/CodeBracketsIcon.swift
+index e7f36bb..7c89cda 100644
+--- a/Sources/DesignSystem/Icons/CodeBracketsIcon.swift
++++ b/Sources/DesignSystem/Icons/CodeBracketsIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Code brackets icon component
+ public struct CodeBracketsIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4")
+         }
+diff --git a/Sources/DesignSystem/Icons/CopyIcon.swift b/Sources/DesignSystem/Icons/CopyIcon.swift
+index c275821..f896974 100644
+--- a/Sources/DesignSystem/Icons/CopyIcon.swift
++++ b/Sources/DesignSystem/Icons/CopyIcon.swift
+@@ -11,9 +11,19 @@ import Slipstream
+ 
+ /// A copy clipboard icon component
+ public struct CopyIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGRect(origin: Point(x: 8, y: 8), size: Size(width: 14, height: 14), radiusX: 2, radiusY: 2)
+             SVGPath("M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")
+diff --git a/Sources/DesignSystem/Icons/DamusIcon.swift b/Sources/DesignSystem/Icons/DamusIcon.swift
+index e91038d..1f26541 100644
+--- a/Sources/DesignSystem/Icons/DamusIcon.swift
++++ b/Sources/DesignSystem/Icons/DamusIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Damus app icon component with full gradient styling
+ public struct DamusIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGDefs {
+                 SVGLinearGradient(
+diff --git a/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift b/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
+index 263381c..252ee1b 100644
+--- a/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Damus placeholder icon component with text styling
+ public struct DamusPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/FullyNodedIcon.swift b/Sources/DesignSystem/Icons/FullyNodedIcon.swift
+index 84afead..27213f7 100644
+--- a/Sources/DesignSystem/Icons/FullyNodedIcon.swift
++++ b/Sources/DesignSystem/Icons/FullyNodedIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Fully Noded app icon component with solid fills
+ public struct FullyNodedIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 460 460") {
+             SVGGroup {
+                 // Black background with circular cutout
+diff --git a/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift b/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
+index 839be69..13aec2e 100644
+--- a/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Galaxoid Labs placeholder icon component with text styling
+ public struct GalaxoidLabsPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect - multiline for longer text
+diff --git a/Sources/DesignSystem/Icons/GeyserLogo.swift b/Sources/DesignSystem/Icons/GeyserLogo.swift
+index 0a79738..518fe7e 100644
+--- a/Sources/DesignSystem/Icons/GeyserLogo.swift
++++ b/Sources/DesignSystem/Icons/GeyserLogo.swift
+@@ -51,8 +51,10 @@ public struct GeyserLogo: View {
+             .frame(width: 80, height: 24) // Approximate size based on w-20
+             // TODO: Missing Slipstream APIs - using ClassModifier for object-contain and fill-orange
+             .modifier(ClassModifier(add: "\(widthClass) object-contain fill-orange"))
++            .icon(.decorative)
+         }
+         .display(.flex)
+         .padding(.horizontal, 32) // px-8
++        .ariaLabel("Geyser")
+     }
+ }
+diff --git a/Sources/DesignSystem/Icons/GitHubIcon.swift b/Sources/DesignSystem/Icons/GitHubIcon.swift
+index 71ffe89..890cbcb 100644
+--- a/Sources/DesignSystem/Icons/GitHubIcon.swift
++++ b/Sources/DesignSystem/Icons/GitHubIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// GitHub logo icon component
+ public struct GitHubIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.30.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z")
+                 .modifier(AttributeModifier("fill", value: "currentColor"))
+diff --git a/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift b/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
+index 5587bb8..68d717f 100644
+--- a/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Gordian Seed Tool placeholder icon component with text styling
+ public struct GordianSeedToolPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect - multiline for longer text
+diff --git a/Sources/DesignSystem/Icons/HeartIcon.swift b/Sources/DesignSystem/Icons/HeartIcon.swift
+index 7a0fcee..be06368 100644
+--- a/Sources/DesignSystem/Icons/HeartIcon.swift
++++ b/Sources/DesignSystem/Icons/HeartIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Heart icon component
+ public struct HeartIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z")
+         }
+diff --git a/Sources/DesignSystem/Icons/IconRole.swift b/Sources/DesignSystem/Icons/IconRole.swift
+new file mode 100644
+index 0000000..da957dc
+--- /dev/null
++++ b/Sources/DesignSystem/Icons/IconRole.swift
+@@ -0,0 +1,32 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// How an icon is presented to assistive technology.
++public enum IconRole: Sendable, Equatable {
++    /// The icon repeats nearby text or is ornament. It is hidden from assistive technology.
++    case decorative
++    /// The icon carries meaning on its own. It is exposed as an image with this name.
++    case informative(label: String)
++}
++
++extension View {
++    /// Applies an ``IconRole`` to the root `<svg>` of an icon view.
++    ///
++    /// - `.decorative` writes `aria-hidden="true"` and `focusable="false"`.
++    /// - `.informative(label:)` writes `role="img"` and `aria-label`.
++    @ViewBuilder
++    public func icon(_ role: IconRole = .decorative) -> some View {
++        switch role {
++        case .decorative:
++            modifier(AttributeModifier(["aria-hidden": "true", "focusable": "false"]))
++        case .informative(let label):
++            modifier(AttributeModifier(["role": "img", "aria-label": label]))
++        }
++    }
++}
+diff --git a/Sources/DesignSystem/Icons/LightningIcon.swift b/Sources/DesignSystem/Icons/LightningIcon.swift
+index 1abd38c..301583a 100644
+--- a/Sources/DesignSystem/Icons/LightningIcon.swift
++++ b/Sources/DesignSystem/Icons/LightningIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Lightning icon component
+ public struct LightningIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M13 10V3L4 14h7v7l9-11h-7z")
+         }
+diff --git a/Sources/DesignSystem/Icons/MacadamiaIcon.swift b/Sources/DesignSystem/Icons/MacadamiaIcon.swift
+index 4e56b58..149544a 100644
+--- a/Sources/DesignSystem/Icons/MacadamiaIcon.swift
++++ b/Sources/DesignSystem/Icons/MacadamiaIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Macadamia app icon component
+ public struct MacadamiaIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 100 100") {
+             // Background rectangle
+             SVGPath("M0,0 L100,0 L100,100 L0,100 Z")
+diff --git a/Sources/DesignSystem/Icons/NosIcon.swift b/Sources/DesignSystem/Icons/NosIcon.swift
+index 24ab8fd..e5a4c6d 100644
+--- a/Sources/DesignSystem/Icons/NosIcon.swift
++++ b/Sources/DesignSystem/Icons/NosIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Nos app icon component with gradient styling
+ public struct NosIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 512 512") {
+             SVGDefs {
+                 SVGLinearGradient(
+diff --git a/Sources/DesignSystem/Icons/NostrIcon.swift b/Sources/DesignSystem/Icons/NostrIcon.swift
+index 70eefe0..c5dec6e 100644
+--- a/Sources/DesignSystem/Icons/NostrIcon.swift
++++ b/Sources/DesignSystem/Icons/NostrIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Nostr logo icon component
+ public struct NostrIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGGroup {
+                 SVGPath("M19.7 18.7c0 .3-.2.5-.5.5h-6.4c-.3 0-.5-.2-.5-.5v-1.5c0-1.8.2-3.5.6-4.3.2-.5.6-.7 1.1-.9.9-.3 2.3-.1 3-.1 0 0 1.9.1 1.9-1s-.9-.8-.9-.8c-.9 0-1.7 0-2.1-.2-.8-.3-.8-.9-.8-1.1 0-2.2-3.2-2.4-6-1.9-3.1.6 0 5 0 10.9v.8c0 .3-.2.5-.5.5H5.4c-.3 0-.5-.2-.5-.5V5.3c0-.3.2-.5.5-.5H8.4c.3 0 .5.2.5.5 0 .4.5.7.8.4 1.1-.8 2.4-1.2 4-1.2 3.4 0 6 2 6 6.4v7.8zM14.1 9.3c0-.6-.5-1.1-1.1-1.1s-1.1.5-1.1 1.1.5 1.1 1.1 1.1 1.1-.5 1.1-1.1z")
+diff --git a/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift b/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
+index 817f10c..817241b 100644
+--- a/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// nostrTV placeholder icon component with text styling
+ public struct NostrTVPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/NosturIcon.swift b/Sources/DesignSystem/Icons/NosturIcon.swift
+index 0affa4f..0421675 100644
+--- a/Sources/DesignSystem/Icons/NosturIcon.swift
++++ b/Sources/DesignSystem/Icons/NosturIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Nostur app icon component with multiple gradient styling
+ public struct NosturIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 687.7 687.7") {
+             SVGDefs {
+                 SVGLinearGradient(
+diff --git a/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift b/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
+index 876c0a2..9cf0edc 100644
+--- a/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Olas placeholder icon component with text styling
+ public struct OlasPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/OpenSatsLogo.swift b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+index 9ce8339..4e96a82 100644
+--- a/Sources/DesignSystem/Icons/OpenSatsLogo.swift
++++ b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+@@ -75,7 +75,9 @@ public struct OpenSatsLogo: View {
+             .frame(width: 54, height: 44)
+             // TODO: Missing Slipstream APIs - using ClassModifier for object-contain
+             .modifier(ClassModifier(add: "\(widthClass) object-contain"))
++            .icon(.decorative)
+         })
+         .display(.flex)
++        .ariaLabel("OpenSats")
+     }
+ }
+diff --git a/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift b/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
+index ee22244..2ff3589 100644
+--- a/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Primal placeholder icon component with text styling
+ public struct PrimalPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/SignatureIcon.swift b/Sources/DesignSystem/Icons/SignatureIcon.swift
+index 21a90cf..72fe1ed 100644
+--- a/Sources/DesignSystem/Icons/SignatureIcon.swift
++++ b/Sources/DesignSystem/Icons/SignatureIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Signature icon component for cryptographic signing functionality
+ public struct SignatureIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGGroup {
+                 SVGPath("M8 4.5C8 3.83594 8.54688 3.25 9.25 3.25C9.91406 3.25 10.5 3.83594 10.5 4.5V4.8125C10.5 5.90625 10.3828 7 10.1875 8.05469L6.90625 9.03125C5.30469 9.5 4.25 10.9844 4.25 12.625V15.4375C4.25 17 5.5 18.25 7.0625 18.25C8.07812 18.25 9.01562 17.7422 9.52344 16.8438L10.0703 15.9062C11.125 14.0703 11.8672 12.0781 12.3359 10.0078L16.0469 8.91406L15.5391 10.3594C15.4219 10.75 15.5 11.1797 15.7344 11.4922C15.9688 11.8047 16.3203 12 16.75 12H21.75C22.4141 12 23 11.4531 23 10.75C23 10.0859 22.4141 9.5 21.75 9.5H18.4688L19.1719 7.42969C19.3281 6.96094 19.2109 6.49219 18.8984 6.14062C18.5469 5.82812 18.0781 5.67188 17.6094 5.82812L12.8438 7.27344C12.9219 6.45312 13 5.63281 13 4.8125V4.5C13 2.42969 11.3203 0.75 9.25 0.75C7.17969 0.75 5.5 2.42969 5.5 4.5V5.75C5.5 6.45312 6.04688 7 6.75 7C7.41406 7 8 6.45312 8 5.75V4.5ZM7.60938 11.4141L9.52344 10.8672C9.13281 12.1953 8.58594 13.4453 7.88281 14.6562L7.33594 15.5938C7.29688 15.7109 7.17969 15.7891 7.0625 15.7891C6.86719 15.7891 6.71094 15.6328 6.71094 15.4375V12.625C6.71094 12.0781 7.10156 11.5703 7.60938 11.4141ZM1.4375 13.875C0.890625 13.875 0.5 14.3047 0.5 14.8125C0.5 15.3594 0.890625 15.75 1.4375 15.75H3C3 15.6719 3 15.5547 3 15.4375V13.875H1.4375ZM24.5625 15.75C25.0703 15.75 25.5 15.3594 25.5 14.8125C25.5 14.3047 25.0703 13.875 24.5625 13.875H12.4141C12.1797 14.5391 11.8672 15.1641 11.5547 15.75H24.5625Z")
+diff --git a/Sources/DesignSystem/Icons/SwiftPackagesIcon.swift b/Sources/DesignSystem/Icons/SwiftPackagesIcon.swift
+index d2dae91..028c8a3 100644
+--- a/Sources/DesignSystem/Icons/SwiftPackagesIcon.swift
++++ b/Sources/DesignSystem/Icons/SwiftPackagesIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Swift Packages feature icon component
+ public struct SwiftPackagesIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGPath("m222.72 67.91l-88-48.18a13.9 13.9 0 0 0-13.44 0l-88 48.18A14 14 0 0 0 26 80.18v95.64a14 14 0 0 0 7.28 12.27l88 48.18a13.92 13.92 0 0 0 13.44 0l88-48.18a14 14 0 0 0 7.28-12.27V80.18a14 14 0 0 0-7.28-12.27ZM127 30.25a2 2 0 0 1 1.92 0L212.51 76l-33.94 18.57l-84.52-46.26ZM122 223l-83-45.43a2 2 0 0 1-1-1.75V86.66l84 46ZM43.49 76l38.07-20.85l84.51 46.26L128 122.24ZM218 175.82a2 2 0 0 1-1 1.75L134 223v-90.36l36-19.71V152a6 6 0 0 0 12 0v-45.63l36-19.71Z")
+         }
+diff --git a/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift b/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
+index e7aa8ad..2cadbbd 100644
+--- a/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
++++ b/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Synonym placeholder icon component with text styling
+ public struct SynonymPlaceholderIcon: View {
+-    public init() {}
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
+ 
+     public var body: some View {
++        glyph.icon(role)
++    }
++
++    private var glyph: some View {
+         SVG(viewBox: "0 0 256 256") {
+             SVGGroup {
+                 // Text with slight shadow effect
+diff --git a/Sources/DesignSystem/Icons/TwitterIcon.swift b/Sources/DesignSystem/Icons/TwitterIcon.swift
+index 6115fa2..30b2aed 100644
+--- a/Sources/DesignSystem/Icons/TwitterIcon.swift
++++ b/Sources/DesignSystem/Icons/TwitterIcon.swift
+@@ -10,9 +10,19 @@ import Slipstream
+ 
+ /// Twitter/X logo icon component
+ public struct TwitterIcon: View {
+-    public init() {}
+-    
++    private let role: IconRole
++
++    /// Creates the icon.
++    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ role: IconRole = .decorative) {
++        self.role = role
++    }
++
+     public var body: some View {
++        glyph.icon(role)
++    }
++    
++    private var glyph: some View {
+         SVG(viewBox: "0 0 24 24") {
+             SVGPath("M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z")
+                 .modifier(AttributeModifier("fill", value: "currentColor"))
+diff --git a/Sources/DesignSystem/Layouts/BasePage.swift b/Sources/DesignSystem/Layouts/BasePage.swift
+index 7fa14dc..01c1040 100644
+--- a/Sources/DesignSystem/Layouts/BasePage.swift
++++ b/Sources/DesignSystem/Layouts/BasePage.swift
+@@ -188,5 +188,7 @@ public struct BasePage: View {
+             }
+         }
+         .language("en")
++        // Scrolls focused elements and in-page targets clear of a sticky header up to 8rem tall.
++        .modifier(ClassModifier(add: "scroll-pt-32"))
+     }
+ }
+diff --git a/Sources/DesignSystem/Layouts/PageSection.swift b/Sources/DesignSystem/Layouts/PageSection.swift
+new file mode 100644
+index 0000000..21a524b
+--- /dev/null
++++ b/Sources/DesignSystem/Layouts/PageSection.swift
+@@ -0,0 +1,97 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// The maximum width of a section's content column.
++public enum ContentWidth: Sendable, CaseIterable {
++    /// 48rem (768px). Long-form reading, such as a blog post.
++    case reading
++    /// 56rem (896px). The default column.
++    case standard
++    /// 72rem (1152px). Two-column heroes and the footer.
++    case wide
++}
++
++/// The vertical padding above and below a section.
++public enum SectionSpacing: Int, Sendable, CaseIterable {
++    case compact = 48
++    case regular = 64
++    case spacious = 128
++}
++
++/// A horizontal band of a page: a `<section>` holding one centred column with the shared gutters.
++///
++/// Replaces the hand-written `padding → max-width → mx-auto` chain.
++///
++/// ```swift
++/// PageSection(width: .standard, spacing: .regular, background: .palette(.gray, darkness: 50)) {
++///     H1("Packages")
++/// }
++/// ```
++public struct PageSection<Content: View>: View {
++    private let width: ContentWidth
++    private let spacing: SectionSpacing
++    private let background: Slipstream.Color?
++    private let sectionID: String?
++    private let content: Content
++
++    /// Creates a page section.
++    /// - Parameters:
++    ///   - width: Maximum width of the content column (default: 56rem)
++    ///   - spacing: Vertical padding (default: 64px)
++    ///   - background: Background colour of the full-width band (default: none)
++    ///   - id: Fragment identifier for in-page links; no `id` attribute is written for `nil`
++    ///   - content: The section's content
++    public init(
++        width: ContentWidth = .standard,
++        spacing: SectionSpacing = .regular,
++        background: Slipstream.Color? = nil,
++        id: String? = nil,
++        @ViewBuilder content: () -> Content
++    ) {
++        self.width = width
++        self.spacing = spacing
++        self.background = background
++        self.sectionID = id
++        self.content = content()
++    }
++
++    @ViewBuilder
++    private var column: some View {
++        // Gutters: 24px, then 32px from the `lg` breakpoint. This is what the old
++        // `16 / sm 24 / lg 32` chain actually rendered, because Slipstream writes no
++        // prefix for the `small` breakpoint.
++        let base = Div { content }
++            .padding(.horizontal, 24)
++            .padding(.horizontal, 32, condition: .startingAt(.large))
++            .margin(.horizontal, .auto)
++        switch width {
++        case .reading: base.frame(maxWidth: .extraExtraExtraLarge)
++        case .standard: base.frame(maxWidth: .fourXLarge)
++        case .wide: base.frame(maxWidth: .sixXLarge)
++        }
++    }
++
++    @ViewBuilder
++    private var band: some View {
++        let section = Section { column }.padding(.vertical, Double(spacing.rawValue))
++        if let background {
++            section.background(background)
++        } else {
++            section
++        }
++    }
++
++    public var body: some View {
++        if let sectionID, !sectionID.isEmpty {
++            band.id(sectionID)
++        } else {
++            band
++        }
++    }
++}
+diff --git a/Sources/DesignSystem/Layouts/PageShell.swift b/Sources/DesignSystem/Layouts/PageShell.swift
+new file mode 100644
+index 0000000..87b50f9
+--- /dev/null
++++ b/Sources/DesignSystem/Layouts/PageShell.swift
+@@ -0,0 +1,69 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import Slipstream
++
++/// The landmark skeleton of a page body: a skip link, the header, one `<main>`, and a `<footer>`.
++///
++/// ```swift
++/// BasePage(title: "Packages") {
++///     PageShell {
++///         SiteHeader(logoText: "21.dev", navigationLinks: links, currentPath: "/packages/")
++///     } main: {
++///         PageSection { H1("Packages") }
++///     } footer: {
++///         SiteFooter(companyName: "21.dev", companyDescription: "…", copyrightText: "…")
++///     }
++/// }
++/// ```
++public struct PageShell<Header: View, Main: View, Footer: View>: View {
++    private let mainID: String
++    private let skipLinkText: String
++    private let header: Header
++    private let main: Main
++    private let footer: Footer
++
++    /// Creates a page shell.
++    /// - Parameters:
++    ///   - mainID: The `id` of the `<main>` element, which the skip link targets (default: "main")
++    ///   - skipLinkText: The text of the skip link (default: "Skip to main content")
++    ///   - header: The site header; it should render its own `<header>` element
++    ///   - main: The page's unique content
++    ///   - footer: Footer content, wrapped in `<footer>`
++    public init(
++        mainID: String = "main",
++        skipLinkText: String = "Skip to main content",
++        @ViewBuilder header: () -> Header,
++        @ViewBuilder main: () -> Main,
++        @ViewBuilder footer: () -> Footer
++    ) {
++        self.mainID = mainID
++        self.skipLinkText = skipLinkText
++        self.header = header()
++        self.main = main()
++        self.footer = footer()
++    }
++
++    public var body: some View {
++        Link(skipLinkText, destination: URL(string: "#\(mainID)"))
++            .visuallyHiddenUntilFocused()
++            .focusRing()
++            .modifier(ClassModifier(add: [
++                "focus:absolute", "focus:left-2", "focus:top-2", "focus:z-[60]",
++                "focus:rounded-md", "focus:bg-white", "focus:px-4", "focus:py-2",
++                "focus:text-gray-900", "focus:font-medium",
++            ]))
++        header
++        DocumentMain { main }
++            .id(mainID)
++            // Lets the skip link move focus into <main> in browsers that do not do so on their own.
++            .tabIndex(-1)
++            .modifier(ClassModifier(add: ["focus:outline-none", "scroll-mt-32"]))
++        Slipstream.Footer { footer }
++    }
++}
+diff --git a/Sources/DesignSystem/Tokens/ColorTokens.swift b/Sources/DesignSystem/Tokens/ColorTokens.swift
+new file mode 100644
+index 0000000..a3dbbc4
+--- /dev/null
++++ b/Sources/DesignSystem/Tokens/ColorTokens.swift
+@@ -0,0 +1,155 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import Slipstream
++
++/// One colour of the Tailwind palette, with the sRGB value needed to check contrast at build time.
++public struct ColorToken: Sendable, Equatable {
++    /// Tailwind's name for the colour, such as `gray-700` or `white`.
++    public let name: String
++    /// 8-bit sRGB components, copied from Tailwind 3.4's default palette.
++    public let red: Int, green: Int, blue: Int
++    /// The Slipstream colour used with typed modifiers.
++    public let color: Slipstream.Color
++
++    private init(_ name: String, _ hex: UInt32, _ color: Slipstream.Color) {
++        self.name = name
++        self.red = Int((hex >> 16) & 0xFF)
++        self.green = Int((hex >> 8) & 0xFF)
++        self.blue = Int(hex & 0xFF)
++        self.color = color
++    }
++
++    private init(_ palette: ColorPalette, _ family: String, _ darkness: Int, _ hex: UInt32) {
++        self.init("\(family)-\(darkness)", hex, .palette(palette, darkness: darkness))
++    }
++
++    public static func == (lhs: ColorToken, rhs: ColorToken) -> Bool { lhs.name == rhs.name }
++
++    public static let white = ColorToken("white", 0xFFFFFF, .white)
++    public static let gray50 = ColorToken(.gray, "gray", 50, 0xF9FAFB)
++    public static let gray300 = ColorToken(.gray, "gray", 300, 0xD1D5DB)
++    public static let gray400 = ColorToken(.gray, "gray", 400, 0x9CA3AF)
++    public static let gray600 = ColorToken(.gray, "gray", 600, 0x4B5563)
++    public static let gray700 = ColorToken(.gray, "gray", 700, 0x374151)
++    public static let gray800 = ColorToken(.gray, "gray", 800, 0x1F2937)
++    public static let gray900 = ColorToken(.gray, "gray", 900, 0x111827)
++    public static let gray950 = ColorToken(.gray, "gray", 950, 0x030712)
++    public static let orange50 = ColorToken(.orange, "orange", 50, 0xFFF7ED)
++    public static let orange100 = ColorToken(.orange, "orange", 100, 0xFFEDD5)
++    public static let orange400 = ColorToken(.orange, "orange", 400, 0xFB923C)
++    public static let orange700 = ColorToken(.orange, "orange", 700, 0xC2410C)
++    public static let orange950 = ColorToken(.orange, "orange", 950, 0x431407)
++
++    /// Relative luminance as defined by WCAG 2.x.
++    public var relativeLuminance: Double {
++        func channel(_ value: Int) -> Double {
++            let c = Double(value) / 255
++            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
++        }
++        return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
++    }
++
++    /// WCAG 2.x contrast ratio between two colours, from 1 to 21.
++    public func contrast(against other: ColorToken) -> Double {
++        let lighter = max(relativeLuminance, other.relativeLuminance)
++        let darker = min(relativeLuminance, other.relativeLuminance)
++        return (lighter + 0.05) / (darker + 0.05)
++    }
++}
++
++/// A light value and the value that replaces it under `prefers-color-scheme: dark`.
++public struct SchemePair: Sendable, Equatable {
++    public let light: ColorToken
++    public let dark: ColorToken
++}
++
++/// A background that text sits on.
++public enum Surface: String, Sendable, CaseIterable {
++    /// The page itself.
++    case page
++    /// A band or card slightly off the page colour.
++    case subtle
++    /// A band tinted with the accent colour.
++    case accentSubtle
++    /// The dark footer band.
++    case inverse
++    /// A solid accent fill, such as the primary button.
++    case accentSolid
++
++    public var background: SchemePair {
++        switch self {
++        case .page: SchemePair(light: .white, dark: .gray900)
++        case .subtle: SchemePair(light: .gray50, dark: .gray800)
++        case .accentSubtle: SchemePair(light: .orange50, dark: .orange950)
++        case .inverse: SchemePair(light: .gray900, dark: .gray950)
++        case .accentSolid: SchemePair(light: .orange700, dark: .orange700)
++        }
++    }
++
++    /// The colour to use for `role` on this surface. Every combination is defined,
++    /// and `ColorTokenTests` proves each one reaches 4.5:1 in both schemes.
++    public func foreground(_ role: ForegroundRole) -> SchemePair {
++        switch (self, role) {
++        case (.page, .primary), (.subtle, .primary), (.accentSubtle, .primary):
++            SchemePair(light: .gray900, dark: .white)
++        case (.page, .body), (.subtle, .body), (.accentSubtle, .body):
++            SchemePair(light: .gray700, dark: .gray300)
++        case (.page, .muted), (.subtle, .muted), (.accentSubtle, .muted):
++            SchemePair(light: .gray600, dark: .gray400)
++        case (.page, .accent), (.subtle, .accent), (.accentSubtle, .accent):
++            SchemePair(light: .orange700, dark: .orange400)
++        case (.inverse, .primary): SchemePair(light: .white, dark: .white)
++        case (.inverse, .body): SchemePair(light: .gray300, dark: .gray300)
++        case (.inverse, .muted): SchemePair(light: .gray400, dark: .gray400)
++        case (.inverse, .accent): SchemePair(light: .orange400, dark: .orange400)
++        case (.accentSolid, .muted): SchemePair(light: .orange100, dark: .orange100)
++        case (.accentSolid, _): SchemePair(light: .white, dark: .white)
++        }
++    }
++}
++
++/// What a piece of text is for. The colour follows from the role and the surface.
++public enum ForegroundRole: String, Sendable, CaseIterable {
++    /// Headings and other text that must stand out.
++    case primary
++    /// Paragraph text.
++    case body
++    /// Secondary text: dates, captions, helper lines.
++    case muted
++    /// Links and accent labels.
++    case accent
++}
++
++/// Switch for writing `dark:` classes. Off until every component uses tokens (roadmap phase 6).
++public enum ColorSchemeSupport {
++    public static let emitsDarkVariants = false
++}
++
++extension View {
++    /// Paints the surface's background.
++    @ViewBuilder
++    public func surface(_ surface: Surface) -> some View {
++        if ColorSchemeSupport.emitsDarkVariants {
++            background(surface.background.light.color).background(surface.background.dark.color, condition: .dark)
++        } else {
++            background(surface.background.light.color)
++        }
++    }
++
++    /// Colours text for its role on the given surface.
++    @ViewBuilder
++    public func foreground(_ role: ForegroundRole, on surface: Surface) -> some View {
++        let pair = surface.foreground(role)
++        if ColorSchemeSupport.emitsDarkVariants {
++            textColor(pair.light.color).textColor(pair.dark.color, condition: .dark)
++        } else {
++            textColor(pair.light.color)
++        }
++    }
++}
+diff --git a/Sources/DesignSystem/Utilities/View+Accessibility.swift b/Sources/DesignSystem/Utilities/View+Accessibility.swift
+new file mode 100644
+index 0000000..c0ae55c
+--- /dev/null
++++ b/Sources/DesignSystem/Utilities/View+Accessibility.swift
+@@ -0,0 +1,79 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// Values of the `aria-current` attribute, which marks the item in a set
++/// that represents where the visitor is now.
++public enum AriaCurrent: String, Sendable {
++    case page, step, location, date, time
++}
++
++/// The focus indicator drawn when an element is focused from the keyboard.
++public enum FocusRing: Sendable {
++    /// A 2px blue-600 outline, offset 2px. For light and dark surfaces alike.
++    case standard
++
++    /// Tailwind classes for the ring. `focus-visible` limits it to keyboard focus.
++    public var classNames: Set<String> {
++        switch self {
++        case .standard:
++            return [
++                "focus-visible:outline",
++                "focus-visible:outline-2",
++                "focus-visible:outline-offset-2",
++                "focus-visible:outline-blue-600",
++            ]
++        }
++    }
++}
++
++extension View {
++    /// Gives the element an accessible name with `aria-label`.
++    ///
++    /// Use this on links and buttons whose only content is an icon. Slipstream's
++    /// `accessibilityLabel(_:)` writes `alt`, which names images only.
++    public func ariaLabel(_ label: String) -> some View {
++        modifier(AttributeModifier("aria-label", value: label))
++    }
++
++    /// Names the element by pointing at the `id` of visible text.
++    public func ariaLabelledBy(_ id: String) -> some View {
++        modifier(AttributeModifier("aria-labelledby", value: id))
++    }
++
++    /// Removes the element and its children from the accessibility tree.
++    /// Never apply this to something that can take keyboard focus.
++    public func ariaHidden() -> some View {
++        modifier(AttributeModifier("aria-hidden", value: "true"))
++    }
++
++    /// Marks the element as the current item of its set, or leaves it unmarked for `nil`.
++    @ViewBuilder
++    public func ariaCurrent(_ value: AriaCurrent?) -> some View {
++        if let value {
++            modifier(AttributeModifier("aria-current", value: value.rawValue))
++        } else {
++            self
++        }
++    }
++
++    /// Hides the element visually while keeping it available to assistive technology.
++    public func visuallyHidden() -> some View {
++        modifier(ClassModifier(add: "sr-only"))
++    }
++
++    /// Hides the element until it receives keyboard focus. For skip links.
++    public func visuallyHiddenUntilFocused() -> some View {
++        modifier(ClassModifier(add: ["sr-only", "focus:not-sr-only"]))
++    }
++
++    /// Draws the shared keyboard focus indicator.
++    public func focusRing(_ ring: FocusRing = .standard) -> some View {
++        modifier(ClassModifier(add: ring.classNames))
++    }
++}
+diff --git a/Tests/DesignSystemTests/Audit/PageAuditTests.swift b/Tests/DesignSystemTests/Audit/PageAuditTests.swift
+new file mode 100644
+index 0000000..f49ec97
+--- /dev/null
++++ b/Tests/DesignSystemTests/Audit/PageAuditTests.swift
+@@ -0,0 +1,101 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("PageAudit")
++struct PageAuditTests {
++
++    private func rules(_ html: String, _ only: Set<PageAudit.Rule> = Set(PageAudit.Rule.allCases)) throws -> [PageAudit.Rule] {
++        try PageAudit.findings(inHTML: html, rules: only).map(\.rule)
++    }
++    private let ok = "<html><body><main><h1>T</h1><h2>S</h2><a href=\"/\">Home</a></main></body></html>"
++
++    @Test("a well-formed page has no findings")
++    func clean() throws {
++        #expect(try rules(ok).isEmpty)
++    }
++
++    @Test("each rule fires on its own minimal fixture", arguments: [
++        (PageAudit.Rule.oneMainLandmark, "<body><h1>T</h1></body>"),
++        (.oneH1, "<main><h1>A</h1><h1>B</h1></main>"),
++        (.headingOrder, "<main><h1>A</h1><h3>C</h3></main>"),
++        (.linkName, "<main><h1>A</h1><a href=\"/x\"><svg aria-hidden=\"true\"></svg></a></main>"),
++        (.buttonName, "<main><h1>A</h1><button><svg aria-hidden=\"true\"></svg></button></main>"),
++        (.imageAlt, "<main><h1>A</h1><img src=\"a.png\"></main>"),
++        (.iconSemantics, "<main><h1>A</h1><svg viewBox=\"0 0 1 1\"></svg></main>"),
++        (.altOnNonImage, "<main><h1>A</h1><a href=\"/x\" alt=\"X\">X</a></main>"),
++        (.inlineEventHandler, "<main><h1>A</h1><button onclick=\"x()\">Go</button></main>"),
++        (.uniqueIDs, "<main><h1 id=\"a\">A</h1><p id=\"a\">B</p></main>"),
++    ])
++    func fires(rule: PageAudit.Rule, html: String) throws {
++        #expect(try rules(html) == [rule])
++    }
++
++    @Test("every rule has a fixture above and names a criterion")
++    func coverage() {
++        #expect(PageAudit.Rule.allCases.count == 10)
++        #expect(PageAudit.Rule.allCases.allSatisfy { !$0.criterion.isEmpty })
++    }
++
++    @Test("names come from aria-label, visible text, image alt and named svg; hidden text does not count")
++    func names() throws {
++        let named = [
++            "<a href=\"/\" aria-label=\"Home\"><svg aria-hidden=\"true\"></svg></a>",
++            "<a href=\"/\"><img src=\"a.png\" alt=\"Home\"></a>",
++            "<a href=\"/\"><svg role=\"img\" aria-label=\"Home\"></svg></a>",
++            "<a href=\"/\"><span class=\"sr-only\">Home</span></a>",
++        ]
++        for html in named { #expect(try rules(html, [.linkName]).isEmpty, "\(html)") }
++        #expect(try rules("<a href=\"/\"><span aria-hidden=\"true\">Home</span></a>", [.linkName]) == [.linkName])
++        #expect(try rules("<a href=\"/\" alt=\"Home\"><svg aria-hidden=\"true\"></svg></a>", [.linkName]) == [.linkName])
++    }
++
++    @Test("markup that looks named but is not is reported", arguments: [
++        ("<a href=\"/\" aria-labelledby=\"missing\"></a>", PageAudit.Rule.linkName),
++        ("<a href=\"/\"><span hidden>Home</span></a>", .linkName),
++        ("<a href=\"/\"><span class=\"hidden\">Home</span></a>", .linkName),
++        ("<a href=\"/\">   </a>", .linkName),
++        ("<details><summary></summary></details>", .buttonName),
++        ("<div role=\"button\"></div>", .buttonName),
++        ("<input type=\"image\" src=\"a.png\">", .imageAlt),
++    ])
++    func falseNegatives(html: String, rule: PageAudit.Rule) throws {
++        #expect(try rules(html, [rule]) == [rule], "\(html)")
++    }
++
++    @Test("valid markup is not reported", arguments: [
++        ("<a href=\"/\" aria-labelledby=\"t\"></a><span id=\"t\">Home</span>", PageAudit.Rule.linkName),
++        ("<a href=\"/\" title=\"Home\"><svg aria-hidden=\"true\"></svg></a>", .linkName),
++        ("<svg role=\"img\" aria-labelledby=\"t\"><title id=\"t\">Logo</title></svg>", .iconSemantics),
++        ("<span aria-hidden=\"true\"><svg></svg></span>", .iconSemantics),
++        ("<svg role=\"presentation\"></svg>", .iconSemantics),
++        ("<div role=\"main\"><h1>T</h1></div>", .oneMainLandmark),
++        ("<p one=\"1\" online=\"yes\">x</p>", .inlineEventHandler),
++    ])
++    func falsePositives(html: String, rule: PageAudit.Rule) throws {
++        #expect(try rules(html, [rule]).isEmpty, "\(html)")
++    }
++
++    @Test("an empty id is reported")
++    func emptyID() throws {
++        #expect(try rules("<section id=\"\"></section>", [.uniqueIDs]) == [.uniqueIDs])
++    }
++
++    @Test("components audited alone skip the page-only rules")
++    func componentScope() throws {
++        let componentRules = Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)
++        let html = try TestUtils.renderHTML(NavigationMenu(links: [NavigationLink(title: "Blog", href: "/blog/")]))
++        #expect(try PageAudit.findings(inHTML: html, rules: componentRules).isEmpty)
++        let social = try TestUtils.renderHTML(SocialLinkView(socialLink: SocialLink(url: "https://x.com/t", ariaLabel: "X", icon: TwitterIcon())))
++        #expect(try PageAudit.findings(inHTML: social, rules: componentRules).isEmpty)
++    }
++}
+diff --git a/Tests/DesignSystemTests/Components/CopyButtonTests.swift b/Tests/DesignSystemTests/Components/CopyButtonTests.swift
+new file mode 100644
+index 0000000..f7316fa
+--- /dev/null
++++ b/Tests/DesignSystemTests/Components/CopyButtonTests.swift
+@@ -0,0 +1,62 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("CopyButton")
++struct CopyButtonTests {
++
++    @Test("renders a hidden, named button with no inline script")
++    func structure() throws {
++        let html = try TestUtils.renderHTML(CopyButton(text: "swift build", label: "Copy command"))
++        TestUtils.assertContainsText(html, texts: ["type=\"button\"", "aria-label=\"Copy command\"", "data-copy-text=\"swift build\"", " hidden"])
++        TestUtils.assertDoesNotContainText(html, texts: ["onclick", "navigator.clipboard", "<script"])
++    }
++
++    @Test("has a status region for the result message")
++    func status() throws {
++        let html = try TestUtils.renderHTML(CopyButton(text: "x"))
++        TestUtils.assertContainsText(html, texts: ["role=\"status\"", "data-copied-message=\"Copied\"", "data-failed-message="])
++        // The live region must exist before it is filled, so it is never display:none.
++        TestUtils.assertDoesNotContainText(html, texts: ["empty:hidden", "-top-8"])
++        TestUtils.assertContainsTailwindClasses(html, classes: ["empty:p-0", "right-full", "w-max"])
++    }
++
++    @Test("text with quotes, backticks, template syntax and newlines stays inside the attribute", arguments: [
++        "let msg = \"Hello\".data(using: .utf8)!",
++        "`${alert(1)}`",
++        "line one\nline two",
++        "Array<UInt8> & more",
++        "\"><script>alert(1)</script>",
++    ])
++    func escaping(text: String) throws {
++        let html = try TestUtils.renderHTML(CopyButton(text: text))
++        // A double quote is the only character that could end the attribute; it must be escaped.
++        // (`<` and `>` are legal inside a quoted attribute value and are left as they are.)
++        #expect(!html.contains("\"><script>"))
++        #expect(html.components(separatedBy: "data-copy-text=\"").count - 1 == 1)
++        #expect(html.components(separatedBy: "<button").count - 1 == 1)
++        let findings = try PageAudit.findings(inHTML: html, rules: [.inlineEventHandler, .buttonName, .iconSemantics])
++        #expect(findings.isEmpty, "\(findings)")
++    }
++
++    @Test("the three code components use CopyButton and no inline handler")
++    func consumers() throws {
++        let install = try TestUtils.renderHTML(BasePage(title: "T") {
++            InstallationSection(options: [InstallationOption(title: "SPM", codeSnippet: ".package(url: \"https://example.com/x\")")])
++        })
++        TestUtils.assertValidHTMLDocument(install)
++        TestUtils.assertContainsText(install, texts: ["data-copy-text=\".package(url: &quot;https://example.com/x&quot;)\""])
++        let tabbed = try TestUtils.renderHTML(TabbedCodeBlock(tabs: [CodeTab(title: "A", codeLines: [CodeLine(text: "import P256K"), CodeLine(text: "let a = 1")])]))
++        TestUtils.assertContainsText(tabbed, texts: ["data-copy-text=\"import P256K\nlet a = 1\""])
++        TestUtils.assertDoesNotContainText(install + tabbed, texts: ["onclick"])
++    }
++}
+diff --git a/Tests/DesignSystemTests/Components/NavigationMenuTests.swift b/Tests/DesignSystemTests/Components/NavigationMenuTests.swift
+new file mode 100644
+index 0000000..ccdfd19
+--- /dev/null
++++ b/Tests/DesignSystemTests/Components/NavigationMenuTests.swift
+@@ -0,0 +1,122 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("NavigationMenu")
++struct NavigationMenuTests {
++
++    private let links = [
++        NavigationLink(title: "Blog", href: "/blog/"),
++        NavigationLink(title: "P256K", href: "/packages/p256k/"),
++        NavigationLink(title: "Docs", href: "https://docs.example.com/", isExternal: true),
++    ]
++
++    private func count(_ needle: String, in html: String) -> Int {
++        html.components(separatedBy: needle).count - 1
++    }
++
++    @Test("renders one named nav landmark holding a list and a details disclosure")
++    func structure() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links))
++        #expect(html.hasPrefix("<nav aria-label=\"Main\">"))
++        #expect(count("<nav", in: html) == 1)
++        #expect(count("<ul", in: html) == 2 && count("<li>", in: html) == 6)
++        #expect(count("<details", in: html) == 1 && count("<summary", in: html) == 1)
++        TestUtils.assertDoesNotContainText(html, texts: ["<input", "<label", "onclick", "<script", " open", "&amp;"])
++        TestUtils.assertContainsTailwindClasses(html, classes: ["nav-disclosure"])
++    }
++
++    @Test("the disclosure button is named Menu and its glyph is hidden")
++    func summaryName() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links, menuLabel: "Menu"))
++        TestUtils.assertContainsText(html, texts: ["<span aria-hidden=\"true\">☰</span>", "<span class=\"sr-only\">Menu</span>"])
++    }
++
++    @Test("the disclosure hides at md and the list shows at md")
++    func breakpoints() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links))
++        TestUtils.assertContainsTailwindClasses(html, classes: ["md:hidden", "md:flex", "hidden"])
++    }
++
++    @Test("collapse .never renders a single wrapping list and no disclosure")
++    func neverCollapses() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links, collapse: .never))
++        #expect(count("<ul", in: html) == 1 && !html.contains("<details"))
++        TestUtils.assertContainsTailwindClasses(html, classes: ["flex-wrap"])
++        TestUtils.assertDoesNotContainText(html, texts: ["md:hidden"])
++    }
++
++    @Test("isCurrent ignores a trailing slash and never matches without a path", arguments: [
++        ("/blog/", "/blog/", true), ("/blog", "/blog/", true), ("/blog/", "/blog", true),
++        ("/", "/", true), ("/", "/blog/", false), ("/blog/", "/blog/post/", false),
++        ("https://docs.example.com/", "/", false),
++    ])
++    func isCurrent(href: String, path: String, expected: Bool) {
++        #expect(NavigationMenu.isCurrent(href, currentPath: path) == expected)
++        #expect(NavigationMenu.isCurrent(href, currentPath: nil) == false)
++    }
++
++    @Test("exactly the current link is marked, once per list")
++    func ariaCurrent() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links, currentPath: "/blog/"))
++        #expect(count("aria-current=\"page\"", in: html) == 2)
++        #expect(count("href=\"/blog/\" class=", in: html) == 2)
++        let none = try TestUtils.renderHTML(NavigationMenu(links: links, currentPath: "/elsewhere/"))
++        TestUtils.assertDoesNotContainText(none, texts: ["aria-current=\""])
++    }
++
++    @Test("links and the disclosure button carry the focus ring and a 44px target")
++    func focusAndTarget() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: links))
++        #expect(count("focus-visible:outline-2", in: html) == 7)
++        TestUtils.assertContainsTailwindClasses(html, classes: ["h-11", "w-11", "py-3"])
++    }
++
++    @Test("link titles are escaped")
++    func escaping() throws {
++        let html = try TestUtils.renderHTML(NavigationMenu(links: [NavigationLink(title: "<script>alert(1)</script>", href: "/x")]))
++        TestUtils.assertDoesNotContainText(html, texts: ["<script>"])
++        TestUtils.assertContainsText(html, texts: ["&lt;script&gt;"])
++    }
++
++    @Test("an empty link list renders nothing: no landmark and no button that opens an empty panel")
++    func empty() throws {
++        #expect(try TestUtils.renderHTML(NavigationMenu(links: [])).isEmpty)
++    }
++
++    @Test("the only component CSS is the Safari marker rule")
++    func style() {
++        let menu = NavigationMenu(links: links)
++        #expect(menu.style.contains(".nav-disclosure > summary::-webkit-details-marker"))
++        #expect(menu.componentName == "NavigationMenu")
++    }
++
++    @Test("links that share an href are both marked; query strings and fragments do not match")
++    func edgeCases() throws {
++        let twins = [NavigationLink(title: "A", href: "/x/"), NavigationLink(title: "B", href: "/x/")]
++        #expect(count("aria-current=\"page\"", in: try TestUtils.renderHTML(NavigationMenu(links: twins, currentPath: "/x/"))) == 4)
++        #expect(NavigationMenu.isCurrent("/x/", currentPath: "/x/?a=1") == false)
++        #expect(NavigationMenu.isCurrent("/x/", currentPath: "/x/#top") == false)
++        #expect(NavigationMenu.isCurrent("/x/", currentPath: "/x/index.html") == false)
++    }
++
++    @Test("NavigationMenu inside SiteHeader inside a page contributes no component CSS and no script")
++    func pageIntegration() throws {
++        let html = try TestUtils.renderHTML(BasePage(title: "T") {
++            SiteHeader(logoText: "Site", navigationLinks: links, currentPath: "/packages/p256k/")
++        })
++        TestUtils.assertValidHTMLDocument(html)
++        #expect(count("<nav aria-label=\"Main\"", in: html) == 1)
++        #expect(count("aria-current=\"page\"", in: html) == 2)
++        TestUtils.assertDoesNotContainText(html, texts: ["menu-toggle", "menu-items", "onclick"])
++    }
++}
+diff --git a/Tests/DesignSystemTests/Components/SiteFooterTests.swift b/Tests/DesignSystemTests/Components/SiteFooterTests.swift
+index 3201395..295d09e 100644
+--- a/Tests/DesignSystemTests/Components/SiteFooterTests.swift
++++ b/Tests/DesignSystemTests/Components/SiteFooterTests.swift
+@@ -50,8 +50,8 @@ struct SiteFooterTests {
+         
+         // Test social links section
+         #expect(html.contains("Follow Us"))
+-        #expect(html.contains("alt=\"GitHub\""))
+-        #expect(html.contains("alt=\"X\""))
++        #expect(html.contains("aria-label=\"GitHub\""))
++        #expect(html.contains("aria-label=\"X\""))
+         
+         // Test copyright section
+         #expect(html.contains("2025 Test Company"))
+@@ -220,8 +220,8 @@ struct SiteFooterTests {
+         // mailto: href should still contain the correct email
+         #expect(html.contains("mailto:hello@21.dev"))
+         
+-        // Should have accessibility label (Slipstream renders as alt attribute)
+-        #expect(html.contains("alt=\"Contact Us\""))
++        // The link no longer carries `alt`, which is not a valid attribute on a link
++        #expect(!html.contains("alt=\"Contact Us\""))
+     }
+     
+     @Test("SiteFooter StyleModifier provides email obfuscation CSS")
+diff --git a/Tests/DesignSystemTests/Components/SiteHeaderTests.swift b/Tests/DesignSystemTests/Components/SiteHeaderTests.swift
+index 94daa7d..03cb212 100644
+--- a/Tests/DesignSystemTests/Components/SiteHeaderTests.swift
++++ b/Tests/DesignSystemTests/Components/SiteHeaderTests.swift
+@@ -143,19 +143,23 @@ struct SiteHeaderTests {
+         ])
+     }
+     
+-    @Test("SiteHeader first navigation link is automatically marked as active")
++    @Test("SiteHeader marks only the link for the current path with aria-current")
+     func testHeaderActiveNavigation() throws {
+         let navigationLinks = [
+             NavigationLink(title: "Home", href: "/"),
+             NavigationLink(title: "About", href: "/about")
+         ]
+-        let header = SiteHeader(logoText: "Site", navigationLinks: navigationLinks)
++        let header = SiteHeader(logoText: "Site", navigationLinks: navigationLinks, currentPath: "/about/")
+         let html = try TestUtils.renderHTML(header)
+-        
+-        // Verify first link has aria-current attribute (automatic active state)
+-        #expect(html.contains("aria-current-page"))
++
++        // The wide list and the narrow disclosure each carry the link once
++        #expect(html.components(separatedBy: "aria-current=\"page\"").count - 1 == 2)
++        TestUtils.assertDoesNotContainText(html, texts: ["aria-current-page", "menu-toggle"])
++
++        let unmarked = try TestUtils.renderHTML(SiteHeader(logoText: "Site", navigationLinks: navigationLinks))
++        TestUtils.assertDoesNotContainText(unmarked, texts: ["aria-current"])
+     }
+-    
++
+     @Test("SiteHeader handles long navigation lists")
+     func testHeaderLongNavigation() throws {
+         let manyLinks = (1...10).map { index in
+diff --git a/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift b/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
+index 6d1138f..8cd2805 100644
+--- a/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
++++ b/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
+@@ -27,7 +27,7 @@ struct SocialLinkViewTests {
+         // Check link structure
+         #expect(html.contains("href=\"https://github.com/example\""))
+         #expect(html.contains("target=\"_blank\""))
+-        #expect(html.contains("alt=\"GitHub\""))
++        #expect(html.contains("aria-label=\"GitHub\""))
+         
+         // Check SVG content
+         #expect(html.contains("viewBox=\"0 0 24 24\""))
+@@ -53,7 +53,7 @@ struct SocialLinkViewTests {
+         
+         // Check link structure
+         #expect(html.contains("href=\"https://x.com/test\""))
+-        #expect(html.contains("alt=\"Twitter\""))
++        #expect(html.contains("aria-label=\"Twitter\""))
+         
+         // Check Twitter SVG content
+         #expect(html.contains("M18.244 2.25h3.308l-7.227 8.26")) // Twitter SVG path start
+@@ -73,7 +73,7 @@ struct SocialLinkViewTests {
+         
+         // Check link structure
+         #expect(html.contains("href=\"https://nostr.com/test\""))
+-        #expect(html.contains("alt=\"Nostr\""))
++        #expect(html.contains("aria-label=\"Nostr\""))
+         
+         // Check Nostr SVG content
+         #expect(html.contains("viewBox=\"0 0 24 24\""))
+@@ -130,7 +130,7 @@ struct SocialLinkViewTests {
+         
+         for (expectedLabel, socialLink) in testCases {
+             let html = try TestUtils.renderHTML(SocialLinkView(socialLink: socialLink))
+-            #expect(html.contains("alt=\"\(expectedLabel)\""))
++            #expect(html.contains("aria-label=\"\(expectedLabel)\""))
+         }
+     }
+ }
+diff --git a/Tests/DesignSystemTests/Foundations/TextStyleTests.swift b/Tests/DesignSystemTests/Foundations/TextStyleTests.swift
+new file mode 100644
+index 0000000..29dc9a4
+--- /dev/null
++++ b/Tests/DesignSystemTests/Foundations/TextStyleTests.swift
+@@ -0,0 +1,40 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("TextStyle")
++struct TextStyleTests {
++
++    @Test("each style writes its size and weight classes", arguments: [
++        (TextStyle.display, ["text-4xl", "md:text-6xl", "font-bold"]),
++        (.title1, ["text-4xl", "font-bold"]), (.title2, ["text-3xl", "font-bold"]), (.title3, ["text-2xl", "font-bold"]),
++        (.heading, ["text-xl", "font-semibold"]), (.subheading, ["text-lg", "font-semibold"]),
++        (.lead, ["text-xl", "font-normal"]), (.bodyLarge, ["text-lg", "font-normal", "leading-7"]),
++        (.body, ["text-base", "font-normal"]), (.label, ["text-sm", "font-medium"]), (.caption, ["text-sm", "font-normal"]),
++        (.eyebrow, ["text-xs", "font-medium", "uppercase", "tracking-widest"]),
++    ])
++    func classes(style: TextStyle, expected: [String]) throws {
++        let html = try TestUtils.renderHTML(Paragraph("x").textStyle(style))
++        TestUtils.assertContainsTailwindClasses(html, classes: expected)
++        TestUtils.assertDoesNotContainText(html, texts: ["text-gray", "text-orange"])
++    }
++
++    @Test("the argument list above covers every style")
++    func coverage() {
++        #expect(TextStyle.allCases.count == 12)
++    }
++
++    @Test("a text style does not change the element")
++    func keepsElement() throws {
++        #expect(try TestUtils.renderHTML(H2("Title").textStyle(.title2)).hasPrefix("<h2 class="))
++    }
++}
+diff --git a/Tests/DesignSystemTests/Icons/IconRoleTests.swift b/Tests/DesignSystemTests/Icons/IconRoleTests.swift
+new file mode 100644
+index 0000000..b170110
+--- /dev/null
++++ b/Tests/DesignSystemTests/Icons/IconRoleTests.swift
+@@ -0,0 +1,84 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("IconRole")
++struct IconRoleTests {
++
++    /// Counts non-overlapping occurrences of `needle`.
++    private func count(_ needle: String, in html: String) -> Int {
++        html.components(separatedBy: needle).count - 1
++    }
++
++    @Test("icons are hidden from assistive technology by default")
++    func decorativeByDefault() throws {
++        let icons: [any View] = [
++            ArrowRightIcon(), ChevronIcon(), CloudIcon(), CodeBracketsIcon(), CopyIcon(), GitHubIcon(),
++            HeartIcon(), LightningIcon(), NostrIcon(), SignatureIcon(), SwiftPackagesIcon(), TwitterIcon(),
++            BittrIcon(), DamusIcon(), FullyNodedIcon(), MacadamiaIcon(), NosIcon(), NosturIcon(),
++            BitchatPlaceholderIcon(), DamusPlaceholderIcon(), GalaxoidLabsPlaceholderIcon(),
++            GordianSeedToolPlaceholderIcon(), NostrTVPlaceholderIcon(), OlasPlaceholderIcon(),
++            PrimalPlaceholderIcon(), SynonymPlaceholderIcon(),
++        ]
++        #expect(icons.count == 26)
++        for icon in icons {
++            let html = try TestUtils.renderHTML(icon)
++            #expect(html.hasPrefix("<svg "), "root element should be the svg: \(type(of: icon))")
++            #expect(count("aria-hidden=\"true\"", in: html) == 1, "\(type(of: icon))")
++            #expect(count("focusable=\"false\"", in: html) == 1, "\(type(of: icon))")
++            #expect(!html.contains("role=\"img\""), "\(type(of: icon))")
++        }
++    }
++
++    @Test("an informative icon is an image with a name and is not hidden")
++    func informative() throws {
++        let html = try TestUtils.renderHTML(GitHubIcon(.informative(label: "GitHub")))
++        TestUtils.assertContainsText(html, texts: ["role=\"img\"", "aria-label=\"GitHub\""])
++        TestUtils.assertDoesNotContainText(html, texts: ["aria-hidden"])
++    }
++
++    @Test("the role lands on the svg only, not on its paths")
++    func rootOnly() throws {
++        let html = try TestUtils.renderHTML(NosIcon())
++        #expect(count("aria-hidden", in: html) == 1)
++        #expect(count("<path", in: html) == 4)
++    }
++
++    @Test("existing classes and attributes on the svg are kept")
++    func keepsStyling() throws {
++        let html = try TestUtils.renderHTML(CopyIcon())
++        TestUtils.assertContainsText(html, texts: ["viewBox=\"0 0 24 24\"", "stroke=\"currentColor\"", "h-4", "w-4"])
++    }
++
++    @Test("sponsor logos are links named for the sponsor, with the drawing hidden")
++    func logoLinks() throws {
++        let geyser = try TestUtils.renderHTML(GeyserLogo())
++        TestUtils.assertContainsText(geyser, texts: ["aria-label=\"Geyser\"", "href=\"https://geyser.fund/\"", "aria-hidden=\"true\""])
++        let openSats = try TestUtils.renderHTML(OpenSatsLogo())
++        TestUtils.assertContainsText(openSats, texts: ["aria-label=\"OpenSats\"", "aria-hidden=\"true\""])
++        #expect(count("aria-label", in: geyser) == 1 && count("aria-label", in: openSats) == 1)
++    }
++
++    @Test("icon-only links in SocialLinkView and IconGallery have names")
++    func consumers() throws {
++        let social = try TestUtils.renderHTML(SocialLinkView(socialLink: SocialLink(url: "https://x.com/t", ariaLabel: "X (Twitter)", icon: TwitterIcon())))
++        TestUtils.assertContainsText(social, texts: ["aria-label=\"X (Twitter)\"", "aria-hidden=\"true\""])
++        TestUtils.assertDoesNotContainText(social, texts: ["alt="])
++
++        let gallery = try TestUtils.renderHTML(BasePage(title: "T") {
++            IconGallery(items: [ContentItem(title: "Bittr", description: "", icon: BittrIcon(), link: "https://getbittr.com/")])
++        })
++        TestUtils.assertValidHTMLDocument(gallery)
++        TestUtils.assertContainsText(gallery, texts: ["<span class=\"sr-only\">Bittr</span>", "aria-hidden=\"true\""])
++        TestUtils.assertDoesNotContainText(gallery, texts: ["aria-label"])
++    }
++}
+diff --git a/Tests/DesignSystemTests/Layouts/PageSectionTests.swift b/Tests/DesignSystemTests/Layouts/PageSectionTests.swift
+new file mode 100644
+index 0000000..d260426
+--- /dev/null
++++ b/Tests/DesignSystemTests/Layouts/PageSectionTests.swift
+@@ -0,0 +1,61 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("PageSection")
++struct PageSectionTests {
++
++    @Test("default section: 64px vertical padding, 56rem column, 24/32px gutters, centred")
++    func defaults() throws {
++        let html = try TestUtils.renderHTML(PageSection { Text("x") })
++        #expect(html.hasPrefix("<section class=\"py-16\">"))
++        TestUtils.assertContainsTailwindClasses(html, classes: ["max-w-4xl", "mx-auto", "px-6", "lg:px-8"])
++        TestUtils.assertDoesNotContainText(html, texts: ["px-4", " id="])
++    }
++
++    @Test("each width maps to one max-width class", arguments: [
++        (ContentWidth.reading, "max-w-3xl"), (.standard, "max-w-4xl"), (.wide, "max-w-6xl"),
++    ])
++    func widths(width: ContentWidth, expected: String) throws {
++        let html = try TestUtils.renderHTML(PageSection(width: width) { Text("x") })
++        #expect(html.components(separatedBy: "max-w-").count - 1 == 1)
++        TestUtils.assertContainsTailwindClasses(html, classes: [expected])
++    }
++
++    @Test("each spacing maps to one vertical padding class", arguments: [
++        (SectionSpacing.compact, "py-12"), (.regular, "py-16"), (.spacious, "py-32"),
++    ])
++    func spacings(spacing: SectionSpacing, expected: String) throws {
++        TestUtils.assertContainsTailwindClasses(try TestUtils.renderHTML(PageSection(spacing: spacing) { Text("x") }), classes: [expected])
++    }
++
++    @Test("id is written only when given and not empty")
++    func identifier() throws {
++        TestUtils.assertContainsText(try TestUtils.renderHTML(PageSection(id: "installation") { Text("x") }), texts: ["id=\"installation\""])
++        TestUtils.assertDoesNotContainText(try TestUtils.renderHTML(PageSection(id: "") { Text("x") }), texts: [" id="])
++    }
++
++    @Test("background lands on the full-width band, not the column")
++    func background() throws {
++        let html = try TestUtils.renderHTML(PageSection(background: .palette(.gray, darkness: 50)) { Text("x") })
++        #expect(html.hasPrefix("<section class=\"py-16 bg-gray-50\">"))
++    }
++
++    @Test("a component with its own stylesheet still works inside a section in a page")
++    func insidePage() throws {
++        let html = try TestUtils.renderHTML(BasePage(title: "T") {
++            PageSection { Accordion(items: [AccordionItem(question: "Q", answer: Text("A"), id: "q")]) }
++        })
++        TestUtils.assertValidHTMLDocument(html)
++        TestUtils.assertContainsText(html, texts: ["<details", "accordion-icon"])
++    }
++}
+diff --git a/Tests/DesignSystemTests/Layouts/PageShellTests.swift b/Tests/DesignSystemTests/Layouts/PageShellTests.swift
+new file mode 100644
+index 0000000..b673642
+--- /dev/null
++++ b/Tests/DesignSystemTests/Layouts/PageShellTests.swift
+@@ -0,0 +1,57 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("PageShell")
++struct PageShellTests {
++
++    private var page: some View {
++        BasePage(title: "T") {
++            PageShell {
++                SiteHeader(logoText: "Site", navigationLinks: [NavigationLink(title: "Blog", href: "/blog/")], currentPath: "/blog/")
++            } main: {
++                PageSection { H1("Blog") }
++            } footer: {
++                SiteFooter(companyName: "Site", companyDescription: "d", copyrightText: "c")
++            }
++        }
++    }
++
++    @Test("body order is skip link, header, main, footer")
++    func order() throws {
++        let html = try TestUtils.renderHTML(page)
++        let body = html[html.range(of: "<body>")!.upperBound...]
++        let positions = ["href=\"#main\"", "<header", "<main id=\"main\"", "<footer"].map { body.range(of: $0)?.lowerBound }
++        #expect(positions.allSatisfy { $0 != nil })
++        #expect(positions.compactMap { $0 } == positions.compactMap { $0 }.sorted())
++        #expect(html.components(separatedBy: "<main").count - 1 == 1)
++    }
++
++    @Test("the skip link is hidden until focused and targets main")
++    func skipLink() throws {
++        let html = try TestUtils.renderHTML(page)
++        TestUtils.assertContainsText(html, texts: [">Skip to main content</a>", "tabindex=\"-1\""])
++        TestUtils.assertContainsTailwindClasses(html, classes: ["sr-only", "focus:not-sr-only", "focus:absolute", "scroll-mt-32", "scroll-pt-32"])
++    }
++
++    @Test("a shell page passes the structural audit")
++    func audit() throws {
++        let findings = try PageAudit.findings(inHTML: try TestUtils.renderHTML(page))
++        #expect(findings.isEmpty, "\(findings)")
++    }
++
++    @Test("custom id and skip text are honoured")
++    func custom() throws {
++        let html = try TestUtils.renderHTML(PageShell(mainID: "content", skipLinkText: "Skip") { Text("h") } main: { Text("m") } footer: { Text("f") })
++        TestUtils.assertContainsText(html, texts: ["href=\"#content\"", "<main id=\"content\"", ">Skip</a>"])
++    }
++}
+diff --git a/Tests/DesignSystemTests/Tokens/ColorTokenTests.swift b/Tests/DesignSystemTests/Tokens/ColorTokenTests.swift
+new file mode 100644
+index 0000000..641f5db
+--- /dev/null
++++ b/Tests/DesignSystemTests/Tokens/ColorTokenTests.swift
+@@ -0,0 +1,56 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("ColorToken")
++struct ColorTokenTests {
++
++    @Test("contrast maths matches WCAG reference values")
++    func reference() {
++        #expect(abs(ColorToken.white.contrast(against: .white) - 1) < 0.001)
++        #expect(abs(ColorToken.gray900.contrast(against: .white) - 17.74) < 0.01)
++        #expect(abs(ColorToken.orange700.contrast(against: .white) - 5.18) < 0.01)
++        #expect(ColorToken.gray600.contrast(against: .white) == ColorToken.white.contrast(against: .gray600))
++    }
++
++    @Test("every role on every surface reaches 4.5:1 in the light scheme", arguments: Surface.allCases)
++    func light(surface: Surface) {
++        for role in ForegroundRole.allCases {
++            let ratio = surface.foreground(role).light.contrast(against: surface.background.light)
++            #expect(ratio >= 4.5, "\(role) on \(surface): \(ratio)")
++        }
++    }
++
++    @Test("every role on every surface reaches 4.5:1 in the dark scheme", arguments: Surface.allCases)
++    func dark(surface: Surface) {
++        for role in ForegroundRole.allCases {
++            let ratio = surface.foreground(role).dark.contrast(against: surface.background.dark)
++            #expect(ratio >= 4.5, "\(role) on \(surface): \(ratio)")
++        }
++    }
++
++    @Test("modifiers write only light classes while dark variants are switched off")
++    func classes() throws {
++        #expect(ColorSchemeSupport.emitsDarkVariants == false)
++        let html = try TestUtils.renderHTML(Div { Paragraph("x").foreground(.muted, on: .subtle) }.surface(.subtle))
++        TestUtils.assertContainsTailwindClasses(html, classes: ["bg-gray-50", "text-gray-600"])
++        TestUtils.assertDoesNotContainText(html, texts: ["dark:"])
++    }
++
++    @Test("the accent role never resolves to the orange shades that fail today")
++    func noFailingOrange() {
++        for surface in Surface.allCases {
++            let name = surface.foreground(.accent).light.name
++            #expect(!["orange-500", "orange-600"].contains(name))
++        }
++    }
++}
+diff --git a/Tests/DesignSystemTests/Utilities/AccessibilityModifierTests.swift b/Tests/DesignSystemTests/Utilities/AccessibilityModifierTests.swift
+new file mode 100644
+index 0000000..c95c9a3
+--- /dev/null
++++ b/Tests/DesignSystemTests/Utilities/AccessibilityModifierTests.swift
+@@ -0,0 +1,76 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("Accessibility modifiers")
++struct AccessibilityModifierTests {
++
++    @Test("ariaLabel names a link with aria-label, never alt")
++    func ariaLabelOnLink() throws {
++        let html = try TestUtils.renderHTML(
++            Link(URL(string: "https://example.com")) { GitHubIcon() }.ariaLabel("GitHub")
++        )
++        TestUtils.assertContainsText(html, texts: ["<a href=\"https://example.com\" aria-label=\"GitHub\">"])
++        TestUtils.assertDoesNotContainText(html, texts: ["alt="])
++    }
++
++    @Test("ariaLabel escapes quotes and angle brackets in the value")
++    func ariaLabelEscapes() throws {
++        let html = try TestUtils.renderHTML(Span("x").ariaLabel("Tom \"T\" <b> & co"))
++        TestUtils.assertContainsText(html, texts: ["aria-label=\"Tom &quot;T&quot; <b> &amp; co\""])
++        #expect(!html.contains("<b>x") && !html.contains("</b>"))
++    }
++
++    @Test("ariaCurrent writes the attribute for a value and nothing for nil", arguments: [
++        (AriaCurrent.page as AriaCurrent?, "aria-current=\"page\""),
++        (AriaCurrent.step as AriaCurrent?, "aria-current=\"step\""),
++        (nil, ""),
++    ])
++    func ariaCurrent(value: AriaCurrent?, expected: String) throws {
++        let html = try TestUtils.renderHTML(Span("x").ariaCurrent(value))
++        if expected.isEmpty {
++            TestUtils.assertDoesNotContainText(html, texts: ["aria-current"])
++        } else {
++            TestUtils.assertContainsText(html, texts: [expected])
++        }
++    }
++
++    @Test("ariaHidden and ariaLabelledBy write their attributes")
++    func hiddenAndLabelledBy() throws {
++        TestUtils.assertContainsText(try TestUtils.renderHTML(Span("x").ariaHidden()), texts: ["<span aria-hidden=\"true\">x</span>"])
++        TestUtils.assertContainsText(try TestUtils.renderHTML(Div { }.ariaLabelledBy("t1")), texts: ["aria-labelledby=\"t1\""])
++    }
++
++    @Test("visuallyHidden uses sr-only; the focus variant reappears on focus")
++    func visuallyHidden() throws {
++        TestUtils.assertContainsTailwindClasses(try TestUtils.renderHTML(Span("x").visuallyHidden()), classes: ["sr-only"])
++        let skip = try TestUtils.renderHTML(Link("Skip", destination: URL(string: "#main")).visuallyHiddenUntilFocused())
++        TestUtils.assertContainsTailwindClasses(skip, classes: ["sr-only", "focus:not-sr-only"])
++    }
++
++    @Test("focusRing draws on keyboard focus only")
++    func focusRing() throws {
++        let html = try TestUtils.renderHTML(Link("Go", destination: URL(string: "/")).focusRing())
++        TestUtils.assertContainsTailwindClasses(html, classes: Array(FocusRing.standard.classNames))
++        #expect(FocusRing.standard.classNames.allSatisfy { $0.hasPrefix("focus-visible:") })
++        TestUtils.assertDoesNotContainText(html, texts: ["focus:ring"])
++    }
++
++    @Test("modifiers survive inside a full page")
++    func insideBasePage() throws {
++        let html = try TestUtils.renderHTML(BasePage(title: "T") {
++            Link(URL(string: "/x")) { CopyIcon() }.ariaLabel("Copy").focusRing()
++        })
++        TestUtils.assertValidHTMLDocument(html)
++        TestUtils.assertContainsText(html, texts: ["aria-label=\"Copy\""])
++    }
++}
+diff --git a/Tests/IntegrationTests/CSSCollectionTests.swift b/Tests/IntegrationTests/CSSCollectionTests.swift
+index 816764d..4c062f3 100644
+--- a/Tests/IntegrationTests/CSSCollectionTests.swift
++++ b/Tests/IntegrationTests/CSSCollectionTests.swift
+@@ -29,12 +29,13 @@ struct CSSCollectionTests {
+         }
+     }
+     
+-    /// A page with SiteHeader component
++    /// A page with SiteFooter component (SiteHeader no longer contributes CSS)
+     private var pageWithHeader: some View {
+         BasePage(title: "Test Page") {
+-            SiteHeader(
+-                logoText: "Test",
+-                navigationLinks: [NavigationLink(title: "Link", href: "/")]
++            SiteFooter(
++                companyName: "Test",
++                companyDescription: "Test",
++                copyrightText: "Test"
+             )
+         }
+     }
+@@ -42,9 +43,10 @@ struct CSSCollectionTests {
+     /// A page with multiple StyleModifier components
+     private var pageWithMultipleComponents: some View {
+         BasePage(title: "Test Page") {
+-            SiteHeader(
+-                logoText: "Test",
+-                navigationLinks: [NavigationLink(title: "Link", href: "/")]
++            SiteFooter(
++                companyName: "Test",
++                companyDescription: "Test",
++                copyrightText: "Test"
+             )
+             Tabs(id: "multi-tabs") {
+                 Tab("Tab 1") { Text("Content 1") }
+@@ -93,7 +95,7 @@ struct CSSCollectionTests {
+         TestUtils.cleanupDirectory(tempURL)
+     }
+     
+-    @Test("CSS collection generates SiteHeader component CSS")
++    @Test("CSS collection generates SiteFooter component CSS")
+     func testSiteHeaderCSSCollection() async throws {
+         let tempURL = TestUtils.createTempDirectory(suffix: "-css-header")
+         try FileManager.default.createDirectory(at: tempURL, withIntermediateDirectories: true)
+@@ -122,9 +124,9 @@ struct CSSCollectionTests {
+         
+         let css = try String(contentsOf: outputCSSURL, encoding: .utf8)
+         
+-        // Verify SiteHeader component CSS is present
+-        #expect(css.contains("SiteHeader"), "Should contain SiteHeader component comment")
+-        #expect(css.contains(".menu-button") || css.contains(".menu-items"), "Should contain menu styles")
++        // Verify SiteFooter component CSS is present
++        #expect(css.contains("SiteFooter"), "Should contain SiteFooter component comment")
++        #expect(css.contains(".email-obfuscated"), "Should contain the footer styles")
+         
+         TestUtils.cleanupDirectory(tempURL)
+     }
+@@ -192,8 +194,8 @@ struct CSSCollectionTests {
+         
+         let css = try String(contentsOf: outputCSSURL, encoding: .utf8)
+         
+-        // Both SiteHeader and Tabs CSS should be present
+-        #expect(css.contains("SiteHeader"), "Should contain SiteHeader CSS")
++        // Both SiteFooter and Tabs CSS should be present
++        #expect(css.contains("SiteFooter"), "Should contain SiteFooter CSS")
+         #expect(css.contains("Tabs[multi-tabs]"), "Should contain Tabs CSS")
+         
+         TestUtils.cleanupDirectory(tempURL)
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,10 @@
+console errors on load: 0 | inline handlers in DOM: 0 | copy buttons: 5 still hidden: 0
+keyboard: focus ring solid 2px | Enter → clipboard starts "import P256K\n\n// Create ECDSA keypair\nle" lines 12 | status {"text":"Copied","display":"block","color":"rgb(255, 255, 255)","bg":"rgb(17, 24, 39)"}
+aria snapshot: - button "Copy code" ; - status: Copied
+status after 2.1s: "" | size 32x32
+install tab copy: "https://github.com/21-DOT-DEV/swift-secp256k1"
+axe on page: color-contrast(25)
+click → status text (ms) median/p95: 17.8/18.9
+JavaScript off: visible copy buttons: 0 | code still readable: https://github.com/21-DOT-DEV/swift-secp256k1
+copy.js bytes raw/gzip/brotli: 980 530 397
+page load script time (ms): 0.38 | task time (ms): 25.9 | JS heap used (KB): 1002

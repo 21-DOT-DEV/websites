@@ -1,0 +1,376 @@
+From 8c8cd49593484fa027184119ae35413343c70681 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:02:21 -0800
+Subject: [PATCH 03/15] proof: motion tokens and reduced-motion rule
+
+---
+ .../Pages/Packages/PackagesListingPage.swift  |  3 +-
+ .../DesignSystem/Components/Accordion.swift   |  8 +-
+ .../Components/BlogPostFooter.swift           |  2 +-
+ .../DesignSystem/Components/CTAButton.swift   |  2 +-
+ .../DesignSystem/Components/CardGrid.swift    |  6 +-
+ .../DesignSystem/Components/CopyButton.swift  |  2 +-
+ .../Components/NavigationMenu.swift           |  2 +-
+ .../DesignSystem/Components/SiteFooter.swift  |  4 +-
+ .../Components/SocialLinkView.swift           |  3 +-
+ Sources/DesignSystem/Components/Tabs.swift    |  3 +-
+ Sources/DesignSystem/Layouts/BasePage.swift   |  8 +-
+ .../DesignSystem/Tokens/MotionTokens.swift    | 66 ++++++++++++++++
+ .../Tokens/MotionTokenTests.swift             | 79 +++++++++++++++++++
+ 13 files changed, 171 insertions(+), 17 deletions(-)
+ create mode 100644 Sources/DesignSystem/Tokens/MotionTokens.swift
+ create mode 100644 Tests/DesignSystemTests/Tokens/MotionTokenTests.swift
+
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index 59ae22a..6f90846 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -189,7 +189,8 @@ struct PackagesListingPage {
+                 }
+             }
+             .padding(24)
+-            .modifier(ClassModifier(add: "bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md transition-all"))
++            .modifier(ClassModifier(add: "bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md"))
++            .motion(.all)
+         }
+         .modifier(ClassModifier(add: "block"))
+     }
+diff --git a/Sources/DesignSystem/Components/Accordion.swift b/Sources/DesignSystem/Components/Accordion.swift
+index f31a570..299b0ed 100644
+--- a/Sources/DesignSystem/Components/Accordion.swift
++++ b/Sources/DesignSystem/Components/Accordion.swift
+@@ -22,7 +22,7 @@ public struct Accordion: View, StyleModifier {
+             transform: rotate(90deg);
+         }
+         .accordion-icon {
+-            transition: transform 0.3s ease-in-out;
++            transition: transform \(MotionDuration.slow.css) ease-in-out;
+         }
+         """
+     }
+@@ -63,8 +63,7 @@ public struct Accordion: View, StyleModifier {
+             }
+             .pointerStyle(.pointer)
+             .listStyle(.none)
+-            .transition(.colors)
+-            .modifier(ClassModifier(add: "duration-200"))
++            .motion(.colors, .base)
+             
+             Div {
+                 item.answer
+@@ -79,8 +78,7 @@ public struct Accordion: View, StyleModifier {
+         .cornerRadius(.extraLarge)
+         .border(.palette(.gray, darkness: 200))
+         .margin(.bottom, 16)
+-        .transition(.colors)
+-        .modifier(ClassModifier(add: "duration-200"))
++        .motion(.colors, .base)
+         .background(.palette(.gray, darkness: 100), condition: .hover)
+     }
+     
+diff --git a/Sources/DesignSystem/Components/BlogPostFooter.swift b/Sources/DesignSystem/Components/BlogPostFooter.swift
+index 229bc9b..2f5820b 100644
+--- a/Sources/DesignSystem/Components/BlogPostFooter.swift
++++ b/Sources/DesignSystem/Components/BlogPostFooter.swift
+@@ -36,7 +36,7 @@ public struct BlogPostFooter: View {
+                             .fontWeight(.medium)
+                             .textDecoration(.none)
+                             .textColor(.palette(.orange, darkness: 700), condition: .hover)
+-                            .transition(.colors)
++                            .motion(.colors)
+                         } else {
+                             Span {
+                                 Slipstream.Text(action.title)
+diff --git a/Sources/DesignSystem/Components/CTAButton.swift b/Sources/DesignSystem/Components/CTAButton.swift
+index acd68d6..7f50374 100644
+--- a/Sources/DesignSystem/Components/CTAButton.swift
++++ b/Sources/DesignSystem/Components/CTAButton.swift
+@@ -64,7 +64,7 @@ public struct CTAButtonView: View {
+             // - transition-colors
+             // - white-space: nowrap (prevent text wrapping)
+             .modifier(ClassModifier(add: buttonClasses + " whitespace-nowrap"))
+-            .transition(.colors) // Using official Slipstream API
++            .motion(.colors)
+             .frame(width: 208, height: 48) // w-52 h-12 (208px = 52*4, 48px = 12*4)
+             .display(.flex)
+             .alignItems(.center)
+diff --git a/Sources/DesignSystem/Components/CardGrid.swift b/Sources/DesignSystem/Components/CardGrid.swift
+index 74bb899..1149bbe 100644
+--- a/Sources/DesignSystem/Components/CardGrid.swift
++++ b/Sources/DesignSystem/Components/CardGrid.swift
+@@ -71,10 +71,12 @@ public struct CardGrid: View {
+                     ArrowRightIcon()
+                         .modifier(ClassModifier(add: "mx-1 rtl:-scale-x-100"))
+                 }
+-                .modifier(ClassModifier(add: "flex items-center -mx-1 text-sm text-orange-500 capitalize transition-colors duration-300 transform hover:underline hover:text-orange-600 mt-4"))
++                .modifier(ClassModifier(add: "flex items-center -mx-1 text-sm text-orange-500 capitalize transform hover:underline hover:text-orange-600 mt-4"))
++                .motion(.colors, .slow)
+             }
+         }
+-        .modifier(ClassModifier(add: "flex flex-col items-center p-6 space-y-3 text-center bg-gray-50 rounded-xl border border-gray-200 hover:shadow-lg transition-all duration-300 hover:scale-[1.02] h-full"))
++        .modifier(ClassModifier(add: "flex flex-col items-center p-6 space-y-3 text-center bg-gray-50 rounded-xl border border-gray-200 hover:shadow-lg hover:scale-[1.02] h-full"))
++        .motion(.all, .slow)
+         .modifier(ClassModifier(add: "dark:bg-gray-800 dark:border-gray-700"))
+     }
+     
+diff --git a/Sources/DesignSystem/Components/CopyButton.swift b/Sources/DesignSystem/Components/CopyButton.swift
+index 99f2844..16d90e4 100644
+--- a/Sources/DesignSystem/Components/CopyButton.swift
++++ b/Sources/DesignSystem/Components/CopyButton.swift
+@@ -49,7 +49,7 @@ public struct CopyButton: View {
+             .background(.palette(.gray, darkness: 100))
+             .textColor(.palette(.gray, darkness: 700))
+             .background(.palette(.gray, darkness: 200), condition: .hover)
+-            .transition(.colors)
++            .motion(.colors)
+             .cornerRadius(.medium)
+             .focusRing()
+             .ariaLabel(label)
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+index 508ffe9..8124517 100644
+--- a/Sources/DesignSystem/Components/NavigationMenu.swift
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -88,7 +88,7 @@ public struct NavigationMenu: View, StyleModifier {
+                 .fontWeight(.medium)
+                 .textColor(.palette(.gray, darkness: 700))
+                 .textColor(.palette(.orange, darkness: 700), condition: .hover)
+-                .transition(.colors)
++                .motion(.colors)
+                 .cornerRadius(.medium)
+                 .focusRing()
+                 .modifier(ClassModifier(add: [
+diff --git a/Sources/DesignSystem/Components/SiteFooter.swift b/Sources/DesignSystem/Components/SiteFooter.swift
+index ee0a8aa..f4ed584 100644
+--- a/Sources/DesignSystem/Components/SiteFooter.swift
++++ b/Sources/DesignSystem/Components/SiteFooter.swift
+@@ -131,7 +131,7 @@ public struct SiteFooter: View, StyleModifier {
+                                 .textColor(.palette(.gray, darkness: 400))
+                                 .display(.block)
+                                 .margin(.bottom, 8)
+-                                .transition(.colors)
++                                .motion(.colors)
+                                 .textColor(.white, condition: .hover)
+                         }
+                     }
+@@ -151,7 +151,7 @@ public struct SiteFooter: View, StyleModifier {
+                                         .modifier(ClassModifier(add: "email-obfuscated"))
+                                 }
+                                 .textColor(.palette(.gray, darkness: 400))
+-                                .transition(.colors)
++                                .motion(.colors)
+                                 .textColor(.white, condition: .hover)
+                             }
+                             .margin(.bottom, 8)
+diff --git a/Sources/DesignSystem/Components/SocialLinkView.swift b/Sources/DesignSystem/Components/SocialLinkView.swift
+index 2d81b3f..49ed81c 100644
+--- a/Sources/DesignSystem/Components/SocialLinkView.swift
++++ b/Sources/DesignSystem/Components/SocialLinkView.swift
+@@ -22,6 +22,7 @@ public struct SocialLinkView: View {
+             linkContent
+         }
+         .modifier(ClassModifier(add: commonStyling))
++        .motion(.colors)
+     }
+     
+     @ViewBuilder
+@@ -31,6 +32,6 @@ public struct SocialLinkView: View {
+     }
+     
+     private var commonStyling: Set<String> {
+-        ["text-gray-400", "hover:text-white", "transition-colors"]
++        ["text-gray-400", "hover:text-white"]
+     }
+ }
+diff --git a/Sources/DesignSystem/Components/Tabs.swift b/Sources/DesignSystem/Components/Tabs.swift
+index 8c7744c..c81c0a5 100644
+--- a/Sources/DesignSystem/Components/Tabs.swift
++++ b/Sources/DesignSystem/Components/Tabs.swift
+@@ -122,7 +122,8 @@ public struct Tabs: View, StyleModifier {
+                 ForEach(tabs.indices, id: \.self) { index in
+                     let tabId = "\(id)-tab-\(index)"
+                     Label(tabs[index].title, for: tabId)
+-                        .modifier(ClassModifier(add: "cursor-pointer px-4 py-2 text-sm font-medium text-gray-600 border-b-2 border-transparent hover:text-orange-500 hover:border-orange-300 transition-colors"))
++                        .modifier(ClassModifier(add: "cursor-pointer px-4 py-2 text-sm font-medium text-gray-600 border-b-2 border-transparent hover:text-orange-500 hover:border-orange-300"))
++                        .motion(.colors)
+                 }
+             }
+             .display(.flex)
+diff --git a/Sources/DesignSystem/Layouts/BasePage.swift b/Sources/DesignSystem/Layouts/BasePage.swift
+index 01c1040..9516bb3 100644
+--- a/Sources/DesignSystem/Layouts/BasePage.swift
++++ b/Sources/DesignSystem/Layouts/BasePage.swift
+@@ -12,7 +12,13 @@ import Slipstream
+ /// A foundational page layout providing the HTML/Head/Body structure for sites.
+ /// Follows industry conventions for base page wrappers with sensible defaults.
+ /// Can be customized with different stylesheets and body content as needed.
+-public struct BasePage: View {
++public struct BasePage: View, StyleModifier {
++    /// The reduced-motion rule, contributed to the stylesheet of every page that uses this layout.
++    public var style: String { Motion.reducedMotionCSS }
++
++    /// The label on that rule in the generated stylesheet.
++    public var componentName: String { "Motion" }
++
+     let title: String
+     let description: String?
+     let stylesheet: String
+diff --git a/Sources/DesignSystem/Tokens/MotionTokens.swift b/Sources/DesignSystem/Tokens/MotionTokens.swift
+new file mode 100644
+index 0000000..4f461da
+--- /dev/null
++++ b/Sources/DesignSystem/Tokens/MotionTokens.swift
+@@ -0,0 +1,66 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// How long a transition lasts. Three steps cover every transition in the library.
++public enum MotionDuration: Int, Sendable, CaseIterable {
++    /// 150 ms. Colour changes on hover and focus. Tailwind's own default.
++    case fast = 150
++    /// 200 ms. A larger surface changing colour, such as an accordion row.
++    case base = 200
++    /// 300 ms. Something that moves: a rotating chevron, a card that lifts.
++    case slow = 300
++
++    /// The length in milliseconds.
++    public var milliseconds: Int { rawValue }
++
++    /// The Tailwind class, or `nil` for `fast`, which is what `transition-*` gives with no duration class.
++    public var className: String? {
++        self == .fast ? nil : "duration-\(rawValue)"
++    }
++
++    /// The length as CSS, for component stylesheets: `300ms`.
++    public var css: String { "\(rawValue)ms" }
++}
++
++/// Site-wide motion rules.
++public enum Motion {
++    /// One CSS rule that honours the visitor's "reduce motion" setting.
++    ///
++    /// It shortens every transition and animation to a single frame instead of removing
++    /// them, so a script waiting for `transitionend` still gets its event. `BasePage`
++    /// contributes it to the stylesheet of every site built with this library.
++    public static let reducedMotionCSS = """
++    /* Honour the visitor's reduced-motion setting */
++    @media (prefers-reduced-motion: reduce) {
++        *, ::before, ::after {
++            transition-duration: 0.01ms !important;
++            animation-duration: 0.01ms !important;
++            animation-iteration-count: 1 !important;
++            scroll-behavior: auto !important;
++        }
++    }
++    """
++}
++
++extension View {
++    /// Animates changes to the named properties over a named duration.
++    ///
++    /// Use this in place of `transition(_:)` plus a hand-written `duration-…` class.
++    /// - Parameters:
++    ///   - transition: Which properties animate (default: colours)
++    ///   - duration: How long it takes (default: fast, 150 ms)
++    @ViewBuilder
++    public func motion(_ transition: Transition = .colors, _ duration: MotionDuration = .fast) -> some View {
++        if let className = duration.className {
++            self.transition(transition).modifier(ClassModifier(add: className))
++        } else {
++            self.transition(transition)
++        }
++    }
++}
+diff --git a/Tests/DesignSystemTests/Tokens/MotionTokenTests.swift b/Tests/DesignSystemTests/Tokens/MotionTokenTests.swift
+new file mode 100644
+index 0000000..ca6eaf5
+--- /dev/null
++++ b/Tests/DesignSystemTests/Tokens/MotionTokenTests.swift
+@@ -0,0 +1,79 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("Motion tokens")
++struct MotionTokenTests {
++
++    /// The class names on the root element of a rendered view.
++    private func classes(_ view: some View) throws -> Set<String> {
++        let html = try TestUtils.renderHTML(view)
++        let root = try #require(try SwiftSoup.parseBodyFragment(html).select("p").first())
++        return Set(try root.attr("class").split(separator: " ").map(String.init))
++    }
++
++    @Test("three durations, in order")
++    func durations() {
++        #expect(MotionDuration.allCases.map(\.milliseconds) == [150, 200, 300])
++        #expect(MotionDuration.allCases.map(\.css) == ["150ms", "200ms", "300ms"])
++    }
++
++    @Test("fast writes no duration class because it is Tailwind's default")
++    func fast() throws {
++        #expect(MotionDuration.fast.className == nil)
++        #expect(try classes(Paragraph("x").motion()) == ["transition-colors"])
++    }
++
++    @Test("other durations write exactly one duration class", arguments: [(MotionDuration.base, "duration-200"), (.slow, "duration-300")])
++    func longer(duration: MotionDuration, className: String) throws {
++        #expect(try classes(Paragraph("x").motion(.colors, duration)) == ["transition-colors", className])
++    }
++
++    @Test("the property can be changed")
++    func property() throws {
++        #expect(try classes(Paragraph("x").motion(.all, .slow)) == ["transition-all", "duration-300"])
++        #expect(try classes(Paragraph("x").motion(.transform)) == ["transition-transform"])
++    }
++
++    @Test("the reduced-motion rule shortens, it does not remove, and covers pseudo-elements")
++    func rule() {
++        let css = Motion.reducedMotionCSS
++        #expect(css.contains("@media (prefers-reduced-motion: reduce)"))
++        #expect(css.contains("*, ::before, ::after"))
++        #expect(css.contains("transition-duration: 0.01ms !important"))
++        #expect(css.contains("animation-duration: 0.01ms !important"))
++        #expect(!css.contains("transition: none") && !css.contains("animation: none"))
++        #expect(css.filter { $0 == "{" }.count == css.filter { $0 == "}" }.count)
++    }
++
++    @Test("the page layout contributes the rule to the stylesheet")
++    func basePageContributes() {
++        let page = BasePage(title: "T") { Div {} }
++        #expect((page as any StyleModifier).style == Motion.reducedMotionCSS)
++        #expect(page.componentName == "Motion")
++    }
++
++    @Test("the accordion's own stylesheet uses the slow token, not a literal")
++    func accordionUsesToken() {
++        let css = Accordion(items: []).style
++        #expect(css.contains("transition: transform 300ms ease-in-out"))
++        #expect(!css.contains("0.3s"))
++    }
++
++    @Test("parts name their motion through the token", arguments: ["transition-colors"])
++    func partsUseTokens(expected: String) throws {
++        let footerLink = try TestUtils.renderHTML(SocialLinkView(socialLink: SocialLink(url: "https://example.com", ariaLabel: "X", icon: GitHubIcon())))
++        #expect(footerLink.contains(expected))
++        let accordion = try TestUtils.renderHTML(Accordion(items: [AccordionItem(question: "Q", answer: Text("A"))]))
++        #expect(accordion.contains("transition-colors") && accordion.contains("duration-200"))
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

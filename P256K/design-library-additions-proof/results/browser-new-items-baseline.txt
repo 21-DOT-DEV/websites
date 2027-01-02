@@ -1,0 +1,49 @@
+# Unmodified site at 50aaba5, served by the Docker nginx command
+## motion.mjs
+  no-preference /packages/p256k/: 63 of 594 elements
+prefers-reduced-motion: no-preference | 157 of 1132 elements on 8 pages still transition or animate
+    113 × color,background-color,border-color,… 0.15s
+    22 × color,background-color,border-color,… 0.2s
+    11 × transform 0.3s
+    5 × all 0.15s
+    3 × all 0.3s
+    3 × color,background-color,border-color,… 0.3s
+  reduce /packages/p256k/: 63 of 594 elements
+prefers-reduced-motion: reduce | 157 of 1132 elements on 8 pages still transition or animate
+    113 × color,background-color,border-color,… 0.15s
+    22 × color,background-color,border-color,… 0.2s
+    11 × transform 0.3s
+    5 × all 0.15s
+    3 × all 0.3s
+    3 × color,background-color,border-color,… 0.3s
+## inline.mjs /packages/p256k/
+{"link":"libsecp256k1","after":" i","straySpace":false,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(148, 163, 184)","linkVsText":1.09}
+{"link":"Install via SPM","after":" s","straySpace":false,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"Migrating to P256K","after":" g","straySpace":false,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"Install via SPM","after":" .","straySpace":true,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"documentation site","after":" .","straySpace":true,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+{"link":"GitHub repository","after":" .","straySpace":true,"underline":false,"linkColor":"rgb(249, 115, 22)","textColor":"rgb(75, 85, 99)","linkVsText":2.7}
+6 links in running text | stray space before punctuation: 3 | underlined: 0 | below 3:1 against surrounding text and not underlined: 6
+## inline.mjs /blog/hello-world/
+{"link":"libsecp256k1","after":" t","straySpace":false,"underline":true,"linkColor":"rgb(37, 99, 235)","textColor":"rgb(17, 24, 39)","linkVsText":3.43}
+1 links in running text | stray space before punctuation: 0 | underlined: 1 | below 3:1 against surrounding text and not underlined: 0
+## codepanel.mjs
+320 [{"preClient":340,"preScroll":340,"preOverflowX":"visible","panelLeft":24,"panelRight":296,"panelOverflow":"hidden","buttonRight":428,"viewport":320,"pInPre":9,"tabindex":null,"longestLine":340}]
+768 [{"preClient":640,"preScroll":640,"preOverflowX":"visible","panelLeft":24,"panelRight":744,"panelOverflow":"hidden","buttonRight":728,"viewport":768,"pInPre":9,"tabindex":null,"longestLine":640}]
+1440 [{"preClient":358,"preScroll":358,"preOverflowX":"visible","panelLeft":785,"panelRight":1223,"panelOverflow":"hidden","buttonRight":1207,"viewport":1440,"pInPre":9,"tabindex":null,"longestLine":358}]
+## overflow.mjs 320
+/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/p256k/ at 320px: document 355px wide, viewport 320px, 12 elements past the right edge
+    {"tag":"div","cls":"flex items-center","right":349,"w":240,"text":""}
+    {"tag":"div","cls":"mr-2","right":341,"w":80,"text":""}
+    {"tag":"a","cls":"flex","right":341,"w":80,"text":""}
+    {"tag":"svg","cls":"h-11 w-14 object-contain w-20","right":341,"w":80,"text":""}
+    {"tag":"div","cls":"flex items-center justify-center h-32 w-32 p-5","right":355,"w":128,"text":""}
+    {"tag":"svg","cls":"rounded-2xl","right":335,"w":88,"text":""}
+/blog/ at 320px: document 327px wide, viewport 320px, 1 elements past the right edge
+    {"tag":"div","cls":"flex flex-col items-start gap-y-8 bg-white p-8 rounded-lg sh","right":327,"w":303,"text":"October 15, 2025\n         •\n  "}
+/blog/hello-world/ at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/blog/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge
+/packages/404.html at 320px: document 320px wide, viewport 320px, 0 elements past the right edge

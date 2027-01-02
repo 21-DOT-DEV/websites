@@ -1,0 +1,22 @@
+// CopyButton under the production CSP. Usage: node copy.mjs <proof-base>
+import { chromium } from 'playwright'; import { AxeBuilder } from '@axe-core/playwright'; import zlib from 'node:zlib'; import { withCSP } from './csp.mjs';
+const base = process.argv[2]; const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await withCSP(ctx); await ctx.grantPermissions(['clipboard-read', 'clipboard-write']); const page = await ctx.newPage(); const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 100)); });
+await page.goto(base + '/packages/p256k/', { waitUntil: 'load' });
+console.log('console errors on load:', errors.length, '| inline handlers in DOM:', await page.evaluate(() => document.querySelectorAll('[onclick]').length), '| copy buttons:', await page.evaluate(() => document.querySelectorAll('button[data-copy-text]').length), 'still hidden:', await page.evaluate(() => document.querySelectorAll('button[data-copy-text][hidden]').length));
+const b = page.locator('button[data-copy-text]').first(); await b.focus(); const ring = await b.evaluate(e => getComputedStyle(e).outlineStyle + ' ' + getComputedStyle(e).outlineWidth); await page.keyboard.press('Enter');
+await page.waitForTimeout(150); const clip = await page.evaluate(() => navigator.clipboard.readText()); const status = await page.evaluate(() => { const s = document.querySelector('button[data-copy-text] + [role=status]'); const cs = getComputedStyle(s); return { text: s.textContent, display: cs.display, color: cs.color, bg: cs.backgroundColor }; });
+console.log('keyboard: focus ring', ring, '| Enter → clipboard starts', JSON.stringify(clip.slice(0, 40)), 'lines', clip.split('\n').length, '| status', JSON.stringify(status));
+console.log('aria snapshot:', (await b.locator('xpath=..').ariaSnapshot()).replace(/\n/g, ' ; '));
+await page.waitForTimeout(2100); console.log('status after 2.1s:', JSON.stringify(await page.evaluate(() => document.querySelector('button[data-copy-text] + [role=status]').textContent)), '| size', await b.evaluate(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)));
+const install = page.locator('#install-content-0 button[data-copy-text]'); await install.click(); console.log('install tab copy:', JSON.stringify(await page.evaluate(() => navigator.clipboard.readText())));
+const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze(); console.log('axe on page:', axe.violations.map(v => `${v.id}(${v.nodes.length})`).join(', '));
+// timing: click → status text present, 30 runs
+const t = await page.evaluate(async () => { const btn = document.querySelector('button[data-copy-text]'), s = btn.nextElementSibling; const out = []; for (let i = 0; i < 30; i++) { s.textContent = ''; const t0 = performance.now(); btn.click(); while (!s.textContent) await new Promise(r => setTimeout(r, 0)); out.push(performance.now() - t0); } out.sort((a, b) => a - b); return [out[15].toFixed(1), out[28].toFixed(1)]; }); console.log('click → status text (ms) median/p95:', t.join('/'));
+await ctx.close();
+// without JavaScript
+const nojs = await browser.newContext({ javaScriptEnabled: false }); const p2 = await nojs.newPage(); await p2.goto(base + '/packages/p256k/'); console.log('JavaScript off: visible copy buttons:', await p2.locator('button[data-copy-text]:visible').count(), '| code still readable:', await p2.locator('#install-content-0 code').innerText()); await nojs.close();
+// script cost
+const js = Buffer.from(await (await fetch(base + '/assets/copy.js')).arrayBuffer()); console.log('copy.js bytes raw/gzip/brotli:', js.length, zlib.gzipSync(js, { level: 9 }).length, zlib.brotliCompressSync(js).length);
+const c3 = await browser.newContext(); await withCSP(c3); const p3 = await c3.newPage(); const cdp = await c3.newCDPSession(p3); await cdp.send('Performance.enable'); await p3.goto(base + '/packages/p256k/', { waitUntil: 'load' }); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])); console.log('page load script time (ms):', (m.ScriptDuration * 1000).toFixed(2), '| task time (ms):', (m.TaskDuration * 1000).toFixed(1), '| JS heap used (KB):', Math.round(m.JSHeapUsedSize / 1024));
+await browser.close();

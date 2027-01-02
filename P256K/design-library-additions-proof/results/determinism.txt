@@ -1,0 +1,28 @@
+# Does the generated site depend on the machine that builds it?
+# Each folder is the output of: TZ=<zone> swift run 21-dev   (de = TZ=UTC with -AppleLocale de_DE -AppleLanguages '(de)')
+
+## Before item 10 (eight-item build): tz/
+Files tz/UTC/blog/hello-world/index.html and tz/America_Los_Angeles/blog/hello-world/index.html differ
+Files tz/UTC/blog/hello-world/index.html and tz/Pacific_Kiritimati/blog/hello-world/index.html differ
+tz/America_Los_Angeles/blog/hello-world/index.html:article:published_time" content="2025-10-15T07:00:00Z"
+tz/UTC/blog/hello-world/index.html:article:published_time" content="2025-10-15T00:00:00Z"
+tz/Pacific_Kiritimati/blog/hello-world/index.html:article:published_time" content="2025-10-14T10:00:00Z"
+
+## After item 10: tz2/
+UTC == America_Los_Angeles (every file identical)
+UTC == Pacific_Kiritimati (every file identical)
+UTC == de (every file identical)
+tz2/America_Los_Angeles/blog/hello-world/index.html:article:published_time" content="2025-10-15T00:00:00Z"
+tz2/de/blog/hello-world/index.html:article:published_time" content="2025-10-15T00:00:00Z"
+tz2/Pacific_Kiritimati/blog/hello-world/index.html:article:published_time" content="2025-10-15T00:00:00Z"
+tz2/UTC/blog/hello-world/index.html:article:published_time" content="2025-10-15T00:00:00Z"
+
+## Existing tests on the unmodified repository, run east of UTC
+$ TZ=Pacific/Kiritimati swift test --filter BlogMetadataTests
+4 tests failed with 6 issues, e.g. iso8601Date -> "2024-12-31T10:00:00Z" where the test expects the prefix "2025-01-01T"
+
+## A language that writes digits differently (found by the second review, repeated by me)
+$ TZ=UTC swift run 21-dev -AppleLocale ar_SA -AppleLanguages '(ar)'
+8 of 8 HTML pages differ from the UTC/English build, before and after item 10.
+Every page: <meta name="viewport" content="width=device-width, initial-scale=١" />
+Cause: Slipstream W3C/Elements/DocumentMetadata/Viewport.swift:126 formats the number with a NumberFormatter that has no locale.

@@ -1,0 +1,50 @@
+From c70529d3a4dfee498dcc835a67b93000c661e648 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:27:22 -0800
+Subject: [PATCH 10/15] proof: tests hardened after mutation checks
+
+---
+ .../DesignSystemTests/Audit/ContrastAuditTests.swift |  3 ++-
+ .../Components/CodeBlockTests.swift                  | 12 ++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+index 18d1712..65d4a23 100644
+--- a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
++++ b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+@@ -122,7 +122,8 @@ struct ContrastAuditTests {
+         let findings = try ContrastAudit.findings(inHTML: html)
+         #expect(findings.map(\.text) == ["text-slate-400", "text-orange-600"])
+         #expect(findings.map(\.count) == [1, 2])
+-        #expect(findings[1].description.contains("3.56:1") && findings[1].description.contains("1.4.3"))
++        let second = try #require(findings.last)
++        #expect(second.description.contains("3.56:1") && second.description.contains("1.4.3"))
+     }
+ 
+     @Test("the page's own colours can be supplied")
+diff --git a/Tests/DesignSystemTests/Components/CodeBlockTests.swift b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+index 04e550c..5f2392e 100644
+--- a/Tests/DesignSystemTests/Components/CodeBlockTests.swift
++++ b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+@@ -76,6 +76,18 @@ struct CodeBlockTests {
+         ])
+     }
+ 
++    @Test("a word inside a longer word is passed over for the whole word after it")
++    func skipsInWordMatch() {
++        let line = CodeLine(text: "outlet.letter = let", highlights: [CodeHighlight(text: "let", style: .keyword)])
++        #expect(CodeBlock.segments(for: line) == [
++            .init(text: "outlet.letter = ", cssClass: "text-white"),
++            .init(text: "let", cssClass: "text-[#FF7AB2]"),
++        ])
++        // With no whole-word occurrence, nothing is coloured.
++        let none = CodeLine(text: "outlet", highlights: [CodeHighlight(text: "let", style: .keyword)])
++        #expect(CodeBlock.segments(for: none) == [.init(text: "outlet", cssClass: "text-white")])
++    }
++
+     @Test("a highlight that is not a word still matches inside punctuation")
+     func nonWordHighlight() {
+         let line = CodeLine(text: "let s = \"Hi\".count", highlights: [CodeHighlight(text: "\"Hi\"", style: .string)])
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,89 @@
+light p256k contrast incomplete (needs review): 23
+
+== failing contrast pairs, light, 1440px
+x6 on 1 page(s): #a167e6 on #1c1e28 = 4.42:1 (needs 4.5:1) 9.0pt (12px) normal e.g. <span class="text-[#A167E6]">publicKey</span>
+x6 on 1 page(s): #94a3b8 on #ffffff = 2.56:1 (needs 4.5:1) 15.0pt (20px) normal e.g. <span>We've wrapped </span>
+x4 on 2 page(s): #ffffff on #f97316 = 2.8:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <a href="https://docs.21.dev/..." target="_blank" class="px-8 py-3 fon
+x3 on 1 page(s): #6b7280 on #1c1e28 = 3.43:1 (needs 4.5:1) 9.0pt (12px) normal e.g. <span class="text-gray-500">// Create ECDSA keypair</span>
+x3 on 1 page(s): #94a3b8 on #ffffff = 2.56:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <p>Unlock simplicity and efficiency with just a few lines using the P2
+x3 on 1 page(s): #f97316 on #f9fafb = 2.68:1 (needs 4.5:1) 10.5pt (14px) normal e.g. <p>Learn more</p>
+x3 on 1 page(s): #ea580c on #f9fafb = 3.4:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <a href="/" class="text-orange-600 hover:text-orange-700 font-medium h
+x2 on 1 page(s): #ea580c on #ffffff = 3.55:1 (needs 4.5:1) 10.5pt (14px) normal e.g. <label for="code-hero-tab-0" class="border-b-2 border-transparent curs
+x2 on 2 page(s): #ea580c on #ffffff = 3.55:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <p>Read full post →</p>
+x1 on 1 page(s): #f97316 on #ffffff = 2.8:1 (needs 4.5:1) 15.0pt (20px) normal e.g. <a href="https://github.com/bitcoin-core/secp256k1" class="text-orange
+dark p256k contrast incomplete (needs review): 23
+
+== failing contrast pairs, dark, 1440px
+x6 on 1 page(s): #a167e6 on #1c1e28 = 4.42:1 (needs 4.5:1) 9.0pt (12px) normal e.g. <span class="text-[#A167E6]">publicKey</span>
+x6 on 1 page(s): #94a3b8 on #ffffff = 2.56:1 (needs 4.5:1) 15.0pt (20px) normal e.g. <span>We've wrapped </span>
+x4 on 2 page(s): #ffffff on #f97316 = 2.8:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <a href="https://docs.21.dev/..." target="_blank" class="px-8 py-3 fon
+x3 on 1 page(s): #6b7280 on #1c1e28 = 3.43:1 (needs 4.5:1) 9.0pt (12px) normal e.g. <span class="text-gray-500">// Create ECDSA keypair</span>
+x3 on 1 page(s): #94a3b8 on #ffffff = 2.56:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <p>Unlock simplicity and efficiency with just a few lines using the P2
+x3 on 1 page(s): #000000 on #1f2937 = 1.43:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <p>Elliptic Curve Digital Signature Algorithm (ECDSA) offers a variant
+x3 on 1 page(s): #ea580c on #f9fafb = 3.4:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <a href="/" class="text-orange-600 hover:text-orange-700 font-medium h
+x2 on 1 page(s): #ea580c on #ffffff = 3.55:1 (needs 4.5:1) 10.5pt (14px) normal e.g. <label for="code-hero-tab-0" class="border-b-2 border-transparent curs
+x2 on 2 page(s): #ea580c on #ffffff = 3.55:1 (needs 4.5:1) 12.0pt (16px) normal e.g. <p>Read full post →</p>
+x1 on 1 page(s): #f97316 on #ffffff = 2.8:1 (needs 4.5:1) 15.0pt (20px) normal e.g. <a href="https://github.com/bitcoin-core/secp256k1" class="text-orange
+
+== dark mode: 12 of 594 elements on /packages/p256k/ change colour under prefers-color-scheme: dark; body background stays
+
+== Tab walk / @320px: 14 stops; menu toggle reachable: false; nav links reachable: true
+  first 8: a"21.dev" outline=auto 1px ring=none 91x36
+            a"Get Started" outline=auto 1px ring=shadow 208x48
+            a"View on GitHub" outline=auto 1px ring=shadow 208x48
+            a"Build with P256K →" outline=auto 1px ring=shadow 208x48
+            a"Documentation" outline=auto 1px ring=none 272x24
+            a"Blog" outline=auto 1px ring=none 272x24
+            a"Packages" outline=auto 1px ring=none 272x24
+            a"P256K" outline=auto 1px ring=none 272x24
+  stops with no visible outline AND no ring: 0 | radio stops: 
+  targets under 24x24 CSS px: a"ved.12@olleh" 96x18
+
+== Tab walk /packages/p256k/ @320px: 46 stops; menu toggle reachable: false; nav links reachable: true
+  first 8: a"21.dev" outline=auto 1px ring=none 91x36
+            a"" outline=auto 1px ring=none 144x24
+            a"" outline=auto 1px ring=none 80x44
+            a"Get Started" outline=auto 1px ring=shadow 208x48
+            input:radio#code-hero-tab-0"" outline=auto 1px ring=none 1x1 label=none 3px / none
+            button:submit"" outline=auto 1px ring=none 32x32
+            a"libsecp256k1" outline=auto 1px ring=none 117x23
+            a"" outline=auto 1px ring=none 69x128
+  stops with no visible outline AND no ring: 0 | radio stops: code-hero-tab-0 self=auto 1px/none 1x1 label=none 3px / none; install-tab-0 self=auto 1px/none 1x1 label=none 3px / none
+  targets under 24x24 CSS px: input#code-hero-tab-0"" 1x1; a"libsecp256k1" 117x23; input#install-tab-0"" 1x1; a"ved.12@olleh" 96x18
+
+== Tab walk /packages/p256k/ @1440px: 49 stops; menu toggle reachable: false; nav links reachable: true
+  first 8: a"21.dev" outline=auto 1px ring=none 91x36
+            a"Blog" outline=auto 1px ring=none 78x36
+            a"P256K" outline=auto 1px ring=none 92x36
+            a"Docs" outline=auto 1px ring=none 82x36
+            a"" outline=auto 1px ring=none 144x24
+            a"" outline=auto 1px ring=none 80x44
+            a"Get Started" outline=auto 1px ring=shadow 208x48
+            input:radio#code-hero-tab-0"" outline=auto 1px ring=none 1x1 label=none 3px / none
+  stops with no visible outline AND no ring: 0 | radio stops: code-hero-tab-0 self=auto 1px/none 1x1 label=none 3px / none; install-tab-0 self=auto 1px/none 1x1 label=none 3px / none
+  targets under 24x24 CSS px: input#code-hero-tab-0"" 1x1; a"libsecp256k1" 117x23; input#install-tab-0"" 1x1; a"ved.12@olleh" 96x18
+
+== Tabs: ArrowRight from install-tab-0 → {"checked":"install-tab-1","visible":["install-content-1"]}
+  aria snapshot of the install tabs:
+    - radio "Xcode"
+    - radio "Swift Package Manager" [checked]
+    - radio "CocoaPods"
+    - text: Xcode Swift Package Manager CocoaPods
+    - code: ".package(url: \"https://github.com/21-DOT-DEV/swift-secp256k1\", .upToNextMinor(from: \"0.25.1\"))"
+    - button:
+      - img
+    - paragraph: "Add this line to your Package.swift dependencies array, then run `swift build` to integrate P256K into your project."
+  aria snapshot of first accordion item:
+    - group:
+      - paragraph: What is P256K?
+      - img
+  aria snapshot of footer GitHub link: - link:
+  - /url: https://github.com/21-DOT-DEV
+  - img
+  aria snapshot of first copy button: - button:
+  - img
+  clipboard after clicking copy under production CSP: "SENTINEL"
+
+== gutters @320px for elements carrying both px-4 and px-6: ["24px","24px","24px"]
+== reduced motion requested: elements still carrying a non-zero transition-duration on /packages/p256k/: {"withTransition":63,"tot":594}
+== elements overflowing 320px viewport on /packages/p256k/: ["div.flex.items-center right=349","div.mr-2 right=341","a.flex right=341","svg.h-11.w-14.object-contain.w-20 right=341","pre.flex-1 right=380","code. right=380"]

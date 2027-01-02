@@ -1,0 +1,73 @@
+# Generated output compared between neighbouring steps of the proof (htmldiff.py)
+
+## Card: six hand-built cards replaced
+SAME AFTER SORTING CLASSES blog/index.html
+SAME AFTER SORTING CLASSES packages/index.html
+SAME AFTER SORTING CLASSES packages/p256k/index.html
+14 files identical, 0 different
+
+## BreadcrumbTrail: four pages gain a visible trail; the search-engine data must not change
+DIFFERENT blog/hello-world/index.html (0 lines removed, 15 added)
+    +<nav aria-label="Breadcrumb" class="lg:px-8 max-w-4xl mx-auto pt-4 px-6 text-sm">
+    +<ol class="flex flex-wrap list-none">
+    +<li class="flex items-center">
+    +<a href="/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Home</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<a href="/blog/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Blog</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<span class="py-1 text-gray-900" aria-current="page">Hello World</span>
+    +</li>
+    +</ol>
+    +</nav>
+DIFFERENT blog/index.html (0 lines removed, 13 added)
+    +<div class="bg-gray-50">
+    +<nav aria-label="Breadcrumb" class="lg:px-8 max-w-4xl mx-auto pt-4 px-6 text-sm">
+    +<ol class="flex flex-wrap list-none">
+    +<li class="flex items-center">
+    +<a href="/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Home</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<span class="py-1 text-gray-900" aria-current="page">Blog</span>
+    +</li>
+    +</ol>
+    +</nav>
+    +</div>
+DIFFERENT packages/index.html (0 lines removed, 13 added)
+    +<div class="bg-gray-50">
+    +<nav aria-label="Breadcrumb" class="lg:px-8 max-w-4xl mx-auto pt-4 px-6 text-sm">
+    +<ol class="flex flex-wrap list-none">
+    +<li class="flex items-center">
+    +<a href="/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Home</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<span class="py-1 text-gray-900" aria-current="page">Packages</span>
+    +</li>
+    +</ol>
+    +</nav>
+    +</div>
+DIFFERENT packages/p256k/index.html (0 lines removed, 15 added)
+    +<nav aria-label="Breadcrumb" class="lg:px-8 max-w-6xl mx-auto pt-4 px-6 text-sm">
+    +<ol class="flex flex-wrap list-none">
+    +<li class="flex items-center">
+    +<a href="/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Home</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<a href="/packages/" class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2 py-1 text-gray-600 underline">Packages</a>
+    +</li>
+    +<li class="flex items-center">
+    +<span class="mx-2 text-gray-600" aria-hidden="true">›</span>
+    +<span class="py-1 text-gray-900" aria-current="page">P256K</span>
+    +</li>
+    +</ol>
+    +</nav>
+10 files identical, 4 different
+
+## TextStyle: 22 size-and-weight pairs replaced
+14 files identical, 0 different

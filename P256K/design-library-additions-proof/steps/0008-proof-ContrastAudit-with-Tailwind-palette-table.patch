@@ -1,0 +1,568 @@
+From dc2b35a28d7f18a1cc33d3887ebe0d3ee7298b31 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:02:07 -0800
+Subject: [PATCH 08/15] proof: ContrastAudit with Tailwind palette table
+
+---
+ Sources/21-dev/SiteAudit.swift                |  23 +-
+ Sources/21-dev/SiteGenerator.swift            |   8 +-
+ .../DesignSystem/Audit/ContrastAudit.swift    | 259 ++++++++++++++++++
+ .../DesignSystem/Audit/TailwindPalette.swift  |  64 +++++
+ .../Audit/ContrastAuditTests.swift            | 143 ++++++++++
+ 5 files changed, 494 insertions(+), 3 deletions(-)
+ create mode 100644 Sources/DesignSystem/Audit/ContrastAudit.swift
+ create mode 100644 Sources/DesignSystem/Audit/TailwindPalette.swift
+ create mode 100644 Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+
+diff --git a/Sources/21-dev/SiteAudit.swift b/Sources/21-dev/SiteAudit.swift
+index 8618677..6880cbf 100644
+--- a/Sources/21-dev/SiteAudit.swift
++++ b/Sources/21-dev/SiteAudit.swift
+@@ -26,7 +26,7 @@ enum SiteAudit {
+     }
+ 
+     /// Runs every audit and prints a count per rule. Returns the number of findings.
+-    static func run(directory: URL, verbose: Bool) throws -> Int {
++    static func run(directory: URL, verbose: Bool, countContrast: Bool = false) throws -> Int {
+         let pages = try pages(in: directory)
+         var total = 0
+ 
+@@ -60,6 +60,27 @@ enum SiteAudit {
+         } else {
+             print("ClassAudit: skipped, no compiled stylesheet at \(stylesheet.path)")
+         }
++
++        // Text contrast, read from class names. Reported always; counted as a failure only
++        // with --contrast, because the colour tokens that fix these are not adopted yet.
++        for scheme in ContrastAudit.Scheme.allCases {
++            var pairs: [String: (finding: ContrastAudit.Finding, elements: Int, pages: Int)] = [:]
++            for (_, html) in pages {
++                for finding in try ContrastAudit.findings(inHTML: html, scheme: scheme) {
++                    let key = "\(finding.text) on \(finding.background)"
++                    let existing = pairs[key]
++                    pairs[key] = (existing?.finding ?? finding, (existing?.elements ?? 0) + finding.count, (existing?.pages ?? 0) + 1)
++                }
++            }
++            let elements = pairs.values.reduce(0) { $0 + $1.elements }
++            print("ContrastAudit (\(scheme.rawValue)): \(pairs.count) failing colour pair(s), \(elements) element(s)")
++            for (key, row) in pairs.sorted(by: { ($0.value.finding.ratio, $0.key) < ($1.value.finding.ratio, $1.key) }) {
++                let ratio = String(format: "%.2f", row.finding.ratio)
++                print("  \(ratio):1 (needs \(row.finding.required)) \(key): \(row.elements) element(s) on \(row.pages) page(s)"
++                    + (verbose ? ", e.g. \"\(row.finding.sample)\"" : ""))
++            }
++            if countContrast { total += pairs.count }
++        }
+         return total
+     }
+ }
+diff --git a/Sources/21-dev/SiteGenerator.swift b/Sources/21-dev/SiteGenerator.swift
+index f897332..b84d6a6 100644
+--- a/Sources/21-dev/SiteGenerator.swift
++++ b/Sources/21-dev/SiteGenerator.swift
+@@ -235,13 +235,17 @@ struct SiteGenerator {
+         let resourcesURL = projectURL.appending(path: "../Resources/21-dev")
+         let outputURL = projectURL.appending(path: "../Websites/21-dev")
+ 
+-        // `swift run 21-dev audit [folder] [--verbose]` checks pages that are already built,
++        // `swift run 21-dev audit [folder] [--verbose] [--contrast]` checks pages that are already built,
+         // including the checks that need the compiled stylesheet. It writes nothing.
+         let arguments = Array(CommandLine.arguments.dropFirst())
+         if arguments.first == "audit" {
+             let folder = arguments.dropFirst().first { !$0.hasPrefix("--") }
+             let directory = folder.map { URL(fileURLWithPath: $0) } ?? outputURL
+-            let findings = try SiteAudit.run(directory: directory, verbose: arguments.contains("--verbose"))
++            let findings = try SiteAudit.run(
++                directory: directory,
++                verbose: arguments.contains("--verbose"),
++                countContrast: arguments.contains("--contrast")
++            )
+             exit(findings == 0 ? 0 : 1)
+         }
+         
+diff --git a/Sources/DesignSystem/Audit/ContrastAudit.swift b/Sources/DesignSystem/Audit/ContrastAudit.swift
+new file mode 100644
+index 0000000..d053069
+--- /dev/null
++++ b/Sources/DesignSystem/Audit/ContrastAudit.swift
+@@ -0,0 +1,259 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import SwiftSoup
++
++/// Checks text contrast from class names alone, with no browser.
++///
++/// Every colour on a page built with this library is a Tailwind class (`text-gray-600`,
++/// `bg-[#1c1e28]`), and Tailwind's palette is fixed. So the colour of a piece of text and of
++/// what is behind it can be read from the markup: the nearest element, going outward, that
++/// names one. This audit does that for every element that holds text and compares the pair
++/// with the WCAG 2.2 minimum: 4.5:1, or 3:1 for large text (1.4.3 Contrast (Minimum), AA).
++///
++/// It reads markup, not pixels. It does not see colour set by a stylesheet rule, a `style`
++/// attribute, an image behind the text, or a hover or focus state, and it skips a colour
++/// with an opacity suffix (`bg-white/10`). A browser scan is still needed; this catches the
++/// common case early and on every build.
++public enum ContrastAudit {
++    /// Which of the two colour schemes to evaluate.
++    public enum Scheme: String, Sendable, CaseIterable {
++        /// Unprefixed classes only.
++        case light
++        /// A `dark:` class overrides the unprefixed class on the same element.
++        case dark
++    }
++
++    /// An sRGB colour.
++    public struct RGB: Sendable, Hashable {
++        public let red: Int, green: Int, blue: Int
++
++        public init(red: Int, green: Int, blue: Int) {
++            self.red = red
++            self.green = green
++            self.blue = blue
++        }
++
++        /// Creates a colour from `0xRRGGBB`.
++        public init(hex: UInt32) {
++            self.init(red: Int((hex >> 16) & 0xFF), green: Int((hex >> 8) & 0xFF), blue: Int(hex & 0xFF))
++        }
++
++        public static let white = RGB(hex: 0xFFFFFF)
++        public static let black = RGB(hex: 0x000000)
++
++        /// Relative luminance as defined by WCAG 2.x.
++        public var relativeLuminance: Double {
++            func channel(_ value: Int) -> Double {
++                let c = Double(value) / 255
++                return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
++            }
++            return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
++        }
++
++        /// WCAG 2.x contrast ratio against another colour, from 1 to 21.
++        public func contrast(against other: RGB) -> Double {
++            let lighter = max(relativeLuminance, other.relativeLuminance)
++            let darker = min(relativeLuminance, other.relativeLuminance)
++            return (lighter + 0.05) / (darker + 0.05)
++        }
++    }
++
++    /// One failing pair of colours, with every place it occurs counted once.
++    public struct Finding: Sendable, Equatable, CustomStringConvertible {
++        /// The class that sets the text colour, or `(default)` for the browser's black.
++        public let text: String
++        /// The class that sets the background, or `(page)` for the page's own background.
++        public let background: String
++        /// The contrast ratio, from 1 to 21.
++        public let ratio: Double
++        /// The ratio the text needs: 4.5, or 3 for large text.
++        public let required: Double
++        /// How many elements have this pair.
++        public let count: Int
++        /// The start of the first such element's text.
++        public let sample: String
++
++        public var description: String {
++            let rounded = (ratio * 100).rounded() / 100
++            return "\(text) on \(background): \(rounded):1, needs \(required):1, \(count) element(s), e.g. \"\(sample)\" [WCAG 2.2 1.4.3 Contrast (Minimum) (AA)]"
++        }
++    }
++
++    /// The colour a class paints, if the class sets a colour: `text-gray-700`, `bg-white`,
++    /// `text-[#D0A8FF]`. Returns `nil` for anything else, including a colour with an opacity suffix.
++    /// - Parameters:
++    ///   - className: The class, with any variant prefix already removed
++    ///   - property: The utility prefix to accept: `text`, `bg`, `from` or `to`
++    public static func color(ofClass className: String, property: String) -> RGB? {
++        guard className.hasPrefix(property + "-") else { return nil }
++        let value = String(className.dropFirst(property.count + 1))
++        if value.hasPrefix("[#"), value.hasSuffix("]") {
++            var hex = String(value.dropFirst(2).dropLast())
++            if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }
++            guard hex.count == 6, let number = UInt32(hex, radix: 16) else { return nil }
++            return RGB(hex: number)
++        }
++        return TailwindPalette.colors[value].map(RGB.init(hex:))
++    }
++
++    /// Every failing pair in `html`, worst first.
++    /// - Parameters:
++    ///   - html: A page or a rendered part
++    ///   - scheme: Light (default) or dark
++    ///   - pageBackground: What is behind an element when no ancestor names a background (default: white)
++    ///   - pageText: The text colour when no ancestor names one (default: black)
++    public static func findings(
++        inHTML html: String,
++        scheme: Scheme = .light,
++        pageBackground: RGB = .white,
++        pageText: RGB = .black
++    ) throws -> [Finding] {
++        let document = try SwiftSoup.parse(html)
++        guard let body = document.body() else { return [] }
++        struct Key: Hashable { let text: String; let background: String }
++        var worst: [Key: (ratio: Double, required: Double, count: Int, sample: String)] = [:]
++        var order: [Key] = []
++
++        for element in try body.select("*").array() {
++            let ownText = element.textNodes().map { $0.getWholeText() }.joined()
++                .trimmingCharacters(in: .whitespacesAndNewlines)
++            guard !ownText.isEmpty, try isVisible(element) else { continue }
++            guard let text = try nearest("text", from: element, scheme: scheme, fallback: ("(default)", [pageText])),
++                  let background = try nearestBackground(from: element, scheme: scheme, fallback: ("(page)", [pageBackground]))
++            else { continue }   // a colour we cannot resolve, such as one with an opacity suffix
++            let ratio = text.colors.flatMap { t in background.colors.map { t.contrast(against: $0) } }.min() ?? 21
++            let required = try isLargeText(element) ? 3.0 : 4.5
++            guard ratio < required else { continue }
++            let key = Key(text: text.name, background: background.name)
++            if let existing = worst[key] {
++                worst[key] = (min(existing.ratio, ratio), max(existing.required, required), existing.count + 1, existing.sample)
++            } else {
++                order.append(key)
++                worst[key] = (ratio, required, 1, String(ownText.prefix(40)))
++            }
++        }
++        return order
++            .map { key in
++                let row = worst[key]!
++                return Finding(text: key.text, background: key.background, ratio: row.ratio, required: row.required, count: row.count, sample: row.sample)
++            }
++            .sorted { ($0.ratio, $0.text, $0.background) < ($1.ratio, $1.text, $1.background) }
++    }
++
++    // MARK: - Resolution
++
++    private typealias Resolved = (name: String, colors: [RGB])
++
++    /// The unprefixed classes on an element, with `dark:` classes taking their place in the dark scheme.
++    private static func classes(of element: Element, scheme: Scheme) throws -> (plain: [String], dark: [String]) {
++        let all = try element.attr("class").split(whereSeparator: \.isWhitespace).map(String.init)
++        let plain = all.filter { !$0.contains(":") }
++        let dark = scheme == .dark ? all.filter { $0.hasPrefix("dark:") }.map { String($0.dropFirst(5)) }.filter { !$0.contains(":") } : []
++        return (plain, dark)
++    }
++
++    /// The nearest element, from `start` outward, with a class that sets `property`.
++    /// Returns `nil` when that class cannot be resolved to a colour.
++    private static func nearest(_ property: String, from start: Element, scheme: Scheme, fallback: Resolved) throws -> Resolved? {
++        var current: Element? = start
++        while let element = current {
++            let (plain, dark) = try classes(of: element, scheme: scheme)
++            for candidates in [dark, plain] {
++                let setters = candidates.filter { isColorClass($0, property: property) }
++                guard !setters.isEmpty else { continue }
++                let colors = setters.compactMap { color(ofClass: $0, property: property) }
++                // A setter we cannot resolve (opacity suffix, `text-inherit`) means we do not know.
++                guard colors.count == setters.count else { return nil }
++                return (setters.map { "\(property)-" + $0.dropFirst(property.count + 1) }.joined(separator: " "), colors)
++            }
++            current = element.parent()
++        }
++        return fallback
++    }
++
++    /// Like `nearest("bg", …)`, but a gradient contributes both of its stops.
++    private static func nearestBackground(from start: Element, scheme: Scheme, fallback: Resolved) throws -> Resolved? {
++        var current: Element? = start
++        while let element = current {
++            let (plain, dark) = try classes(of: element, scheme: scheme)
++            for candidates in [dark, plain] {
++                if candidates.contains(where: { $0.hasPrefix("bg-gradient-") }) {
++                    let stops = candidates.filter { isColorClass($0, property: "from") || isColorClass($0, property: "to") }
++                    let colors = stops.compactMap { color(ofClass: $0, property: "from") ?? color(ofClass: $0, property: "to") }
++                    guard !colors.isEmpty, colors.count == stops.count else { return nil }
++                    return (stops.joined(separator: " "), colors)
++                }
++                let setters = candidates.filter { isColorClass($0, property: "bg") && $0 != "bg-transparent" }
++                guard !setters.isEmpty else { continue }
++                let colors = setters.compactMap { color(ofClass: $0, property: "bg") }
++                guard colors.count == setters.count else { return nil }
++                return (setters.joined(separator: " "), colors)
++            }
++            current = element.parent()
++        }
++        return fallback
++    }
++
++    /// Whether a class sets a colour for `property`, as opposed to a size or alignment
++    /// that shares the prefix (`text-sm`, `text-center`, `bg-cover`).
++    private static func isColorClass(_ className: String, property: String) -> Bool {
++        guard className.hasPrefix(property + "-") else { return false }
++        let value = String(className.dropFirst(property.count + 1))
++        if value.hasPrefix("[#") { return true }
++        let name = value.split(separator: "/").first.map(String.init) ?? value
++        return TailwindPalette.colors[name] != nil
++    }
++
++    private static let textSizes: [String: Double] = [
++        "text-xs": 12, "text-sm": 14, "text-base": 16, "text-lg": 18, "text-xl": 20, "text-2xl": 24,
++        "text-3xl": 30, "text-4xl": 36, "text-5xl": 48, "text-6xl": 60, "text-7xl": 72, "text-8xl": 96, "text-9xl": 128,
++    ]
++
++    /// Large text is 24px or more, or 18.66px or more and bold (WCAG's 18pt and 14pt).
++    /// Sizes come from the smallest breakpoint, which is the smallest the text is ever shown.
++    private static func isLargeText(_ start: Element) throws -> Bool {
++        var size: Double?
++        var bold: Bool?
++        var current: Element? = start
++        while let element = current, size == nil || bold == nil {
++            let plain = try element.attr("class").split(whereSeparator: \.isWhitespace).map(String.init).filter { !$0.contains(":") }
++            if size == nil { size = plain.compactMap { textSizes[$0] }.min() }
++            if bold == nil {
++                if plain.contains(where: { ["font-bold", "font-extrabold", "font-black"].contains($0) }) {
++                    bold = true
++                } else if plain.contains(where: { $0.hasPrefix("font-") && ["thin", "extralight", "light", "normal", "medium", "semibold"].contains(String($0.dropFirst(5))) }) {
++                    bold = false
++                } else if ["strong", "b", "th"].contains(element.tagName()) {
++                    bold = true
++                }
++            }
++            current = element.parent()
++        }
++        let pixels = size ?? 16
++        return pixels >= 24 || (pixels >= 18.66 && bold == true)
++    }
++
++    /// False for text that is never painted: inside `<svg>`, `<script>`, `<style>`, a `hidden`
++    /// element, or one that is visually hidden with `sr-only`.
++    private static func isVisible(_ start: Element) throws -> Bool {
++        var current: Element? = start
++        while let element = current {
++            if ["svg", "script", "style", "template", "noscript", "head", "title"].contains(element.tagName()) { return false }
++            if element.hasAttr("hidden") { return false }
++            let classes = try element.attr("class").split(whereSeparator: \.isWhitespace).map(String.init)
++            if classes.contains("sr-only") { return false }
++            // `hidden` with a breakpoint class that shows it again (`hidden md:flex`) is still content.
++            if classes.contains("hidden"), !classes.contains(where: { $0.contains(":") && !$0.hasSuffix(":hidden") && ["flex", "block", "grid", "inline", "inline-flex", "inline-block"].contains(String($0.split(separator: ":").last ?? "")) }) {
++                return false
++            }
++            current = element.parent()
++        }
++        return true
++    }
++}
+diff --git a/Sources/DesignSystem/Audit/TailwindPalette.swift b/Sources/DesignSystem/Audit/TailwindPalette.swift
+new file mode 100644
+index 0000000..1902052
+--- /dev/null
++++ b/Sources/DesignSystem/Audit/TailwindPalette.swift
+@@ -0,0 +1,64 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++/// Tailwind CSS 3.4.17's default colour palette as sRGB values, keyed by the name used in
++/// class names (`gray-700`, `white`).
++///
++/// Generated from `tailwindcss/colors` 3.4.17; do not edit by hand. Regenerate when the
++/// Tailwind version in `Package.swift` changes. `ContrastAudit` reads it to work out, with
++/// no browser, which colour a class such as `text-gray-700` paints.
++enum TailwindPalette {
++    /// 244 colours: black, white, and 22 families of 11 shades.
++    static let colors: [String: UInt32] = [
++        "black": 0x000000,
++        "white": 0xFFFFFF,
++        "slate-50": 0xF8FAFC, "slate-100": 0xF1F5F9, "slate-200": 0xE2E8F0, "slate-300": 0xCBD5E1, "slate-400": 0x94A3B8, "slate-500": 0x64748B,
++        "slate-600": 0x475569, "slate-700": 0x334155, "slate-800": 0x1E293B, "slate-900": 0x0F172A, "slate-950": 0x020617,
++        "gray-50": 0xF9FAFB, "gray-100": 0xF3F4F6, "gray-200": 0xE5E7EB, "gray-300": 0xD1D5DB, "gray-400": 0x9CA3AF, "gray-500": 0x6B7280,
++        "gray-600": 0x4B5563, "gray-700": 0x374151, "gray-800": 0x1F2937, "gray-900": 0x111827, "gray-950": 0x030712,
++        "zinc-50": 0xFAFAFA, "zinc-100": 0xF4F4F5, "zinc-200": 0xE4E4E7, "zinc-300": 0xD4D4D8, "zinc-400": 0xA1A1AA, "zinc-500": 0x71717A,
++        "zinc-600": 0x52525B, "zinc-700": 0x3F3F46, "zinc-800": 0x27272A, "zinc-900": 0x18181B, "zinc-950": 0x09090B,
++        "neutral-50": 0xFAFAFA, "neutral-100": 0xF5F5F5, "neutral-200": 0xE5E5E5, "neutral-300": 0xD4D4D4, "neutral-400": 0xA3A3A3, "neutral-500": 0x737373,
++        "neutral-600": 0x525252, "neutral-700": 0x404040, "neutral-800": 0x262626, "neutral-900": 0x171717, "neutral-950": 0x0A0A0A,
++        "stone-50": 0xFAFAF9, "stone-100": 0xF5F5F4, "stone-200": 0xE7E5E4, "stone-300": 0xD6D3D1, "stone-400": 0xA8A29E, "stone-500": 0x78716C,
++        "stone-600": 0x57534E, "stone-700": 0x44403C, "stone-800": 0x292524, "stone-900": 0x1C1917, "stone-950": 0x0C0A09,
++        "red-50": 0xFEF2F2, "red-100": 0xFEE2E2, "red-200": 0xFECACA, "red-300": 0xFCA5A5, "red-400": 0xF87171, "red-500": 0xEF4444,
++        "red-600": 0xDC2626, "red-700": 0xB91C1C, "red-800": 0x991B1B, "red-900": 0x7F1D1D, "red-950": 0x450A0A,
++        "orange-50": 0xFFF7ED, "orange-100": 0xFFEDD5, "orange-200": 0xFED7AA, "orange-300": 0xFDBA74, "orange-400": 0xFB923C, "orange-500": 0xF97316,
++        "orange-600": 0xEA580C, "orange-700": 0xC2410C, "orange-800": 0x9A3412, "orange-900": 0x7C2D12, "orange-950": 0x431407,
++        "amber-50": 0xFFFBEB, "amber-100": 0xFEF3C7, "amber-200": 0xFDE68A, "amber-300": 0xFCD34D, "amber-400": 0xFBBF24, "amber-500": 0xF59E0B,
++        "amber-600": 0xD97706, "amber-700": 0xB45309, "amber-800": 0x92400E, "amber-900": 0x78350F, "amber-950": 0x451A03,
++        "yellow-50": 0xFEFCE8, "yellow-100": 0xFEF9C3, "yellow-200": 0xFEF08A, "yellow-300": 0xFDE047, "yellow-400": 0xFACC15, "yellow-500": 0xEAB308,
++        "yellow-600": 0xCA8A04, "yellow-700": 0xA16207, "yellow-800": 0x854D0E, "yellow-900": 0x713F12, "yellow-950": 0x422006,
++        "lime-50": 0xF7FEE7, "lime-100": 0xECFCCB, "lime-200": 0xD9F99D, "lime-300": 0xBEF264, "lime-400": 0xA3E635, "lime-500": 0x84CC16,
++        "lime-600": 0x65A30D, "lime-700": 0x4D7C0F, "lime-800": 0x3F6212, "lime-900": 0x365314, "lime-950": 0x1A2E05,
++        "green-50": 0xF0FDF4, "green-100": 0xDCFCE7, "green-200": 0xBBF7D0, "green-300": 0x86EFAC, "green-400": 0x4ADE80, "green-500": 0x22C55E,
++        "green-600": 0x16A34A, "green-700": 0x15803D, "green-800": 0x166534, "green-900": 0x14532D, "green-950": 0x052E16,
++        "emerald-50": 0xECFDF5, "emerald-100": 0xD1FAE5, "emerald-200": 0xA7F3D0, "emerald-300": 0x6EE7B7, "emerald-400": 0x34D399, "emerald-500": 0x10B981,
++        "emerald-600": 0x059669, "emerald-700": 0x047857, "emerald-800": 0x065F46, "emerald-900": 0x064E3B, "emerald-950": 0x022C22,
++        "teal-50": 0xF0FDFA, "teal-100": 0xCCFBF1, "teal-200": 0x99F6E4, "teal-300": 0x5EEAD4, "teal-400": 0x2DD4BF, "teal-500": 0x14B8A6,
++        "teal-600": 0x0D9488, "teal-700": 0x0F766E, "teal-800": 0x115E59, "teal-900": 0x134E4A, "teal-950": 0x042F2E,
++        "cyan-50": 0xECFEFF, "cyan-100": 0xCFFAFE, "cyan-200": 0xA5F3FC, "cyan-300": 0x67E8F9, "cyan-400": 0x22D3EE, "cyan-500": 0x06B6D4,
++        "cyan-600": 0x0891B2, "cyan-700": 0x0E7490, "cyan-800": 0x155E75, "cyan-900": 0x164E63, "cyan-950": 0x083344,
++        "sky-50": 0xF0F9FF, "sky-100": 0xE0F2FE, "sky-200": 0xBAE6FD, "sky-300": 0x7DD3FC, "sky-400": 0x38BDF8, "sky-500": 0x0EA5E9,
++        "sky-600": 0x0284C7, "sky-700": 0x0369A1, "sky-800": 0x075985, "sky-900": 0x0C4A6E, "sky-950": 0x082F49,
++        "blue-50": 0xEFF6FF, "blue-100": 0xDBEAFE, "blue-200": 0xBFDBFE, "blue-300": 0x93C5FD, "blue-400": 0x60A5FA, "blue-500": 0x3B82F6,
++        "blue-600": 0x2563EB, "blue-700": 0x1D4ED8, "blue-800": 0x1E40AF, "blue-900": 0x1E3A8A, "blue-950": 0x172554,
++        "indigo-50": 0xEEF2FF, "indigo-100": 0xE0E7FF, "indigo-200": 0xC7D2FE, "indigo-300": 0xA5B4FC, "indigo-400": 0x818CF8, "indigo-500": 0x6366F1,
++        "indigo-600": 0x4F46E5, "indigo-700": 0x4338CA, "indigo-800": 0x3730A3, "indigo-900": 0x312E81, "indigo-950": 0x1E1B4B,
++        "violet-50": 0xF5F3FF, "violet-100": 0xEDE9FE, "violet-200": 0xDDD6FE, "violet-300": 0xC4B5FD, "violet-400": 0xA78BFA, "violet-500": 0x8B5CF6,
++        "violet-600": 0x7C3AED, "violet-700": 0x6D28D9, "violet-800": 0x5B21B6, "violet-900": 0x4C1D95, "violet-950": 0x2E1065,
++        "purple-50": 0xFAF5FF, "purple-100": 0xF3E8FF, "purple-200": 0xE9D5FF, "purple-300": 0xD8B4FE, "purple-400": 0xC084FC, "purple-500": 0xA855F7,
++        "purple-600": 0x9333EA, "purple-700": 0x7E22CE, "purple-800": 0x6B21A8, "purple-900": 0x581C87, "purple-950": 0x3B0764,
++        "fuchsia-50": 0xFDF4FF, "fuchsia-100": 0xFAE8FF, "fuchsia-200": 0xF5D0FE, "fuchsia-300": 0xF0ABFC, "fuchsia-400": 0xE879F9, "fuchsia-500": 0xD946EF,
++        "fuchsia-600": 0xC026D3, "fuchsia-700": 0xA21CAF, "fuchsia-800": 0x86198F, "fuchsia-900": 0x701A75, "fuchsia-950": 0x4A044E,
++        "pink-50": 0xFDF2F8, "pink-100": 0xFCE7F3, "pink-200": 0xFBCFE8, "pink-300": 0xF9A8D4, "pink-400": 0xF472B6, "pink-500": 0xEC4899,
++        "pink-600": 0xDB2777, "pink-700": 0xBE185D, "pink-800": 0x9D174D, "pink-900": 0x831843, "pink-950": 0x500724,
++        "rose-50": 0xFFF1F2, "rose-100": 0xFFE4E6, "rose-200": 0xFECDD3, "rose-300": 0xFDA4AF, "rose-400": 0xFB7185, "rose-500": 0xF43F5E,
++        "rose-600": 0xE11D48, "rose-700": 0xBE123C, "rose-800": 0x9F1239, "rose-900": 0x881337, "rose-950": 0x4C0519,
++    ]
++}
+diff --git a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+new file mode 100644
+index 0000000..18d1712
+--- /dev/null
++++ b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+@@ -0,0 +1,143 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Slipstream
++import Testing
++import TestUtils
++
++@Suite("ContrastAudit")
++struct ContrastAuditTests {
++
++    private func pairs(_ html: String, _ scheme: ContrastAudit.Scheme = .light) throws -> [String] {
++        try ContrastAudit.findings(inHTML: html, scheme: scheme).map { "\($0.text) on \($0.background)" }
++    }
++
++    @Test("contrast maths matches WCAG reference values")
++    func maths() {
++        #expect(abs(ContrastAudit.RGB.black.contrast(against: .white) - 21) < 0.001)
++        #expect(abs(ContrastAudit.RGB(hex: 0x94A3B8).contrast(against: .white) - 2.56) < 0.005)
++        #expect(abs(ContrastAudit.RGB(hex: 0xF97316).contrast(against: .white) - 2.80) < 0.005)
++        #expect(abs(ContrastAudit.RGB(hex: 0x767676).contrast(against: .white) - 4.54) < 0.005)
++    }
++
++    @Test("agrees with the colour tokens on every proposed pairing", arguments: Surface.allCases)
++    func agreesWithTokens(surface: Surface) {
++        for role in ForegroundRole.allCases {
++            let text = surface.foreground(role).light, fill = surface.background.light
++            let audit = ContrastAudit.RGB(red: text.red, green: text.green, blue: text.blue)
++                .contrast(against: ContrastAudit.RGB(red: fill.red, green: fill.green, blue: fill.blue))
++            #expect(abs(audit - text.contrast(against: fill)) < 0.0001)
++        }
++    }
++
++    @Test("reads palette classes, white, black and hex classes; ignores sizes and alignment")
++    func classColours() {
++        #expect(ContrastAudit.color(ofClass: "text-gray-700", property: "text") == .init(hex: 0x374151))
++        #expect(ContrastAudit.color(ofClass: "bg-white", property: "bg") == .white)
++        #expect(ContrastAudit.color(ofClass: "text-[#D0A8FF]", property: "text") == .init(hex: 0xD0A8FF))
++        #expect(ContrastAudit.color(ofClass: "bg-[#fff]", property: "bg") == .white)
++        for other in ["text-sm", "text-center", "text-2xl", "bg-cover", "text-white/50", "text-[14px]", "bg-gray-700"] {
++            #expect(ContrastAudit.color(ofClass: other, property: "text") == nil, "\(other)")
++        }
++    }
++
++    @Test("the eight pairs that fail on the live site are each reported", arguments: [
++        ("<p class=\"text-slate-400\">x</p>", "text-slate-400 on (page)", 2.56),
++        ("<div class=\"bg-gray-50\"><p class=\"text-orange-500\">x</p></div>", "text-orange-500 on bg-gray-50", 2.68),
++        ("<a class=\"bg-orange-500 text-white\">x</a>", "text-white on bg-orange-500", 2.80),
++        ("<a class=\"text-orange-500\">x</a>", "text-orange-500 on (page)", 2.80),
++        ("<div class=\"bg-gray-50\"><a class=\"text-orange-600\">x</a></div>", "text-orange-600 on bg-gray-50", 3.41),
++        ("<div class=\"bg-[#1c1e28]\"><span class=\"text-gray-500\">x</span></div>", "text-gray-500 on bg-[#1c1e28]", 3.43),
++        ("<div class=\"bg-white\"><p class=\"text-orange-600\">x</p></div>", "text-orange-600 on bg-white", 3.56),
++        ("<div class=\"bg-[#1c1e28]\"><span class=\"text-[#A167E6]\">x</span></div>", "text-[#A167E6] on bg-[#1c1e28]", 4.42),
++    ] as [(String, String, Double)])
++    func knownFailures(html: String, pair: String, ratio: Double) throws {
++        let findings = try ContrastAudit.findings(inHTML: html)
++        #expect(findings.map { "\($0.text) on \($0.background)" } == [pair])
++        #expect(abs((findings.first?.ratio ?? 0) - ratio) < 0.006)
++        #expect(findings.first?.required == 4.5)
++    }
++
++    @Test("colour is inherited from the nearest ancestor that names one")
++    func inheritance() throws {
++        let html = "<section class=\"bg-gray-900 text-gray-400\"><div><p>fine</p><p class=\"text-gray-700\">bad</p></div></section>"
++        let findings = try ContrastAudit.findings(inHTML: html)
++        #expect(findings.map(\.text) == ["text-gray-700"])
++        #expect(findings.first?.sample == "bad")
++    }
++
++    @Test("large text needs only 3:1; small bold text still needs 4.5:1")
++    func largeText() throws {
++        #expect(try pairs("<h2 class=\"text-2xl text-orange-600\">x</h2>").isEmpty)            // 24px, 3.56
++        #expect(try pairs("<p class=\"text-xl font-bold text-orange-600\">x</p>").isEmpty)     // 20px bold
++        #expect(try pairs("<p class=\"text-xl text-orange-600\">x</p>") == ["text-orange-600 on (page)"])
++        #expect(try pairs("<p class=\"text-base font-bold text-orange-600\">x</p>") == ["text-orange-600 on (page)"])
++        #expect(try pairs("<h2 class=\"text-2xl text-slate-400\">x</h2>") == ["text-slate-400 on (page)"])  // 2.56 fails 3:1 too
++        // The size at the smallest breakpoint decides: 16px here, whatever `md:` says.
++        #expect(try pairs("<p class=\"text-base md:text-4xl text-orange-600\">x</p>") == ["text-orange-600 on (page)"])
++    }
++
++    @Test("a gradient is judged against both of its stops")
++    func gradient() throws {
++        let ok = "<div class=\"bg-gradient-to-tr from-gray-900 to-gray-700\"><span class=\"text-white\">x</span></div>"
++        #expect(try pairs(ok).isEmpty)
++        let bad = "<div class=\"bg-gradient-to-r from-gray-900 to-gray-300\"><span class=\"text-white\">x</span></div>"
++        #expect(try pairs(bad) == ["text-white on from-gray-900 to-gray-300"])
++    }
++
++    @Test("dark: classes are used only in the dark scheme")
++    func darkScheme() throws {
++        let card = "<div class=\"bg-gray-50 dark:bg-gray-800\"><p>body</p><h3 class=\"text-gray-700 dark:text-white\">t</h3></div>"
++        #expect(try pairs(card, .light).isEmpty)
++        #expect(try pairs(card, .dark) == ["(default) on bg-gray-800"])   // the 1.43:1 this site has in dark mode
++    }
++
++    @Test("text that is never painted is skipped")
++    func invisible() throws {
++        let html = """
++        <p class="sr-only text-white">hidden text</p><div hidden><p class="text-white">x</p></div>
++        <div class="hidden"><p class="text-white">x</p></div><svg><text class="text-white">x</text></svg>
++        <script>var x = "text-white"</script><p class="text-white">   </p>
++        """
++        #expect(try pairs(html).isEmpty)
++        // Hidden on phones but shown from `md` is still content.
++        #expect(try pairs("<ul class=\"hidden md:flex\"><li class=\"text-slate-400\">x</li></ul>") == ["text-slate-400 on (page)"])
++    }
++
++    @Test("a colour it cannot resolve is skipped, not guessed; state variants are ignored")
++    func unknowns() throws {
++        #expect(try pairs("<div class=\"bg-white/10\"><p class=\"text-white\">x</p></div>").isEmpty)
++        #expect(try pairs("<p class=\"text-gray-900 hover:text-slate-400\">x</p>").isEmpty)
++        #expect(try pairs("<div class=\"bg-transparent\"><p class=\"text-white\">x</p></div>") == ["text-white on (page)"])
++    }
++
++    @Test("the same pair is reported once with a count; findings come worst first")
++    func grouping() throws {
++        let html = "<p class=\"text-orange-600\">a</p><p class=\"text-slate-400\">b</p><p class=\"text-orange-600\">c</p>"
++        let findings = try ContrastAudit.findings(inHTML: html)
++        #expect(findings.map(\.text) == ["text-slate-400", "text-orange-600"])
++        #expect(findings.map(\.count) == [1, 2])
++        #expect(findings[1].description.contains("3.56:1") && findings[1].description.contains("1.4.3"))
++    }
++
++    @Test("the page's own colours can be supplied")
++    func pageColours() throws {
++        let html = "<p>x</p><p class=\"text-gray-300\">y</p>"
++        #expect(try pairs(html) == ["text-gray-300 on (page)"])
++        let onDark = try ContrastAudit.findings(inHTML: html, pageBackground: .init(hex: 0x111827), pageText: .white)
++        #expect(onDark.isEmpty)
++    }
++
++    @Test("parts built on the colour tokens pass; a part with a known failure is caught")
++    func parts() throws {
++        let good = try TestUtils.renderHTML(Paragraph("Muted").foreground(.muted, on: .page))
++        #expect(try ContrastAudit.findings(inHTML: good).isEmpty)
++        let features = try TestUtils.renderHTML(FeaturesGrid(features: [ContentItem(title: "T", description: "D", icon: LightningIcon())]))
++        #expect(try pairs(features) == ["text-slate-400 on (page)"])
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

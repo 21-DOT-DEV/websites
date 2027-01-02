@@ -1,0 +1,18 @@
+new-tab links on /packages/:
+    - link "Docs (opens in a new tab)":
+    
+    - link "swift-event Swift package for libevent, a portable event notification library used for building scalab
+    - link "swift-openssl Swift package for OpenSSL, providing cryptographic functions and TLS support as a founda
+    - link "swift-tor Embedded Tor (libtor) with a Swift-concurrency-first API — actor-isolated TorClient with SOC
+    - link "swift-boost Swift package for Boost C++ libraries, providing portable foundational utilities used by h
+    - link "Documentation (opens in a new tab)":
+    - link "Swift Package Index (opens in a new tab)":
+    - link "GitHub (opens in a new tab)":
+    - link "X (Twitter) (opens in a new tab)":
+    - link "Nostr (opens in a new tab)":
+    - link "Built with Slipstream (opens in a new tab)":
+landmarks on /packages/p256k/: ["banner","main","contentinfo","navigation \"Breadcrumb\"","navigation \"Main\""]
+breadcrumb: - navigation "Breadcrumb": | - list: | - listitem: | - link "Home": | - /url: / | - listitem: | - link "Packages": | - /url: /packages/ | - listitem: P256K
+breadcrumb link targets at 320px: 38x28, 62x28 | nav box [0,117,320,44]
+breadcrumb link targets at 1440px: 38x28, 62x28 | nav box [144,109,1152,44]
+new-tab links on 8 pages: 73 | with rel=noopener: 73 | whose accessible name ends with the hint: 65

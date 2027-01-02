@@ -1,0 +1,2254 @@
+From 753876edb48299f83534416480523b4ad5e6b683 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 11:46:20 -0800
+Subject: [PATCH 02/15] proof: CalendarDate, WordmarkIcon, PackageFacts, FAQ
+ markdown, InlineText, ExternalLink, audit mode
+
+---
+ Sources/21-dev/Pages/Packages/P256K.swift     |  70 ++++------
+ .../Pages/Packages/PackagesListingPage.swift  |   2 +-
+ Sources/21-dev/Shared/SiteDefaults.swift      |  12 ++
+ Sources/21-dev/SiteAudit.swift                |  51 +++++++
+ Sources/21-dev/SiteGenerator.swift            |  42 +++---
+ Sources/DesignSystem/Audit/PageAudit.swift    |  10 +-
+ .../DesignSystem/Components/CTAButton.swift   |   2 +-
+ .../Components/ExternalLink.swift             | 100 ++++++++++++++
+ .../Components/NavigationMenu.swift           |   2 +-
+ .../DesignSystem/Components/SiteFooter.swift  |   4 +-
+ .../Components/SocialLinkView.swift           |   3 +-
+ .../DesignSystem/Foundations/InlineText.swift | 127 ++++++++++++++++++
+ .../Icons/BitchatPlaceholderIcon.swift        |  47 -------
+ .../Icons/DamusPlaceholderIcon.swift          |  47 -------
+ .../Icons/GalaxoidLabsPlaceholderIcon.swift   |  63 ---------
+ Sources/DesignSystem/Icons/GeyserLogo.swift   |   3 +-
+ .../GordianSeedToolPlaceholderIcon.swift      |  63 ---------
+ .../Icons/NostrTVPlaceholderIcon.swift        |  47 -------
+ .../Icons/OlasPlaceholderIcon.swift           |  47 -------
+ Sources/DesignSystem/Icons/OpenSatsLogo.swift |   3 +-
+ .../Icons/PrimalPlaceholderIcon.swift         |  47 -------
+ .../Icons/SynonymPlaceholderIcon.swift        |  47 -------
+ Sources/DesignSystem/Icons/WordmarkIcon.swift |  82 +++++++++++
+ .../DesignSystem/Models/BlogMetadata.swift    |  47 +++----
+ .../DesignSystem/Models/CalendarDate.swift    |  72 ++++++++++
+ Sources/DesignSystem/Models/FAQModels.swift   |  42 ++++++
+ .../DesignSystem/Models/PackageFacts.swift    |  82 +++++++++++
+ .../Audit/PageAuditTests.swift                |   3 +-
+ .../Components/ExternalLinkTests.swift        | 121 +++++++++++++++++
+ .../Components/SiteFooterTests.swift          |   4 +-
+ .../Components/SocialLinkViewTests.swift      |   8 +-
+ .../Foundations/InlineTextTests.swift         |  98 ++++++++++++++
+ .../Icons/IconRoleTests.swift                 |  12 +-
+ .../Icons/WordmarkIconTests.swift             |  68 ++++++++++
+ .../Models/CalendarDateTests.swift            |  71 ++++++++++
+ .../Models/FAQMarkdownTests.swift             |  70 ++++++++++
+ .../Models/PackageFactsTests.swift            |  60 +++++++++
+ 37 files changed, 1152 insertions(+), 527 deletions(-)
+ create mode 100644 Sources/21-dev/SiteAudit.swift
+ create mode 100644 Sources/DesignSystem/Components/ExternalLink.swift
+ create mode 100644 Sources/DesignSystem/Foundations/InlineText.swift
+ delete mode 100644 Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
+ delete mode 100644 Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
+ create mode 100644 Sources/DesignSystem/Icons/WordmarkIcon.swift
+ create mode 100644 Sources/DesignSystem/Models/CalendarDate.swift
+ create mode 100644 Sources/DesignSystem/Models/PackageFacts.swift
+ create mode 100644 Tests/DesignSystemTests/Components/ExternalLinkTests.swift
+ create mode 100644 Tests/DesignSystemTests/Foundations/InlineTextTests.swift
+ create mode 100644 Tests/DesignSystemTests/Icons/WordmarkIconTests.swift
+ create mode 100644 Tests/DesignSystemTests/Models/CalendarDateTests.swift
+ create mode 100644 Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
+ create mode 100644 Tests/DesignSystemTests/Models/PackageFactsTests.swift
+
+diff --git a/Sources/21-dev/Pages/Packages/P256K.swift b/Sources/21-dev/Pages/Packages/P256K.swift
+index cd80e13..5cbd2fb 100644
+--- a/Sources/21-dev/Pages/Packages/P256K.swift
++++ b/Sources/21-dev/Pages/Packages/P256K.swift
+@@ -124,17 +124,17 @@ struct P256KPage {
+                 title: "Xcode",
+                 codeSnippet: SiteIdentity.p256kRepoURL,
+                 language: "text",
+-                instructions: "In Xcode, go to File → Add Package Dependencies, paste the URL above, select the Up to Next Minor Version rule from 0.25.1, and add to your target."
++                instructions: "In Xcode, go to File → Add Package Dependencies, paste the URL above, select the Up to Next Minor Version rule from \(SiteDefaults.p256k.version), and add to your target."
+             ),
+             InstallationOption(
+                 title: "Swift Package Manager",
+-                codeSnippet: ".package(url: \"\(SiteIdentity.p256kRepoURL)\", .upToNextMinor(from: \"0.25.1\"))",
++                codeSnippet: SiteDefaults.p256k.swiftPackageLine,
+                 language: "swift",
+                 instructions: "Add this line to your Package.swift dependencies array, then run `swift build` to integrate P256K into your project."
+             ),
+             InstallationOption(
+                 title: "CocoaPods",
+-                codeSnippet: "pod 'swift-secp256k1', '~> 0.25.1'",
++                codeSnippet: SiteDefaults.p256k.podLine,
+                 language: "ruby",
+                 instructions: "Add this line to your Podfile, then run `pod install` to integrate P256K into your Xcode workspace. The prebuilt XCFramework requires a Swift 6.3+ toolchain (Xcode 27); SPM source builds still work on Swift 6.1."
+             )
+@@ -181,43 +181,43 @@ struct P256KPage {
+             ContentItem(
+                 title: "Bitchat",
+                 description: "Bitcoin-powered messaging app",
+-                icon: BitchatPlaceholderIcon(),
++                icon: WordmarkIcon("Bitchat"),
+                 link: "https://bitchat.free/"
+             ),
+             ContentItem(
+                 title: "Damus",
+                 description: "Decentralized social network powered by Nostr protocol",
+-                icon: DamusPlaceholderIcon(),
++                icon: WordmarkIcon("Damus"),
+                 link: "https://damus.io"
+             ),
+             ContentItem(
+                 title: "Galaxoid Labs",
+                 description: "Bitcoin and Lightning development",
+-                icon: GalaxoidLabsPlaceholderIcon(),
++                icon: WordmarkIcon(lines: ["Galaxoid", "Labs"]),
+                 link: "https://galaxoidlabs.com"
+             ),
+             ContentItem(
+                 title: "Gordian Seed Tool",
+                 description: "Cryptographic seed phrase management tool",
+-                icon: GordianSeedToolPlaceholderIcon(),
++                icon: WordmarkIcon(lines: ["Gordian", "Seed Tool"]),
+                 link: "https://apps.apple.com/us/app/gordian-seed-tool/id1545088229"
+             ),
+             ContentItem(
+                 title: "Olas",
+                 description: "Decentralized autonomous services",
+-                icon: OlasPlaceholderIcon(),
++                icon: WordmarkIcon("Olas"),
+                 link: "https://olas.app/"
+             ),
+             ContentItem(
+                 title: "Primal",
+                 description: "Nostr client with modern interface",
+-                icon: PrimalPlaceholderIcon(),
++                icon: WordmarkIcon("Primal"),
+                 link: "https://primal.net"
+             ),
+             ContentItem(
+                 title: "Synonym",
+                 description: "Bitcoin Lightning infrastructure",
+-                icon: SynonymPlaceholderIcon(),
++                icon: WordmarkIcon("Synonym"),
+                 link: "https://synonym.to"
+             )
+         ])
+@@ -230,12 +230,10 @@ struct P256KPage {
+             Text("P256K is a Swift library for working with the secp256k1 elliptic curve, commonly used in Bitcoin and related ecosystems. It provides idiomatic, type-safe Swift APIs built on top of the widely used libsecp256k1 library.")
+         },
+         FAQItem(question: "How do I install P256K with Swift Package Manager?") {
+-            Div {
+-                Span("Add P256K to your project using Swift Package Manager. See the ")
+-                Link("Install via SPM", destination: URL(string: "#installation")!)
+-                    .textColor(.palette(.orange, darkness: 500))
+-                Span(" section above for step-by-step instructions.")
+-            }
++            InlineText(
++                "Add P256K to your project using Swift Package Manager. See the [Install via SPM](#installation) section above for step-by-step instructions.",
++                linkColor: .palette(.orange, darkness: 500)
++            )
+         },
+         FAQItem(question: "What makes P256K different from other secp256k1 libraries?", includeInJSONLD: true) {
+             Text("P256K is designed specifically for Swift developers. It focuses on modern Swift language features, type safety, comprehensive test coverage, and seamless integration with Swift Package Manager. The API follows Swift conventions rather than exposing low-level C interfaces directly.")
+@@ -247,7 +245,7 @@ struct P256KPage {
+             Text("The underlying libsecp256k1 has been heavily reviewed and tested in the Bitcoin ecosystem over many years. P256K (the Swift wrapper) has not yet undergone a dedicated third-party security audit.")
+         },
+         FAQItem(question: "What Swift versions and platforms are supported?", includeInJSONLD: true) {
+-            Text("P256K supports Swift 6.1 and newer and is tested on iOS, macOS, watchOS, tvOS, and Linux. It works with UIKit, SwiftUI, and server-side Swift environments.")
++            Text("P256K supports Swift \(SiteDefaults.p256k.minimumSwift) and newer and is tested on \(SiteDefaults.p256k.platformList). It works with UIKit, SwiftUI, and server-side Swift environments.")
+         },
+         FAQItem(question: "What cryptographic operations does P256K support?", includeInJSONLD: true) {
+             Text("P256K supports common secp256k1 operations including ECDSA signing and verification, Schnorr signatures, public key recovery, key agreement, key tweaking, and MuSig-related primitives commonly used in Bitcoin-adjacent protocols.")
+@@ -259,26 +257,16 @@ struct P256KPage {
+             Text("P256K is pre-1.0.0, so APIs may change between minor releases. For production use, pin with .upToNextMinor in Swift Package Manager to receive patch fixes while opting into each minor deliberately — or pin an exact version for maximum stability.")
+         },
+         FAQItem(question: "What happened to the ZKP module?", includeInJSONLD: true) {
+-            Div {
+-                Span("The ZKP module was removed from swift-secp256k1 in 0.24.0 and no longer ships with the package — its documentation remains online, frozen at the 0.23.2 release. See the ")
+-                Link("Migrating to P256K", destination: URL(string: "https://docs.21.dev/documentation/p256k/migratingtop256k/")!)
+-                    .textColor(.palette(.orange, darkness: 500))
+-                Span(" guide for how to move to current APIs.")
+-            }
++            InlineText(
++                "The ZKP module was removed from swift-secp256k1 in 0.24.0 and no longer ships with the package — its documentation remains online, frozen at the 0.23.2 release. See the [Migrating to P256K](https://docs.21.dev/documentation/p256k/migratingtop256k/) guide for how to move to current APIs.",
++                linkColor: .palette(.orange, darkness: 500)
++            )
+         },
+         FAQItem(question: "Where can I find documentation and examples?") {
+-            Div {
+-                Span("To get started, ")
+-                Link("Install via SPM", destination: URL(string: "#installation")!)
+-                    .textColor(.palette(.orange, darkness: 500))
+-                Span(". Comprehensive documentation, tutorials, and API references are available on the official ")
+-                Link("documentation site", destination: URL(string: SiteIdentity.p256kDocsURL)!)
+-                    .textColor(.palette(.orange, darkness: 500))
+-                Span(". Example projects and additional usage patterns can be found in the ")
+-                Link("GitHub repository", destination: URL(string: SiteIdentity.p256kRepoURL)!)
+-                    .textColor(.palette(.orange, darkness: 500))
+-                Span(".")
+-            }
++            InlineText(
++                "To get started, [Install via SPM](#installation). Comprehensive documentation, tutorials, and API references are available on the official [documentation site](\(SiteIdentity.p256kDocsURL)). Example projects and additional usage patterns can be found in the [GitHub repository](\(SiteIdentity.p256kRepoURL)).",
++                linkColor: .palette(.orange, darkness: 500)
++            )
+         }
+     ]
+     
+@@ -295,11 +283,11 @@ struct P256KPage {
+         mainEntityOfPage: WebPageSchema(id: "\(SiteIdentity.url)packages/p256k/"),
+         codeRepository: SiteIdentity.p256kRepoURL,
+         programmingLanguage: ComputerLanguageSchema(name: "Swift"),
+-        license: "https://opensource.org/licenses/MIT",
++        license: SiteDefaults.p256k.licenseURL,
+         author: SchemaReference(id: SiteIdentity.schemaID),
+         publisher: SchemaReference(id: SiteIdentity.schemaID),
+         creator: SchemaReference(id: SiteIdentity.schemaID),
+-        runtimePlatform: ["iOS", "macOS", "watchOS", "tvOS", "Linux"],
++        runtimePlatform: SiteDefaults.p256k.platforms,
+         sameAs: [
+             SiteIdentity.p256kRepoURL,
+             SiteIdentity.p256kDocsURL,
+@@ -360,10 +348,10 @@ struct P256KPage {
+                 badge: "Integration",
+                 title: "Streamline your development: utilize the efficiency of libsecp256k1 for Swift",
+                 description: {
+-                    Span("We've wrapped ")
+-                    Link("libsecp256k1", destination: URL(string: "https://github.com/bitcoin-core/secp256k1")!)
+-                        .textColor(.palette(.orange, darkness: 500))
+-                    Span(" into a package and made it super simple to include into your Xcode project. And it works with Swift Packages too!")
++                    InlineText(
++                        "We've wrapped [libsecp256k1](https://github.com/bitcoin-core/secp256k1) into a package and made it super simple to include into your Xcode project. And it works with Swift Packages too!",
++                        linkColor: .palette(.orange, darkness: 500)
++                    )
+                 }
+             ) {
+                 FeaturesGrid(features: [
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index 2a4ded7..59ae22a 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -164,7 +164,7 @@ struct PackagesListingPage {
+     
+     @ViewBuilder
+     private static func packageCard(name: String, description: String, href: String, isExternal: Bool) -> some View {
+-        Link(URL(string: href), openInNewTab: isExternal) {
++        ExternalLink(URL(string: href), newTab: isExternal) {
+             Div {
+                 VStack(spacing: 12) {
+                     H2 {
+diff --git a/Sources/21-dev/Shared/SiteDefaults.swift b/Sources/21-dev/Shared/SiteDefaults.swift
+index 7b37574..f575f02 100644
+--- a/Sources/21-dev/Shared/SiteDefaults.swift
++++ b/Sources/21-dev/Shared/SiteDefaults.swift
+@@ -47,6 +47,18 @@ public struct SiteDefaults {
+         )
+     }
+     
++    /// The P256K package's version, platforms and licence, stated once for the whole site.
++    static let p256k = PackageFacts(
++        name: "P256K",
++        packageName: "swift-secp256k1",
++        repositoryURL: SiteIdentity.p256kRepoURL,
++        version: "0.25.1",
++        minimumSwift: "6.1",
++        platforms: ["iOS", "macOS", "watchOS", "tvOS", "Linux"],
++        licenseName: "MIT",
++        licenseURL: "https://opensource.org/licenses/MIT"
++    )
++
+     /// Default site header with logo and navigation links
+     public static func header(currentPath: String? = nil) -> SiteHeader {
+         SiteHeader(
+diff --git a/Sources/21-dev/SiteAudit.swift b/Sources/21-dev/SiteAudit.swift
+new file mode 100644
+index 0000000..8d0e51e
+--- /dev/null
++++ b/Sources/21-dev/SiteAudit.swift
+@@ -0,0 +1,51 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++
++/// Audits a folder of generated pages: `swift run 21-dev audit Websites/21-dev`.
++///
++/// The generator audits pages as it writes them, but it runs before Tailwind compiles
++/// the stylesheet. Checks that need the finished CSS run here, after that step.
++enum SiteAudit {
++    /// Every `.html` file under `directory`, as (path relative to it, contents), in path order.
++    static func pages(in directory: URL) throws -> [(path: String, html: String)] {
++        let root = directory.standardizedFileURL.path
++        guard let walker = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil) else { return [] }
++        var pages: [(String, String)] = []
++        for case let file as URL in walker where file.pathExtension == "html" {
++            let relative = String(file.standardizedFileURL.path.dropFirst(root.count + 1))
++            pages.append((relative, try String(contentsOf: file, encoding: .utf8)))
++        }
++        return pages.sorted { $0.0 < $1.0 }
++    }
++
++    /// Runs every audit and prints a count per rule. Returns the number of findings.
++    static func run(directory: URL, verbose: Bool) throws -> Int {
++        let pages = try pages(in: directory)
++        var total = 0
++
++        var perRule: [PageAudit.Rule: (findings: Int, pages: Int)] = [:]
++        for (path, html) in pages {
++            let findings = try PageAudit.findings(inHTML: html)
++            for rule in Set(findings.map(\.rule)) {
++                let count = findings.filter { $0.rule == rule }.count
++                perRule[rule, default: (0, 0)].findings += count
++                perRule[rule, default: (0, 0)].pages += 1
++            }
++            if verbose { findings.forEach { print("  \(path): \($0)") } }
++            total += findings.count
++        }
++        print("PageAudit: \(total) finding(s) on \(pages.count) pages")
++        for rule in PageAudit.Rule.allCases {
++            let row = perRule[rule] ?? (0, 0)
++            print("  \(rule.rawValue): \(row.findings) on \(row.pages) page(s)")
++        }
++        return total
++    }
++}
+diff --git a/Sources/21-dev/SiteGenerator.swift b/Sources/21-dev/SiteGenerator.swift
+index 324d707..f897332 100644
+--- a/Sources/21-dev/SiteGenerator.swift
++++ b/Sources/21-dev/SiteGenerator.swift
+@@ -181,7 +181,11 @@ struct SiteGenerator {
+         
+         """
+         
+-        // P256K package page
++        // P256K package page. The FAQ text is the page's own list, not a retyped copy:
++        // the same items feed the accordion, the search-engine data and this file.
++        let faqMarkdown = P256KPage.faqItems
++            .filter(\.includeInJSONLD)
++            .markdown(pageURL: "\(SiteIdentity.url)packages/p256k/")
+         out += """
+         <doc title="P256K Package" desc="Detailed package page with features, FAQ, and getting started" url="\(SiteIdentity.url)packages/p256k/">
+         # P256K: Swift secp256k1 (ECDSA + Schnorr)
+@@ -192,34 +196,12 @@ struct SiteGenerator {
+         
+         Swift Package Manager (recommended):
+         ```swift
+-        .package(url: "https://github.com/21-DOT-DEV/swift-secp256k1", .upToNextMinor(from: "0.25.1"))
++        \(SiteDefaults.p256k.swiftPackageLine)
+         ```
+         
+         ## FAQ
+         
+-        **What is P256K?**
+-        P256K is a Swift library for working with the secp256k1 elliptic curve, commonly used in Bitcoin and related ecosystems. It provides idiomatic, type-safe Swift APIs built on top of the widely used libsecp256k1 library.
+-        
+-        **What makes P256K different from other secp256k1 libraries?**
+-        P256K is designed specifically for Swift developers. It focuses on modern Swift language features, type safety, comprehensive test coverage, and seamless integration with Swift Package Manager. The API follows Swift conventions rather than exposing low-level C interfaces directly.
+-        
+-        **Is P256K safe for production use?**
+-        P256K is built on libsecp256k1, a widely used cryptographic library in the Bitcoin ecosystem. The Swift wrapper is actively maintained and extensively tested. As with all cryptographic software, review the code for your threat model and pin versions for production deployments.
+-        
+-        **What Swift versions and platforms are supported?**
+-        P256K supports Swift 6.1 and newer and is tested on iOS, macOS, watchOS, tvOS, and Linux. It works with UIKit, SwiftUI, and server-side Swift environments.
+-        
+-        **What cryptographic operations does P256K support?**
+-        P256K supports common secp256k1 operations including ECDSA signing and verification, Schnorr signatures, public key recovery, key agreement, key tweaking, and MuSig-related primitives commonly used in Bitcoin-adjacent protocols.
+-        
+-        **Is P256K suitable for Bitcoin, Lightning, Nostr, Ecash, or Liquid applications?**
+-        Yes. P256K is suitable anywhere you need secp256k1 cryptography in Swift, including Bitcoin apps and related ecosystems like Lightning, Nostr, Ecash, and Liquid.
+-        
+-        **Is the API stable?**
+-        P256K is pre-1.0.0, so APIs may change between minor releases. For production use, pin with .upToNextMinor in Swift Package Manager to receive patch fixes while opting into each minor deliberately — or pin an exact version for maximum stability.
+-        
+-        **What happened to the ZKP module?**
+-        The ZKP module was removed from swift-secp256k1 in 0.24.0 and no longer ships with the package — its documentation remains online, frozen at the 0.23.2 release. See https://docs.21.dev/documentation/p256k/migratingtop256k/ for how to move to current APIs.
++        \(faqMarkdown)
+         </doc>
+         
+         """
+@@ -252,6 +234,16 @@ struct SiteGenerator {
+         
+         let resourcesURL = projectURL.appending(path: "../Resources/21-dev")
+         let outputURL = projectURL.appending(path: "../Websites/21-dev")
++
++        // `swift run 21-dev audit [folder] [--verbose]` checks pages that are already built,
++        // including the checks that need the compiled stylesheet. It writes nothing.
++        let arguments = Array(CommandLine.arguments.dropFirst())
++        if arguments.first == "audit" {
++            let folder = arguments.dropFirst().first { !$0.hasPrefix("--") }
++            let directory = folder.map { URL(fileURLWithPath: $0) } ?? outputURL
++            let findings = try SiteAudit.run(directory: directory, verbose: arguments.contains("--verbose"))
++            exit(findings == 0 ? 0 : 1)
++        }
+         
+         // Build page collections
+         let posts = BlogService.loadAllPosts()
+diff --git a/Sources/DesignSystem/Audit/PageAudit.swift b/Sources/DesignSystem/Audit/PageAudit.swift
+index 469a79f..0c3a74b 100644
+--- a/Sources/DesignSystem/Audit/PageAudit.swift
++++ b/Sources/DesignSystem/Audit/PageAudit.swift
+@@ -15,7 +15,7 @@ public enum PageAudit {
+     /// One rule the audit can apply. `criterion` names the WCAG 2.2 success criterion it serves.
+     public enum Rule: String, Sendable, CaseIterable {
+         case oneMainLandmark, oneH1, headingOrder, linkName, buttonName, imageAlt
+-        case iconSemantics, altOnNonImage, inlineEventHandler, uniqueIDs
++        case iconSemantics, altOnNonImage, inlineEventHandler, uniqueIDs, newTabRel
+ 
+         /// What the rule protects. Three rules are common practice rather than WCAG failures.
+         public var criterion: String {
+@@ -27,6 +27,7 @@ public enum PageAudit {
+             case .imageAlt, .iconSemantics: "WCAG 2.2 1.1.1 Non-text Content (A)"
+             case .uniqueIDs: "valid HTML; duplicate or empty ids break label and ARIA references"
+             case .inlineEventHandler: "not WCAG: blocked by a Content-Security-Policy without 'unsafe-inline'"
++            case .newTabRel: "not WCAG: without rel=noopener an opened page can reach back through window.opener in older browsers"
+             }
+         }
+     }
+@@ -91,6 +92,13 @@ public enum PageAudit {
+         }
+         var seen: [String: Int] = [:]
+         for element in try document.select("[id]").array() { seen[try element.attr("id"), default: 0] += 1 }
++        for link in try document.select("a[target=_blank], area[target=_blank], form[target=_blank]").array() {
++            let rel = Set(try link.attr("rel").lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
++            if rel.isDisjoint(with: ["noopener", "noreferrer"]) {
++                add(.newTabRel, "<\(link.tagName())> to \(try link.attr("href")) opens a new tab without rel=\"noopener\"")
++            }
++        }
++
+         for (id, count) in seen.sorted(by: { $0.key < $1.key }) where id.isEmpty || count > 1 {
+             add(.uniqueIDs, id.isEmpty ? "\(count) empty id attributes" : "id \"\(id)\" is used \(count) times")
+         }
+diff --git a/Sources/DesignSystem/Components/CTAButton.swift b/Sources/DesignSystem/Components/CTAButton.swift
+index 9d19025..acd68d6 100644
+--- a/Sources/DesignSystem/Components/CTAButton.swift
++++ b/Sources/DesignSystem/Components/CTAButton.swift
+@@ -53,7 +53,7 @@ public struct CTAButtonView: View {
+     }
+     
+     public var body: some View {
+-        Link(button.text, destination: URL(string: button.href), openInNewTab: button.isExternal)
++        ExternalLink(button.text, destination: URL(string: button.href), newTab: button.isExternal)
+             .padding(.horizontal, 32) // px-8
+             .padding(.vertical, 12)   // py-3
+             .fontWeight(.semibold)
+diff --git a/Sources/DesignSystem/Components/ExternalLink.swift b/Sources/DesignSystem/Components/ExternalLink.swift
+new file mode 100644
+index 0000000..2447018
+--- /dev/null
++++ b/Sources/DesignSystem/Components/ExternalLink.swift
+@@ -0,0 +1,100 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import Slipstream
++
++/// The fixed strings ``ExternalLink`` writes.
++public enum NewTab {
++    /// Appended to a new-tab link's accessible name, so the change of context is announced before it happens.
++    public static let hint = "(opens in a new tab)"
++    /// Stops the opened page reaching back to this one through `window.opener`.
++    public static let rel = "noopener"
++}
++
++/// A link that opens a new tab, done properly.
++///
++/// Slipstream's `Link(openInNewTab: true)` writes `target="_blank"` and nothing else.
++/// This writes `rel="noopener"` as well and tells screen reader users what will happen:
++///
++/// ```swift
++/// ExternalLink("Docs", destination: URL(string: "https://docs.21.dev/"))
++/// // <a href="https://docs.21.dev/" target="_blank" rel="noopener">Docs<span class="sr-only"> (opens in a new tab)</span></a>
++/// ```
++///
++/// Models in this library carry an `isExternal` flag; pass it as `newTab` and one call
++/// covers both cases. With `newTab: false` the result is an ordinary link.
++public struct ExternalLink<Content: View>: View {
++    private let destination: URL?
++    private let newTab: Bool
++    private let name: String?
++    private let hint: String?
++    private let content: @Sendable () -> Content
++
++    /// Creates a link around any content.
++    /// - Parameters:
++    ///   - destination: Where the link goes
++    ///   - newTab: Whether it opens a new tab (default true)
++    ///   - name: An accessible name, for a link whose content is only an icon. Written as
++    ///     `aria-label`, with the hint appended when the link opens a new tab
++    ///   - hint: Words appended to the accessible name of a new-tab link; `nil` to leave it out
++    ///   - content: What the link shows
++    public init(
++        _ destination: URL?,
++        newTab: Bool = true,
++        name: String? = nil,
++        hint: String? = NewTab.hint,
++        @ViewBuilder content: @escaping @Sendable () -> Content
++    ) {
++        self.destination = destination
++        self.newTab = newTab
++        self.name = name
++        self.hint = hint
++        self.content = content
++    }
++
++    /// Creates a text link.
++    /// - Parameters:
++    ///   - text: The visible text
++    ///   - destination: Where the link goes
++    ///   - newTab: Whether it opens a new tab (default true)
++    ///   - hint: Words appended to the accessible name of a new-tab link; `nil` to leave it out
++    public init(
++        _ text: String,
++        destination: URL?,
++        newTab: Bool = true,
++        hint: String? = NewTab.hint
++    ) where Content == DOMString {
++        self.init(destination, newTab: newTab, name: nil, hint: hint) { DOMString(text) }
++    }
++
++    /// The accessible name to write as `aria-label`, if the caller supplied one.
++    private var label: String? {
++        guard let name else { return nil }
++        guard newTab, let hint else { return name }
++        return "\(name) \(hint)"
++    }
++
++    private var attributes: [String: String] {
++        var attributes: [String: String] = [:]
++        if newTab { attributes["rel"] = NewTab.rel }
++        if let label { attributes["aria-label"] = label }
++        return attributes
++    }
++
++    public var body: some View {
++        let content = self.content
++        let hiddenHint = newTab && name == nil ? hint : nil
++        return Link(destination, openInNewTab: newTab) {
++            content()
++            if let hiddenHint {
++                Span(" \(hiddenHint)").visuallyHidden()
++            }
++        }
++        .modifier(AttributeModifier(attributes))
++    }
++}
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+index 5d22e15..508ffe9 100644
+--- a/Sources/DesignSystem/Components/NavigationMenu.swift
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -80,7 +80,7 @@ public struct NavigationMenu: View, StyleModifier {
+ 
+     private func item(_ link: NavigationLink, inPanel: Bool) -> some View {
+         ListItem {
+-            Link(link.title, destination: URL(string: link.href), openInNewTab: link.isExternal)
++            ExternalLink(link.title, destination: URL(string: link.href), newTab: link.isExternal)
+                 .display(.block)
+                 .padding(.horizontal, inPanel ? 8 : 12)
+                 .padding(.vertical, inPanel ? 12 : 8)
+diff --git a/Sources/DesignSystem/Components/SiteFooter.swift b/Sources/DesignSystem/Components/SiteFooter.swift
+index c3b9867..ee0a8aa 100644
+--- a/Sources/DesignSystem/Components/SiteFooter.swift
++++ b/Sources/DesignSystem/Components/SiteFooter.swift
+@@ -127,7 +127,7 @@ public struct SiteFooter: View, StyleModifier {
+                         
+                         // Use ForEach for type-safe resource link rendering
+                         ForEach(resourceLinks, id: \.href) { (link: FooterLink) in
+-                            Link(link.text, destination: URL(string: link.href), openInNewTab: link.isExternal)
++                            ExternalLink(link.text, destination: URL(string: link.href), newTab: link.isExternal)
+                                 .textColor(.palette(.gray, darkness: 400))
+                                 .display(.block)
+                                 .margin(.bottom, 8)
+@@ -185,7 +185,7 @@ public struct SiteFooter: View, StyleModifier {
+                         .textColor(.palette(.gray, darkness: 400))
+                     
+                     if let logo = builtWithLogo {
+-                        Link(URL(string: logo.linkURL), openInNewTab: true) {
++                        ExternalLink(URL(string: logo.linkURL)) {
+                             Image(URL(string: logo.imagePath))
+                                 .accessibilityLabel(logo.altText)
+                                 .modifier(AttributeModifier("width", value: "\(logo.width)"))
+diff --git a/Sources/DesignSystem/Components/SocialLinkView.swift b/Sources/DesignSystem/Components/SocialLinkView.swift
+index 94548b3..2d81b3f 100644
+--- a/Sources/DesignSystem/Components/SocialLinkView.swift
++++ b/Sources/DesignSystem/Components/SocialLinkView.swift
+@@ -18,11 +18,10 @@ public struct SocialLinkView: View {
+     }
+     
+     public var body: some View {
+-        Link(URL(string: socialLink.url), openInNewTab: true) {
++        ExternalLink(URL(string: socialLink.url), name: socialLink.ariaLabel) {
+             linkContent
+         }
+         .modifier(ClassModifier(add: commonStyling))
+-        .ariaLabel(socialLink.ariaLabel)
+     }
+     
+     @ViewBuilder
+diff --git a/Sources/DesignSystem/Foundations/InlineText.swift b/Sources/DesignSystem/Foundations/InlineText.swift
+new file mode 100644
+index 0000000..859a3a8
+--- /dev/null
++++ b/Sources/DesignSystem/Foundations/InlineText.swift
+@@ -0,0 +1,127 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Foundation
++import Slipstream
++
++/// A sentence that contains links, written as one string.
++///
++/// ```swift
++/// InlineText("See the [install steps](#installation) or the [guide](https://docs.21.dev/).")
++/// ```
++///
++/// Building such a sentence from separate `Span` and `Link` views has two faults.
++/// The renderer puts each on its own line, and a browser shows a line break between
++/// inline elements as a space, so "guide" followed by "." reads "guide ." on the page.
++/// And each call site has to remember to underline the link. This type renders the
++/// sentence inside one `<span>`, where no space can be inserted, and always underlines.
++///
++/// Only `[text](address)` is understood. A backslash before `[` writes a literal bracket.
++public struct InlineText: View {
++    /// One piece of the sentence.
++    public enum Part: Sendable, Equatable {
++        /// Plain text.
++        case text(String)
++        /// A link with its visible text and its destination.
++        case link(text: String, destination: String)
++    }
++
++    /// The sentence, in order.
++    public let parts: [Part]
++    private let linkColor: Slipstream.Color?
++
++    /// Creates a sentence from a string with `[text](address)` links.
++    /// - Parameters:
++    ///   - markdown: The sentence
++    ///   - linkColor: Colour for the links; `nil` (the default) keeps the colour of the surrounding
++    ///     text, which always meets the contrast the text itself meets. The underline marks the link.
++    public init(_ markdown: String, linkColor: Slipstream.Color? = nil) {
++        self.init(parts: Self.parse(markdown), linkColor: linkColor)
++    }
++
++    /// Creates a sentence from parts that are already separated.
++    public init(parts: [Part], linkColor: Slipstream.Color? = nil) {
++        self.parts = parts
++        self.linkColor = linkColor
++    }
++
++    /// The sentence with links reduced to their text.
++    public var plainText: String {
++        parts.map { part in
++            switch part {
++            case .text(let text): text
++            case .link(let text, _): text
++            }
++        }.joined()
++    }
++
++    public var body: some View {
++        Span {
++            ForEach(parts.indices, id: \.self) { index in
++                switch parts[index] {
++                case .text(let text):
++                    DOMString(text)
++                case .link(let text, let destination):
++                    if let url = URL(string: destination), !destination.isEmpty {
++                        link(text, url)
++                    } else {
++                        DOMString(text)
++                    }
++                }
++            }
++        }
++    }
++
++    @ViewBuilder
++    private func link(_ text: String, _ url: URL) -> some View {
++        if let linkColor {
++            Link(text, destination: url).textDecoration(.underline).textColor(linkColor).focusRing()
++        } else {
++            Link(text, destination: url).textDecoration(.underline).focusRing()
++        }
++    }
++
++    /// Splits a string into text and `[text](address)` links.
++    ///
++    /// Anything that is not a complete link stays text: an unclosed bracket, a bracket with
++    /// no parenthesis after it, an empty link text. `\[` is a literal `[`.
++    public static func parse(_ markdown: String) -> [Part] {
++        var parts: [Part] = []
++        var text = ""
++        let characters = Array(markdown)
++        var index = 0
++        func flush() {
++            if !text.isEmpty { parts.append(.text(text)); text = "" }
++        }
++        while index < characters.count {
++            let character = characters[index]
++            if character == "\\", index + 1 < characters.count, characters[index + 1] == "[" {
++                text.append("[")
++                index += 2
++                continue
++            }
++            if character == "[",
++               let close = characters[index...].firstIndex(of: "]"),
++               close + 1 < characters.count, characters[close + 1] == "(",
++               let end = characters[(close + 1)...].firstIndex(of: ")"),
++               close > index + 1, end > close + 2,
++               !characters[(index + 1)..<close].contains("[") {
++                flush()
++                parts.append(.link(
++                    text: String(characters[(index + 1)..<close]),
++                    destination: String(characters[(close + 2)..<end])
++                ))
++                index = end + 1
++                continue
++            }
++            text.append(character)
++            index += 1
++        }
++        flush()
++        return parts
++    }
++}
+diff --git a/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift b/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
+deleted file mode 100644
+index cc02ef5..0000000
+--- a/Sources/DesignSystem/Icons/BitchatPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Bitchat placeholder icon component with text styling
+-public struct BitchatPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("Bitchat", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#333333"))
+-
+-                SVGText("Bitchat", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#f8f8f8"))
+-                    .stroke(.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift b/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
+deleted file mode 100644
+index 252ee1b..0000000
+--- a/Sources/DesignSystem/Icons/DamusPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Damus placeholder icon component with text styling
+-public struct DamusPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("Damus", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#333333"))
+-
+-                SVGText("Damus", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#f8f8f8"))
+-                    .stroke(SVGColor.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift b/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
+deleted file mode 100644
+index 13aec2e..0000000
+--- a/Sources/DesignSystem/Icons/GalaxoidLabsPlaceholderIcon.swift
++++ /dev/null
+@@ -1,63 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Galaxoid Labs placeholder icon component with text styling
+-public struct GalaxoidLabsPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect - multiline for longer text
+-                // Shadow text
+-                SVGText("Galaxoid", at: Point(x: 129, y: 115))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#333333"))
+-                SVGText("Labs", at: Point(x: 129, y: 175))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#333333"))
+-
+-                // Main text
+-                SVGText("Galaxoid", at: Point(x: 128, y: 114))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#f8f8f8"))
+-                    .stroke(SVGColor.hex("#666666"))
+-                    .strokeWidth("0.5")
+-                SVGText("Labs", at: Point(x: 128, y: 174))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#f8f8f8"))
+-                    .stroke(SVGColor.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/GeyserLogo.swift b/Sources/DesignSystem/Icons/GeyserLogo.swift
+index 518fe7e..fb42640 100644
+--- a/Sources/DesignSystem/Icons/GeyserLogo.swift
++++ b/Sources/DesignSystem/Icons/GeyserLogo.swift
+@@ -28,7 +28,7 @@ public struct GeyserLogo: View {
+     }
+     
+     public var body: some View {
+-        Link(URL(string: href), openInNewTab: true) {
++        ExternalLink(URL(string: href), name: "Geyser") {
+             SVG(viewBox: "0 0 1148 365") {
+                 // Geyser icon path
+                 SVGPath("M346.396 125.679C346.193 124.459 345.986 123.24 345.755 122.028C345.017 118.123 345.017 118.123 345.017 118.123C343.98 113.895 339.304 110.436 334.628 110.435L221.265 110.425C216.587 110.424 211.581 114.065 210.14 118.514L186.054 192.873C185.343 195.069 184.408 197.774 185.441 199.236C186.502 200.735 189.57 200.963 191.939 200.963H238.093C238.093 200.963 240.249 200.945 240.536 202.442C240.843 204.031 239.19 205.743 239.19 205.743L157.833 291.25C154.987 294.242 150.017 299.46 146.792 302.845L125.923 324.742C125.923 324.742 125.497 325.221 124.999 325.68C124.712 325.946 124.436 326.178 124.173 326.383C121.278 328.632 119.909 327.374 121.11 323.26L131.729 286.87C133.04 282.381 135.182 275.033 136.493 270.544L142.575 249.702C143.595 246.206 144.753 242.242 145.481 239.743C145.688 239.033 146.17 236.844 145.442 235.737C144.751 234.686 143.587 234.487 142.28 234.487C140.864 234.487 139.196 234.487 137.442 234.487H93.4839C88.8059 234.487 87.2359 232.119 89.9939 229.225C92.7519 226.331 97.6479 221.193 100.875 217.807L135.051 181.949C138.278 178.563 143.246 173.345 146.094 170.352C148.942 167.359 153.91 162.139 157.133 158.75L162.904 152.684C166.129 149.295 171.404 143.75 174.627 140.362L186.471 127.916C189.694 124.527 194.758 119.205 197.721 116.089C200.686 112.974 203.889 109.608 204.838 108.609C205.787 107.611 209.201 104.022 212.426 100.633L278.317 31.3812C281.542 27.9922 280.911 23.2282 276.919 20.7932C276.919 20.7932 267.599 15.1122 258.755 11.4192C235.769 1.81919 210.816 -1.59681 185.61 0.678194C178.503 1.32019 171.393 2.41119 164.321 3.94219C145.237 8.07619 126.546 15.3542 108.954 25.4422C97.9699 31.7382 87.4599 39.1132 77.5829 47.4572C54.3189 67.1072 34.7959 91.9432 20.9249 120.702C14.0339 134.988 8.95193 149.42 5.51493 163.704C-1.69007 193.646 -1.63107 223.046 4.49993 249.499C8.57593 267.102 15.3589 283.516 24.5589 298.092C25.1199 298.982 25.6939 299.867 26.2739 300.743C31.2249 308.225 36.8479 315.217 43.0999 321.638C52.6369 331.432 63.6919 339.937 76.2069 346.811C82.4469 350.24 88.8519 353.149 95.3729 355.575C99.0779 356.951 102.824 358.176 106.605 359.24C113.087 361.068 119.679 362.438 126.337 363.378C184.333 371.547 251.78 346.032 298.382 290.078C307.3 279.37 315.068 268.043 321.671 256.283C330.341 240.845 336.993 224.657 341.544 208.154C345.339 194.392 347.665 180.431 348.483 166.541C349.298 152.728 348.617 139.014 346.396 125.679Z")
+@@ -55,6 +55,5 @@ public struct GeyserLogo: View {
+         }
+         .display(.flex)
+         .padding(.horizontal, 32) // px-8
+-        .ariaLabel("Geyser")
+     }
+ }
+diff --git a/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift b/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
+deleted file mode 100644
+index 68d717f..0000000
+--- a/Sources/DesignSystem/Icons/GordianSeedToolPlaceholderIcon.swift
++++ /dev/null
+@@ -1,63 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Gordian Seed Tool placeholder icon component with text styling
+-public struct GordianSeedToolPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect - multiline for longer text
+-                // Shadow text
+-                SVGText("Gordian", at: Point(x: 129, y: 115))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#333333"))
+-                SVGText("Seed Tool", at: Point(x: 129, y: 175))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#333333"))
+-
+-                // Main text
+-                SVGText("Gordian", at: Point(x: 128, y: 114))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#f8f8f8"))
+-                    .stroke(.hex("#666666"))
+-                    .strokeWidth("0.5")
+-                SVGText("Seed Tool", at: Point(x: 128, y: 174))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#f8f8f8"))
+-                    .stroke(.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift b/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
+deleted file mode 100644
+index 817241b..0000000
+--- a/Sources/DesignSystem/Icons/NostrTVPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// nostrTV placeholder icon component with text styling
+-public struct NostrTVPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("nostrTV", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#333333"))
+-
+-                SVGText("nostrTV", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#f8f8f8"))
+-                    .stroke(SVGColor.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift b/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
+deleted file mode 100644
+index 9cf0edc..0000000
+--- a/Sources/DesignSystem/Icons/OlasPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Olas placeholder icon component with text styling
+-public struct OlasPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("Olas", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#333333"))
+-
+-                SVGText("Olas", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(SVGColor.hex("#f8f8f8"))
+-                    .stroke(SVGColor.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/OpenSatsLogo.swift b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+index 4e96a82..f8a4b1e 100644
+--- a/Sources/DesignSystem/Icons/OpenSatsLogo.swift
++++ b/Sources/DesignSystem/Icons/OpenSatsLogo.swift
+@@ -29,7 +29,7 @@ public struct OpenSatsLogo: View {
+     }
+ 
+     public var body: some View {
+-        Link(URL(string: href), openInNewTab: true, content: {
++        ExternalLink(URL(string: href), name: "OpenSats", content: {
+             SVG(viewBox: "344.5639097744361 330.27819548872174 111.73684210526318 91.21804511278197") {
+                 SVGDefs {
+                     // Linear gradient definition for radial gradient reference
+@@ -78,6 +78,5 @@ public struct OpenSatsLogo: View {
+             .icon(.decorative)
+         })
+         .display(.flex)
+-        .ariaLabel("OpenSats")
+     }
+ }
+diff --git a/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift b/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
+deleted file mode 100644
+index 2ff3589..0000000
+--- a/Sources/DesignSystem/Icons/PrimalPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Primal placeholder icon component with text styling
+-public struct PrimalPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("Primal", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#333333"))
+-
+-                SVGText("Primal", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#f8f8f8"))
+-                    .stroke(.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift b/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
+deleted file mode 100644
+index 2cadbbd..0000000
+--- a/Sources/DesignSystem/Icons/SynonymPlaceholderIcon.swift
++++ /dev/null
+@@ -1,47 +0,0 @@
+-//
+-//  Copyright (c) 2026 Timechain Software Initiative, Inc.
+-//  Distributed under the MIT software license
+-//
+-//  See the accompanying file LICENSE for information
+-//
+-
+-import Foundation
+-import Slipstream
+-
+-/// Synonym placeholder icon component with text styling
+-public struct SynonymPlaceholderIcon: View {
+-    private let role: IconRole
+-
+-    /// Creates the icon.
+-    /// - Parameter role: How assistive technology sees the icon (default: decorative, hidden)
+-    public init(_ role: IconRole = .decorative) {
+-        self.role = role
+-    }
+-
+-    public var body: some View {
+-        glyph.icon(role)
+-    }
+-
+-    private var glyph: some View {
+-        SVG(viewBox: "0 0 256 256") {
+-            SVGGroup {
+-                // Text with slight shadow effect
+-                SVGText("Synonym", at: Point(x: 129, y: 141))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#333333"))
+-
+-                SVGText("Synonym", at: Point(x: 128, y: 140))
+-                    .fontSize("56")
+-                    .fontFamily("system-ui, -apple-system, sans-serif")
+-                    .fontWeight("600")
+-                    .textAnchor("middle")
+-                    .fill(.hex("#f8f8f8"))
+-                    .stroke(.hex("#666666"))
+-                    .strokeWidth("0.5")
+-            }
+-        }
+-    }
+-}
+diff --git a/Sources/DesignSystem/Icons/WordmarkIcon.swift b/Sources/DesignSystem/Icons/WordmarkIcon.swift
+new file mode 100644
+index 0000000..1d22f46
+--- /dev/null
++++ b/Sources/DesignSystem/Icons/WordmarkIcon.swift
+@@ -0,0 +1,82 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// A name drawn as an icon, for an organisation that has no logo artwork yet.
++///
++/// Replaces eight near-identical placeholder icons. One word sits on one line; a longer
++/// name takes up to three. Each line is drawn twice, a dark copy offset by one unit
++/// behind a light one, which gives the soft shadow the placeholders always had.
++///
++/// ```swift
++/// WordmarkIcon("Damus")
++/// WordmarkIcon(lines: ["Galaxoid", "Labs"])
++/// ```
++///
++/// The drawing repeats the name, so the default role hides it from assistive technology
++/// and the surrounding link or caption supplies the name once.
++public struct WordmarkIcon: View {
++    /// The lines of the name, top to bottom.
++    public let lines: [String]
++    private let role: IconRole
++
++    /// Creates a one-line wordmark.
++    /// - Parameters:
++    ///   - word: The name to draw
++    ///   - role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(_ word: String, role: IconRole = .decorative) {
++        self.init(lines: [word], role: role)
++    }
++
++    /// Creates a wordmark of one to three lines. Lines beyond the third are dropped.
++    /// - Parameters:
++    ///   - lines: The lines to draw, top to bottom
++    ///   - role: How assistive technology sees the icon (default: decorative, hidden)
++    public init(lines: [String], role: IconRole = .decorative) {
++        self.lines = Array(lines.prefix(Self.maximumLines))
++        self.role = role
++    }
++
++    /// The most lines that fit the 256-unit square at this type size.
++    public static let maximumLines = 3
++
++    /// Baseline of each line of the light copy, in the 256-unit square.
++    ///
++    /// One line sits at 140. Each further line raises the first by 26 and the lines are 60 apart.
++    public static func baselines(lineCount: Int) -> [Int] {
++        let first = 140 - 26 * (max(lineCount, 1) - 1)
++        return (0..<lineCount).map { first + 60 * $0 }
++    }
++
++    public var body: some View {
++        let baselines = Self.baselines(lineCount: lines.count)
++        return SVG(viewBox: "0 0 256 256") {
++            SVGGroup {
++                ForEach(lines.indices, id: \.self) { index in
++                    line(lines[index], x: 129, y: baselines[index] + 1)
++                        .fill(.hex("#333333"))
++                }
++                ForEach(lines.indices, id: \.self) { index in
++                    line(lines[index], x: 128, y: baselines[index])
++                        .fill(.hex("#f8f8f8"))
++                        .stroke(.hex("#666666"))
++                        .strokeWidth("0.5")
++                }
++            }
++        }
++        .icon(role)
++    }
++
++    private func line(_ text: String, x: Int, y: Int) -> SVGText {
++        SVGText(text, at: Point(x: Double(x), y: Double(y)))
++            .fontSize("56")
++            .fontFamily("system-ui, -apple-system, sans-serif")
++            .fontWeight("600")
++            .textAnchor("middle")
++    }
++}
+diff --git a/Sources/DesignSystem/Models/BlogMetadata.swift b/Sources/DesignSystem/Models/BlogMetadata.swift
+index e9ef2f7..3de2a8b 100644
+--- a/Sources/DesignSystem/Models/BlogMetadata.swift
++++ b/Sources/DesignSystem/Models/BlogMetadata.swift
+@@ -28,26 +28,26 @@ public struct BlogMetadata: Codable, Sendable {
+         self.seoTitle = seoTitle
+     }
+     
+-    /// Parse date string into a Date object for sorting
++    /// The post's date as a calendar day, or `nil` if `date` is not `YYYY-MM-DD`.
++    public var calendarDate: CalendarDate? { CalendarDate(date) }
++
++    /// Parse date string into a Date object for sorting.
++    ///
++    /// Midnight UTC on the post's day. It does not depend on the build machine's time zone.
+     public var parsedDate: Date {
+-        let formatter = DateFormatter()
+-        formatter.dateFormat = "yyyy-MM-dd"
+-        return formatter.date(from: date) ?? Date.distantPast
++        guard let day = calendarDate else { return Date.distantPast }
++        var utc = Calendar(identifier: .gregorian)
++        utc.timeZone = TimeZone(identifier: "UTC")!
++        return utc.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) ?? Date.distantPast
+     }
+-    
+-    /// Format date for display
++
++    /// Format date for display, for example "October 15, 2025".
++    ///
++    /// English, whatever language the build machine uses. An unparseable date is returned as written.
+     public var displayDate: String {
+-        let formatter = DateFormatter()
+-        formatter.dateFormat = "yyyy-MM-dd"
+-        guard let date = formatter.date(from: self.date) else {
+-            return self.date
+-        }
+-        
+-        let displayFormatter = DateFormatter()
+-        displayFormatter.dateStyle = .long
+-        return displayFormatter.string(from: date)
++        calendarDate?.longEnglish ?? date
+     }
+-    
++
+     /// Calculate estimated read time based on content length
+     public func estimatedReadTime(for content: String) -> String {
+         let wordsPerMinute = 200
+@@ -62,19 +62,12 @@ public struct BlogMetadata: Codable, Sendable {
+     /// Converts the blog post date (yyyy-MM-dd) to ISO8601 format suitable
+     /// for Open Graph article:published_time meta tags.
+     ///
+-    /// - Returns: ISO8601 formatted date string (e.g., "2025-01-01T00:00:00Z")
++    /// - Returns: ISO8601 formatted date string, always midnight UTC on the post's day
++    ///   (e.g., "2025-01-01T00:00:00Z"), or the original string if it is not `YYYY-MM-DD`
+     public var iso8601Date: String {
+-        let formatter = DateFormatter()
+-        formatter.dateFormat = "yyyy-MM-dd"
+-        
+-        guard let date = formatter.date(from: self.date) else {
+-            return self.date
+-        }
+-        
+-        let iso8601Formatter = ISO8601DateFormatter()
+-        return iso8601Formatter.string(from: date)
++        calendarDate?.iso8601Midnight ?? date
+     }
+-    
++
+     /// Convert BlogMetadata to ArticleMetadata for Open Graph article tags
+     ///
+     /// This adapter method transforms blog post frontmatter into the format
+diff --git a/Sources/DesignSystem/Models/CalendarDate.swift b/Sources/DesignSystem/Models/CalendarDate.swift
+new file mode 100644
+index 0000000..c17c34f
+--- /dev/null
++++ b/Sources/DesignSystem/Models/CalendarDate.swift
+@@ -0,0 +1,72 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++/// A day on the calendar with no time and no time zone.
++///
++/// A post dated `2025-10-15` is published on that day wherever the site is built.
++/// `DateFormatter` cannot promise that: it reads the build machine's time zone and
++/// language. This type parses and prints with integer arithmetic only, so the same
++/// input always gives the same output.
++public struct CalendarDate: Sendable, Hashable, Comparable {
++    /// The year, for example 2025.
++    public let year: Int
++    /// The month, 1 to 12.
++    public let month: Int
++    /// The day of the month, 1 to 31.
++    public let day: Int
++
++    /// Creates a date, or `nil` if the day does not exist (Feb 30, month 13).
++    public init?(year: Int, month: Int, day: Int) {
++        guard (1...9999).contains(year), (1...12).contains(month),
++              (1...Self.daysIn(month: month, year: year)).contains(day) else { return nil }
++        self.year = year
++        self.month = month
++        self.day = day
++    }
++
++    /// Parses `YYYY-MM-DD` exactly. Anything else, including a time or a short year, is `nil`.
++    public init?(_ string: String) {
++        let parts = string.split(separator: "-", omittingEmptySubsequences: false)
++        guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
++              parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
++              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else { return nil }
++        self.init(year: year, month: month, day: day)
++    }
++
++    /// `2025-10-15`. The form schema.org and the `<time datetime>` attribute expect.
++    public var iso8601: String {
++        "\(Self.pad(year, 4))-\(Self.pad(month, 2))-\(Self.pad(day, 2))"
++    }
++
++    /// `2025-10-15T00:00:00Z`: midnight UTC on that day, for `article:published_time`.
++    public var iso8601Midnight: String { iso8601 + "T00:00:00Z" }
++
++    /// `October 15, 2025`. English month names, fixed, whatever the build machine's language.
++    public var longEnglish: String { "\(Self.monthNames[month - 1]) \(day), \(year)" }
++
++    public static func < (lhs: CalendarDate, rhs: CalendarDate) -> Bool {
++        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
++    }
++
++    private static let monthNames = [
++        "January", "February", "March", "April", "May", "June",
++        "July", "August", "September", "October", "November", "December",
++    ]
++
++    private static func daysIn(month: Int, year: Int) -> Int {
++        switch month {
++        case 2: (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28
++        case 4, 6, 9, 11: 30
++        default: 31
++        }
++    }
++
++    private static func pad(_ value: Int, _ width: Int) -> String {
++        let digits = String(value)
++        return String(repeating: "0", count: max(0, width - digits.count)) + digits
++    }
++}
+diff --git a/Sources/DesignSystem/Models/FAQModels.swift b/Sources/DesignSystem/Models/FAQModels.swift
+index f68863f..c27a13e 100644
+--- a/Sources/DesignSystem/Models/FAQModels.swift
++++ b/Sources/DesignSystem/Models/FAQModels.swift
+@@ -34,6 +34,37 @@ public struct FAQItem: Sendable, Identifiable {
+         }
+         return text
+     }
++
++    /// The answer as Markdown, with each link written as `[text](address)`.
++    ///
++    /// `answer` drops link addresses, which is right for search-engine data but loses
++    /// the destination in a text file. A link to a place on the same page, such as
++    /// `#installation`, is resolved against `pageURL`; with no `pageURL` it becomes plain text.
++    /// - Parameter pageURL: The absolute address of the page the answer appears on
++    public func markdownAnswer(pageURL: String? = nil) -> String {
++        guard let html = try? renderHTML(content),
++              let body = try? SwiftSoup.parseBodyFragment(html).body() else {
++            return ""
++        }
++        let text = Self.markdown(of: body, pageURL: pageURL)
++        return text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
++    }
++
++    private static func markdown(of node: Node, pageURL: String?) -> String {
++        if let text = node as? TextNode {
++            return text.getWholeText()
++        }
++        let inner = node.getChildNodes().map { markdown(of: $0, pageURL: pageURL) }.joined()
++        guard let element = node as? Element, element.tagName() == "a",
++              let href = try? element.attr("href"), !href.isEmpty else {
++            return inner
++        }
++        if href.hasPrefix("#") {
++            guard let pageURL else { return inner }
++            return "[\(inner)](\(pageURL)\(href))"
++        }
++        return "[\(inner)](\(href))"
++    }
+     
+     /// Creates an FAQ item with question and visual content.
+     /// The answer for JSON-LD is automatically derived from the content.
+@@ -54,3 +85,14 @@ public struct FAQItem: Sendable, Identifiable {
+         self.content = AnyView(content())
+     }
+ }
++
++extension Array where Element == FAQItem {
++    /// The questions and answers as Markdown: each question in bold, its answer on the next line.
++    ///
++    /// One list of ``FAQItem`` can then feed the visible accordion, the search-engine data
++    /// and a plain-text file, so the three cannot disagree.
++    /// - Parameter pageURL: The absolute address of the page, used to resolve same-page links
++    public func markdown(pageURL: String? = nil) -> String {
++        map { "**\($0.question)**\n\($0.markdownAnswer(pageURL: pageURL))" }.joined(separator: "\n\n")
++    }
++}
+diff --git a/Sources/DesignSystem/Models/PackageFacts.swift b/Sources/DesignSystem/Models/PackageFacts.swift
+new file mode 100644
+index 0000000..aa61608
+--- /dev/null
++++ b/Sources/DesignSystem/Models/PackageFacts.swift
+@@ -0,0 +1,82 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++/// The facts about a software package that a site repeats in several places:
++/// its version, where it lives, what it runs on and its licence.
++///
++/// A page states these in install snippets, prose, structured data and text files for
++/// crawlers. Holding them in one value means a release changes one line, and every
++/// place that mentions the version changes with it.
++public struct PackageFacts: Sendable, Equatable {
++    /// The module a developer imports, for example "P256K".
++    public let name: String
++    /// The package's name in a package manager, for example "swift-secp256k1".
++    public let packageName: String
++    /// The source repository, without a trailing slash.
++    public let repositoryURL: String
++    /// The current release, for example "0.25.1".
++    public let version: String
++    /// The oldest supported Swift, for example "6.1".
++    public let minimumSwift: String
++    /// Operating systems the package is tested on, in display order.
++    public let platforms: [String]
++    /// The licence's short name, for example "MIT".
++    public let licenseName: String
++    /// A page that states the licence.
++    public let licenseURL: String
++
++    /// Creates the facts for one package.
++    ///
++    /// Stops the build if `version` is not three dot-separated numbers: a typo here
++    /// would otherwise reach every install snippet on the site.
++    public init(
++        name: String,
++        packageName: String,
++        repositoryURL: String,
++        version: String,
++        minimumSwift: String,
++        platforms: [String],
++        licenseName: String,
++        licenseURL: String
++    ) {
++        precondition(Self.isReleaseVersion(version), "PackageFacts: \"\(version)\" is not a version of the form 1.2.3")
++        self.name = name
++        self.packageName = packageName
++        self.repositoryURL = repositoryURL
++        self.version = version
++        self.minimumSwift = minimumSwift
++        self.platforms = platforms
++        self.licenseName = licenseName
++        self.licenseURL = licenseURL
++    }
++
++    /// Whether `string` is three dot-separated non-negative numbers, such as "0.25.1".
++    public static func isReleaseVersion(_ string: String) -> Bool {
++        let parts = string.split(separator: ".", omittingEmptySubsequences: false)
++        return parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }
++    }
++
++    /// The line for a `Package.swift` dependencies array, pinned up to the next minor release.
++    public var swiftPackageLine: String {
++        ".package(url: \"\(repositoryURL)\", .upToNextMinor(from: \"\(version)\"))"
++    }
++
++    /// The line for a CocoaPods `Podfile`, allowing patch releases.
++    public var podLine: String {
++        "pod '\(packageName)', '~> \(version)'"
++    }
++
++    /// The platforms as a phrase: "iOS, macOS, watchOS, tvOS, and Linux".
++    public var platformList: String {
++        switch platforms.count {
++        case 0: ""
++        case 1: platforms[0]
++        case 2: "\(platforms[0]) and \(platforms[1])"
++        default: platforms.dropLast().joined(separator: ", ") + ", and " + platforms[platforms.count - 1]
++        }
++    }
++}
+diff --git a/Tests/DesignSystemTests/Audit/PageAuditTests.swift b/Tests/DesignSystemTests/Audit/PageAuditTests.swift
+index f49ec97..82879a6 100644
+--- a/Tests/DesignSystemTests/Audit/PageAuditTests.swift
++++ b/Tests/DesignSystemTests/Audit/PageAuditTests.swift
+@@ -35,6 +35,7 @@ struct PageAuditTests {
+         (.altOnNonImage, "<main><h1>A</h1><a href=\"/x\" alt=\"X\">X</a></main>"),
+         (.inlineEventHandler, "<main><h1>A</h1><button onclick=\"x()\">Go</button></main>"),
+         (.uniqueIDs, "<main><h1 id=\"a\">A</h1><p id=\"a\">B</p></main>"),
++        (.newTabRel, "<main><h1>A</h1><a href=\"https://example.com/\" target=\"_blank\">Out</a></main>"),
+     ])
+     func fires(rule: PageAudit.Rule, html: String) throws {
+         #expect(try rules(html) == [rule])
+@@ -42,7 +43,7 @@ struct PageAuditTests {
+ 
+     @Test("every rule has a fixture above and names a criterion")
+     func coverage() {
+-        #expect(PageAudit.Rule.allCases.count == 10)
++        #expect(PageAudit.Rule.allCases.count == 11)
+         #expect(PageAudit.Rule.allCases.allSatisfy { !$0.criterion.isEmpty })
+     }
+ 
+diff --git a/Tests/DesignSystemTests/Components/ExternalLinkTests.swift b/Tests/DesignSystemTests/Components/ExternalLinkTests.swift
+new file mode 100644
+index 0000000..eec3748
+--- /dev/null
++++ b/Tests/DesignSystemTests/Components/ExternalLinkTests.swift
+@@ -0,0 +1,121 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("ExternalLink")
++struct ExternalLinkTests {
++
++    private let partRules = Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)
++
++    private func anchor(_ view: some View) throws -> Element {
++        try #require(try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(view)).select("a").first())
++    }
++
++    @Test("a text link opens a new tab, cuts the opener and says so")
++    func textLink() throws {
++        let link = try anchor(ExternalLink("Docs", destination: URL(string: "https://docs.21.dev/")))
++        #expect(try link.attr("href") == "https://docs.21.dev/")
++        #expect(try link.attr("target") == "_blank")
++        #expect(try link.attr("rel") == "noopener")
++        #expect(try link.text() == "Docs (opens in a new tab)")
++        #expect(try link.select("span.sr-only").text() == "(opens in a new tab)")
++        #expect(!link.hasAttr("aria-label"))
++    }
++
++    @Test("the visible text comes first, so the name contains the label a sighted user sees")
++    func labelInName() throws {
++        let html = try TestUtils.renderHTML(ExternalLink("Swift Package Index", destination: URL(string: "https://example.com/")))
++        #expect(html.contains(">Swift Package Index<span"))
++    }
++
++    @Test("with newTab false it is an ordinary link")
++    func sameTab() throws {
++        let link = try anchor(ExternalLink("Blog", destination: URL(string: "/blog/"), newTab: false))
++        #expect(!link.hasAttr("target") && !link.hasAttr("rel"))
++        #expect(try link.text() == "Blog")
++        #expect(try link.select("span").isEmpty())
++    }
++
++    @Test("an icon-only link takes its name from the caller, with the hint appended")
++    func named() throws {
++        let link = try anchor(ExternalLink(URL(string: "https://github.com/21-DOT-DEV"), name: "GitHub") { GitHubIcon() })
++        #expect(try link.attr("aria-label") == "GitHub (opens in a new tab)")
++        #expect(try link.attr("rel") == "noopener")
++        #expect(try link.select("span").isEmpty(), "no hidden text when aria-label already carries the hint")
++    }
++
++    @Test("a named same-tab link keeps the bare name")
++    func namedSameTab() throws {
++        let link = try anchor(ExternalLink(URL(string: "/"), newTab: false, name: "Home") { GitHubIcon() })
++        #expect(try link.attr("aria-label") == "Home")
++    }
++
++    @Test("the hint can be changed or left out")
++    func hint() throws {
++        let french = try anchor(ExternalLink("Docs", destination: URL(string: "https://docs.21.dev/"), hint: "(nouvel onglet)"))
++        #expect(try french.text() == "Docs (nouvel onglet)")
++        let bare = try anchor(ExternalLink("Docs", destination: URL(string: "https://docs.21.dev/"), hint: nil))
++        #expect(try bare.text() == "Docs")
++        #expect(try bare.attr("rel") == "noopener")
++    }
++
++    @Test("content links keep their content and add the hint after it")
++    func contentLink() throws {
++        let link = try anchor(ExternalLink(URL(string: "https://example.com/")) { Div { H2("Card") } })
++        #expect(try link.select("h2").text() == "Card")
++        #expect(try link.children().last()?.hasClass("sr-only") == true)
++    }
++
++    @Test("text, name and hint are escaped", arguments: ["\"><script>alert(1)</script>", "a & b < c", "it's \"quoted\""])
++    func escaped(hostile: String) throws {
++        let views: [any View] = [
++            ExternalLink(hostile, destination: URL(string: "https://example.com/")),
++            ExternalLink(URL(string: "https://example.com/"), name: hostile) { GitHubIcon() },
++            ExternalLink("x", destination: URL(string: "https://example.com/"), hint: hostile),
++        ]
++        for view in views {
++            let html = try TestUtils.renderHTML(view)
++            let parsed = try SwiftSoup.parseBodyFragment(html)
++            #expect(try parsed.select("script").isEmpty(), "nothing escaped its attribute or text node")
++            #expect(try parsed.select("a").size() == 1)
++            #expect(try parsed.select("a").first()?.attr("href") == "https://example.com/")
++            #expect(try PageAudit.findings(inHTML: html, rules: partRules).isEmpty)
++        }
++    }
++
++    @Test("every part that opens a new tab writes rel", arguments: [true, false])
++    func consumers(external: Bool) throws {
++        let views: [any View] = [
++            CTAButtonView(button: CTAButton(text: "Go", href: "https://example.com/", isExternal: external)),
++            NavigationMenu(links: [NavigationLink(title: "Docs", href: "https://example.com/", isExternal: external)]),
++        ]
++        for view in views {
++            let html = try TestUtils.renderHTML(view)
++            #expect(html.contains("target=\"_blank\"") == external)
++            #expect(html.contains("rel=\"noopener\"") == external)
++            #expect(try PageAudit.findings(inHTML: html, rules: [.newTabRel]).isEmpty)
++        }
++    }
++
++    @Test("the audit reports a new-tab link with no rel, and accepts noopener or noreferrer")
++    func auditRule() throws {
++        let bad = try PageAudit.findings(inHTML: "<a href=\"https://example.com/\" target=\"_blank\">x</a>", rules: [.newTabRel])
++        #expect(bad.count == 1)
++        for rel in ["noopener", "noreferrer", "nofollow NoOpener", "external noreferrer"] {
++            let html = "<a href=\"https://example.com/\" target=\"_blank\" rel=\"\(rel)\">x</a>"
++            #expect(try PageAudit.findings(inHTML: html, rules: [.newTabRel]).isEmpty, "\(rel)")
++        }
++        #expect(try PageAudit.findings(inHTML: "<a href=\"/\" target=\"_blank\" rel=\"nofollow\">x</a>", rules: [.newTabRel]).count == 1)
++        #expect(try PageAudit.findings(inHTML: "<a href=\"/\">x</a>", rules: [.newTabRel]).isEmpty)
++    }
++}
+diff --git a/Tests/DesignSystemTests/Components/SiteFooterTests.swift b/Tests/DesignSystemTests/Components/SiteFooterTests.swift
+index 295d09e..e7ca10f 100644
+--- a/Tests/DesignSystemTests/Components/SiteFooterTests.swift
++++ b/Tests/DesignSystemTests/Components/SiteFooterTests.swift
+@@ -50,8 +50,8 @@ struct SiteFooterTests {
+         
+         // Test social links section
+         #expect(html.contains("Follow Us"))
+-        #expect(html.contains("aria-label=\"GitHub\""))
+-        #expect(html.contains("aria-label=\"X\""))
++        #expect(html.contains("aria-label=\"GitHub (opens in a new tab)\""))
++        #expect(html.contains("aria-label=\"X (opens in a new tab)\""))
+         
+         // Test copyright section
+         #expect(html.contains("2025 Test Company"))
+diff --git a/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift b/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
+index 8cd2805..2e18856 100644
+--- a/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
++++ b/Tests/DesignSystemTests/Components/SocialLinkViewTests.swift
+@@ -27,7 +27,7 @@ struct SocialLinkViewTests {
+         // Check link structure
+         #expect(html.contains("href=\"https://github.com/example\""))
+         #expect(html.contains("target=\"_blank\""))
+-        #expect(html.contains("aria-label=\"GitHub\""))
++        #expect(html.contains("aria-label=\"GitHub (opens in a new tab)\""))
+         
+         // Check SVG content
+         #expect(html.contains("viewBox=\"0 0 24 24\""))
+@@ -53,7 +53,7 @@ struct SocialLinkViewTests {
+         
+         // Check link structure
+         #expect(html.contains("href=\"https://x.com/test\""))
+-        #expect(html.contains("aria-label=\"Twitter\""))
++        #expect(html.contains("aria-label=\"Twitter (opens in a new tab)\""))
+         
+         // Check Twitter SVG content
+         #expect(html.contains("M18.244 2.25h3.308l-7.227 8.26")) // Twitter SVG path start
+@@ -73,7 +73,7 @@ struct SocialLinkViewTests {
+         
+         // Check link structure
+         #expect(html.contains("href=\"https://nostr.com/test\""))
+-        #expect(html.contains("aria-label=\"Nostr\""))
++        #expect(html.contains("aria-label=\"Nostr (opens in a new tab)\""))
+         
+         // Check Nostr SVG content
+         #expect(html.contains("viewBox=\"0 0 24 24\""))
+@@ -130,7 +130,7 @@ struct SocialLinkViewTests {
+         
+         for (expectedLabel, socialLink) in testCases {
+             let html = try TestUtils.renderHTML(SocialLinkView(socialLink: socialLink))
+-            #expect(html.contains("aria-label=\"\(expectedLabel)\""))
++            #expect(html.contains("aria-label=\"\(expectedLabel) (opens in a new tab)\""))
+         }
+     }
+ }
+diff --git a/Tests/DesignSystemTests/Foundations/InlineTextTests.swift b/Tests/DesignSystemTests/Foundations/InlineTextTests.swift
+new file mode 100644
+index 0000000..ff597e8
+--- /dev/null
++++ b/Tests/DesignSystemTests/Foundations/InlineTextTests.swift
+@@ -0,0 +1,98 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("InlineText")
++struct InlineTextTests {
++
++    @Test("splits text and links")
++    func parse() {
++        #expect(InlineText.parse("See the [guide](https://example.com/g/).") == [
++            .text("See the "), .link(text: "guide", destination: "https://example.com/g/"), .text("."),
++        ])
++        #expect(InlineText.parse("[a](#a)[b](#b)") == [.link(text: "a", destination: "#a"), .link(text: "b", destination: "#b")])
++        #expect(InlineText.parse("") == [])
++        #expect(InlineText.parse("no links") == [.text("no links")])
++    }
++
++    @Test("anything that is not a complete link stays text", arguments: [
++        "an [unclosed bracket", "a [bracket] with no address", "empty [](#x) text", "empty [text]() address",
++        "array[0](1", "nested [[a]](#x", "trailing [", "](#x)",
++    ])
++    func notLinks(input: String) {
++        #expect(InlineText.parse(input) == [.text(input)])
++    }
++
++    @Test("a backslash writes a literal bracket")
++    func escape() {
++        #expect(InlineText.parse("\\[not a link](#x)") == [.text("[not a link](#x)")])
++    }
++
++    @Test("no space appears between a link and the punctuation after it")
++    func noStraySpace() throws {
++        let html = try TestUtils.renderHTML(Div { InlineText("Read the [guide](https://example.com/g/). Then [install](#installation).") })
++        let text = try SwiftSoup.parseBodyFragment(html).text()
++        #expect(text == "Read the guide. Then install.")
++        #expect(!html.contains("</a>\n"))
++        #expect(html.contains("guide</a>. Then <a"))
++    }
++
++    @Test("the old way of building the sentence does put a space there")
++    func oldWayHasStraySpace() throws {
++        let html = try TestUtils.renderHTML(Div {
++            Span("Read the ")
++            Link("guide", destination: URL(string: "https://example.com/g/"))
++            Span(".")
++        })
++        #expect(try SwiftSoup.parseBodyFragment(html).text() == "Read the guide .")
++    }
++
++    @Test("links are always underlined and show keyboard focus")
++    func underlined() throws {
++        let html = try TestUtils.renderHTML(InlineText("a [b](#b) c"))
++        let link = try #require(try SwiftSoup.parseBodyFragment(html).select("a").first())
++        let classes = try link.classNames()
++        #expect(classes.contains("underline"))
++        #expect(classes.contains("focus-visible:outline-2"))
++        #expect(!classes.contains { $0.hasPrefix("text-") }, "no colour unless asked for")
++        #expect(try link.attr("href") == "#b")
++    }
++
++    @Test("a colour is applied only when given")
++    func colour() throws {
++        let html = try TestUtils.renderHTML(InlineText("a [b](#b)", linkColor: .palette(.orange, darkness: 700)))
++        #expect(html.contains("text-orange-700"))
++    }
++
++    @Test("text and addresses are escaped")
++    func escaped() throws {
++        let html = try TestUtils.renderHTML(InlineText("5 < 6 & [x\"y](https://example.com/?a=1&b=\"2) <script>"))
++        #expect(!html.contains("<script>"))
++        let link = try #require(try SwiftSoup.parseBodyFragment(html).select("a").first())
++        #expect(try link.text() == "x\"y")
++        #expect(try link.attr("href") == "https://example.com/?a=1&b=%222")
++        #expect(try PageAudit.findings(inHTML: html, rules: Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)).isEmpty)
++    }
++
++    @Test("plain text drops the addresses")
++    func plain() {
++        #expect(InlineText("See the [guide](https://example.com/g/).").plainText == "See the guide.")
++    }
++
++    @Test("an FAQ answer built this way gives clean text to the search data and the text file")
++    func faq() {
++        let item = FAQItem(question: "Q") { InlineText("Read the [guide](https://example.com/g/).") }
++        #expect(item.answer == "Read the guide.")
++        #expect(item.markdownAnswer() == "Read the [guide](https://example.com/g/).")
++    }
++}
+diff --git a/Tests/DesignSystemTests/Icons/IconRoleTests.swift b/Tests/DesignSystemTests/Icons/IconRoleTests.swift
+index b170110..c3238f5 100644
+--- a/Tests/DesignSystemTests/Icons/IconRoleTests.swift
++++ b/Tests/DesignSystemTests/Icons/IconRoleTests.swift
+@@ -25,11 +25,9 @@ struct IconRoleTests {
+             ArrowRightIcon(), ChevronIcon(), CloudIcon(), CodeBracketsIcon(), CopyIcon(), GitHubIcon(),
+             HeartIcon(), LightningIcon(), NostrIcon(), SignatureIcon(), SwiftPackagesIcon(), TwitterIcon(),
+             BittrIcon(), DamusIcon(), FullyNodedIcon(), MacadamiaIcon(), NosIcon(), NosturIcon(),
+-            BitchatPlaceholderIcon(), DamusPlaceholderIcon(), GalaxoidLabsPlaceholderIcon(),
+-            GordianSeedToolPlaceholderIcon(), NostrTVPlaceholderIcon(), OlasPlaceholderIcon(),
+-            PrimalPlaceholderIcon(), SynonymPlaceholderIcon(),
++            WordmarkIcon("Damus"), WordmarkIcon(lines: ["Galaxoid", "Labs"]),
+         ]
+-        #expect(icons.count == 26)
++        #expect(icons.count == 20)
+         for icon in icons {
+             let html = try TestUtils.renderHTML(icon)
+             #expect(html.hasPrefix("<svg "), "root element should be the svg: \(type(of: icon))")
+@@ -62,16 +60,16 @@ struct IconRoleTests {
+     @Test("sponsor logos are links named for the sponsor, with the drawing hidden")
+     func logoLinks() throws {
+         let geyser = try TestUtils.renderHTML(GeyserLogo())
+-        TestUtils.assertContainsText(geyser, texts: ["aria-label=\"Geyser\"", "href=\"https://geyser.fund/\"", "aria-hidden=\"true\""])
++        TestUtils.assertContainsText(geyser, texts: ["aria-label=\"Geyser (opens in a new tab)\"", "href=\"https://geyser.fund/\"", "aria-hidden=\"true\""])
+         let openSats = try TestUtils.renderHTML(OpenSatsLogo())
+-        TestUtils.assertContainsText(openSats, texts: ["aria-label=\"OpenSats\"", "aria-hidden=\"true\""])
++        TestUtils.assertContainsText(openSats, texts: ["aria-label=\"OpenSats (opens in a new tab)\"", "aria-hidden=\"true\""])
+         #expect(count("aria-label", in: geyser) == 1 && count("aria-label", in: openSats) == 1)
+     }
+ 
+     @Test("icon-only links in SocialLinkView and IconGallery have names")
+     func consumers() throws {
+         let social = try TestUtils.renderHTML(SocialLinkView(socialLink: SocialLink(url: "https://x.com/t", ariaLabel: "X (Twitter)", icon: TwitterIcon())))
+-        TestUtils.assertContainsText(social, texts: ["aria-label=\"X (Twitter)\"", "aria-hidden=\"true\""])
++        TestUtils.assertContainsText(social, texts: ["aria-label=\"X (Twitter) (opens in a new tab)\"", "aria-hidden=\"true\""])
+         TestUtils.assertDoesNotContainText(social, texts: ["alt="])
+ 
+         let gallery = try TestUtils.renderHTML(BasePage(title: "T") {
+diff --git a/Tests/DesignSystemTests/Icons/WordmarkIconTests.swift b/Tests/DesignSystemTests/Icons/WordmarkIconTests.swift
+new file mode 100644
+index 0000000..78a5381
+--- /dev/null
++++ b/Tests/DesignSystemTests/Icons/WordmarkIconTests.swift
+@@ -0,0 +1,68 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("WordmarkIcon")
++struct WordmarkIconTests {
++
++    private func texts(_ icon: WordmarkIcon) throws -> [(x: String, y: String, fill: String, text: String)] {
++        let svg = try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(icon))
++        return try svg.select("text").map { (try $0.attr("x"), try $0.attr("y"), try $0.attr("fill"), try $0.text()) }
++    }
++
++    @Test("one line: dark copy at 129,141 behind light copy at 128,140")
++    func oneLine() throws {
++        let drawn = try texts(WordmarkIcon("Olas"))
++        #expect(drawn.map(\.y) == ["141", "140"])
++        #expect(drawn.map(\.x) == ["129", "128"])
++        #expect(drawn.map(\.fill) == ["#333333", "#f8f8f8"])
++        #expect(drawn.map(\.text) == ["Olas", "Olas"])
++    }
++
++    @Test("two lines keep the positions the two-line placeholders used")
++    func twoLines() throws {
++        let drawn = try texts(WordmarkIcon(lines: ["Gordian", "Seed Tool"]))
++        #expect(drawn.map(\.text) == ["Gordian", "Seed Tool", "Gordian", "Seed Tool"])
++        #expect(drawn.map(\.y) == ["115", "175", "114", "174"])
++    }
++
++    @Test("baselines stay inside the square for one to three lines", arguments: 1...3)
++    func baselines(count: Int) {
++        let values = WordmarkIcon.baselines(lineCount: count)
++        #expect(values.count == count)
++        #expect(values.allSatisfy { (56...256).contains($0) })
++        #expect(zip(values, values.dropFirst()).allSatisfy { $1 - $0 == 60 })
++    }
++
++    @Test("a fourth line is dropped and no line renders an empty drawing")
++    func limits() throws {
++        #expect(WordmarkIcon(lines: ["a", "b", "c", "d"]).lines == ["a", "b", "c"])
++        #expect(try texts(WordmarkIcon(lines: [])).isEmpty)
++    }
++
++    @Test("the name is escaped")
++    func escaped() throws {
++        let html = try TestUtils.renderHTML(WordmarkIcon("<b>R&D</b>"))
++        #expect(!html.contains("<b>"))
++        #expect(html.contains("&lt;b&gt;R&amp;D&lt;/b&gt;"))
++    }
++
++    @Test("hidden by default; named once when informative")
++    func roles() throws {
++        let hidden = try TestUtils.renderHTML(WordmarkIcon("Primal"))
++        #expect(hidden.contains("aria-hidden=\"true\""))
++        let named = try TestUtils.renderHTML(WordmarkIcon("Primal", role: .informative(label: "Primal")))
++        #expect(named.contains("role=\"img\"") && named.contains("aria-label=\"Primal\""))
++        #expect(!named.contains("aria-hidden"))
++        #expect(try PageAudit.findings(inHTML: named, rules: Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)).isEmpty)
++    }
++}
+diff --git a/Tests/DesignSystemTests/Models/CalendarDateTests.swift b/Tests/DesignSystemTests/Models/CalendarDateTests.swift
+new file mode 100644
+index 0000000..8aac9e4
+--- /dev/null
++++ b/Tests/DesignSystemTests/Models/CalendarDateTests.swift
+@@ -0,0 +1,71 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Testing
++
++@Suite("CalendarDate")
++struct CalendarDateTests {
++
++    @Test("parses YYYY-MM-DD and prints it three ways")
++    func roundTrip() throws {
++        let day = try #require(CalendarDate("2025-10-15"))
++        #expect(day.year == 2025 && day.month == 10 && day.day == 15)
++        #expect(day.iso8601 == "2025-10-15")
++        #expect(day.iso8601Midnight == "2025-10-15T00:00:00Z")
++        #expect(day.longEnglish == "October 15, 2025")
++    }
++
++    @Test("pads short numbers", arguments: [("0987-01-02", "January 2, 987"), ("2024-02-29", "February 29, 2024")])
++    func padding(input: String, long: String) throws {
++        let day = try #require(CalendarDate(input))
++        #expect(day.iso8601 == input)
++        #expect(day.longEnglish == long)
++    }
++
++    @Test("rejects anything that is not a real day", arguments: [
++        "", "invalid-date", "2025-10", "2025-10-15T00:00:00Z", "25-10-15", "2025-1-5", "2025-13-01",
++        "2025-00-10", "2025-02-29", "2023-04-31", "2025-10-00", "2025-10-32", "2025/10/15", "٢٠٢٥-١٠-١٥",
++        "2025-10-15 ", "+025-10-15", "2025-10--5",
++    ])
++    func rejects(input: String) {
++        #expect(CalendarDate(input) == nil)
++    }
++
++    @Test("leap years follow the Gregorian rule")
++    func leapYears() {
++        #expect(CalendarDate("2000-02-29") != nil)
++        #expect(CalendarDate("1900-02-29") == nil)
++        #expect(CalendarDate("2100-02-29") == nil)
++        #expect(CalendarDate("2400-02-29") != nil)
++    }
++
++    @Test("orders by year, then month, then day")
++    func ordering() throws {
++        let days = try ["2025-10-15", "2024-12-31", "2025-01-01", "2025-10-02"].map { try #require(CalendarDate($0)) }
++        #expect(days.sorted().map(\.iso8601) == ["2024-12-31", "2025-01-01", "2025-10-02", "2025-10-15"])
++    }
++
++    @Test("a post's dates do not depend on the machine's time zone")
++    func blogMetadataIsZoneFree() {
++        let post = BlogMetadata(title: "T", date: "2025-10-15", slug: "t", excerpt: "", tags: [])
++        // Exact strings, not prefixes: the old implementation gave 2025-10-14T10:00:00Z in Kiritimati
++        // and "15. Oktober 2025" on a German machine.
++        #expect(post.iso8601Date == "2025-10-15T00:00:00Z")
++        #expect(post.displayDate == "October 15, 2025")
++        #expect(post.parsedDate.timeIntervalSince1970 == 1_760_486_400)
++    }
++
++    @Test("an unparseable post date is passed through, as before")
++    func passthrough() {
++        let post = BlogMetadata(title: "T", date: "soon", slug: "t", excerpt: "", tags: [])
++        #expect(post.iso8601Date == "soon")
++        #expect(post.displayDate == "soon")
++        #expect(post.parsedDate == .distantPast)
++    }
++}
+diff --git a/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift b/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
+new file mode 100644
+index 0000000..b86b354
+--- /dev/null
++++ b/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
+@@ -0,0 +1,70 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Foundation
++import Slipstream
++import Testing
++
++@Suite("FAQ Markdown")
++struct FAQMarkdownTests {
++
++    private let plain = FAQItem(question: "What is it?") {
++        Text("A library.")
++    }
++
++    private let linked = FAQItem(question: "Where are the docs?") {
++        Div {
++            Span("See the ")
++            Link("guide", destination: URL(string: "https://docs.example.com/guide/")!)
++            Span(" or ")
++            Link("install it", destination: URL(string: "#installation")!)
++            Span(" first.")
++        }
++    }
++
++    @Test("an answer with no link is the same text the search-engine data uses")
++    func plainMatchesAnswer() {
++        #expect(plain.markdownAnswer() == plain.answer)
++        #expect(plain.markdownAnswer() == "A library.")
++    }
++
++    @Test("a link keeps its address")
++    func linkKeepsAddress() {
++        let text = linked.markdownAnswer(pageURL: "https://example.com/p/")
++        #expect(text == "See the [guide](https://docs.example.com/guide/) or [install it](https://example.com/p/#installation) first.")
++    }
++
++    @Test("a same-page link with no page address becomes plain text")
++    func fragmentWithoutPage() {
++        #expect(linked.markdownAnswer() == "See the [guide](https://docs.example.com/guide/) or install it first.")
++    }
++
++    @Test("the search-engine answer still has no addresses in it")
++    func answerUnchanged() {
++        #expect(linked.answer == "See the guide or install it first.")
++    }
++
++    @Test("a list renders each question in bold above its answer, separated by a blank line")
++    func list() {
++        let text = [plain, linked].markdown(pageURL: "https://example.com/p/")
++        #expect(text == """
++        **What is it?**
++        A library.
++
++        **Where are the docs?**
++        See the [guide](https://docs.example.com/guide/) or [install it](https://example.com/p/#installation) first.
++        """)
++    }
++
++    @Test("an empty list is an empty string, and markup in an answer is not copied through")
++    func edges() {
++        #expect([FAQItem]().markdown() == "")
++        let item = FAQItem(question: "Q") { Text("a <b>bold</b> claim & more") }
++        #expect(item.markdownAnswer() == "a <b>bold</b> claim & more")
++    }
++}
+diff --git a/Tests/DesignSystemTests/Models/PackageFactsTests.swift b/Tests/DesignSystemTests/Models/PackageFactsTests.swift
+new file mode 100644
+index 0000000..52af7ca
+--- /dev/null
++++ b/Tests/DesignSystemTests/Models/PackageFactsTests.swift
+@@ -0,0 +1,60 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Testing
++
++@Suite("PackageFacts")
++struct PackageFactsTests {
++
++    private func facts(version: String = "0.25.1", platforms: [String] = ["iOS", "macOS", "watchOS", "tvOS", "Linux"]) -> PackageFacts {
++        PackageFacts(
++            name: "P256K",
++            packageName: "swift-secp256k1",
++            repositoryURL: "https://github.com/21-DOT-DEV/swift-secp256k1",
++            version: version,
++            minimumSwift: "6.1",
++            platforms: platforms,
++            licenseName: "MIT",
++            licenseURL: "https://opensource.org/licenses/MIT"
++        )
++    }
++
++    @Test("the install lines carry the version")
++    func installLines() {
++        #expect(facts().swiftPackageLine == ".package(url: \"https://github.com/21-DOT-DEV/swift-secp256k1\", .upToNextMinor(from: \"0.25.1\"))")
++        #expect(facts().podLine == "pod 'swift-secp256k1', '~> 0.25.1'")
++    }
++
++    @Test("a new release changes every derived string and nothing else")
++    func oneLineRelease() {
++        let next = facts(version: "0.26.0")
++        #expect(next.swiftPackageLine.contains("\"0.26.0\"") && !next.swiftPackageLine.contains("0.25.1"))
++        #expect(next.podLine.hasSuffix("'~> 0.26.0'"))
++        #expect(next.platformList == facts().platformList)
++    }
++
++    @Test("platforms read as a phrase", arguments: [
++        ([], ""),
++        (["Linux"], "Linux"),
++        (["iOS", "macOS"], "iOS and macOS"),
++        (["iOS", "macOS", "watchOS", "tvOS", "Linux"], "iOS, macOS, watchOS, tvOS, and Linux"),
++    ] as [([String], String)])
++    func platformPhrase(platforms: [String], phrase: String) {
++        #expect(facts(platforms: platforms).platformList == phrase)
++    }
++
++    @Test("accepts versions of three numbers", arguments: ["0.25.1", "1.0.0", "10.20.30"])
++    func validVersions(version: String) {
++        #expect(PackageFacts.isReleaseVersion(version))
++    }
++
++    @Test("rejects anything else", arguments: ["", "0.25", "0.25.1.2", "v0.25.1", "0.25.x", "0..1", "0.25.1 ", "0.25.1-beta", "٠.٢٥.١"])
++    func invalidVersions(version: String) {
++        #expect(!PackageFacts.isReleaseVersion(version))
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

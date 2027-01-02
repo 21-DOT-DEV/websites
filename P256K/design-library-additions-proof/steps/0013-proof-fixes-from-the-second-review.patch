@@ -1,0 +1,706 @@
+From 192e3611c17b667bf16f368b08401db133396134 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 17:50:07 -0800
+Subject: [PATCH 13/15] proof: fixes from the second review
+
+---
+ Sources/21-dev/SiteAudit.swift                |  9 +-
+ Sources/21-dev/SiteGenerator.swift            | 22 ++---
+ .../DesignSystem/Audit/ContrastAudit.swift    | 86 +++++++++++++------
+ .../DesignSystem/Components/Breadcrumb.swift  |  3 +-
+ .../DesignSystem/Components/CodeBlock.swift   | 31 +++++--
+ .../Components/NavigationMenu.swift           |  2 +
+ .../DesignSystem/Components/SiteHeader.swift  |  3 +-
+ .../DesignSystem/Foundations/InlineText.swift | 48 ++++++++---
+ .../DesignSystem/Foundations/TextStyle.swift  |  4 +-
+ .../DesignSystem/Models/BreadcrumbTrail.swift | 10 ++-
+ Sources/DesignSystem/Models/FAQModels.swift   |  8 +-
+ .../Audit/ContrastAuditTests.swift            | 39 +++++++++
+ .../Components/CodeBlockTests.swift           | 15 ++++
+ .../Components/ExternalLinkTests.swift        | 10 +++
+ .../Foundations/InlineTextTests.swift         | 24 ++++++
+ .../Foundations/TextStyleTests.swift          |  2 +-
+ .../Models/BreadcrumbTrailTests.swift         | 12 +++
+ .../Models/FAQMarkdownTests.swift             | 13 +++
+ 18 files changed, 273 insertions(+), 68 deletions(-)
+
+diff --git a/Sources/21-dev/SiteAudit.swift b/Sources/21-dev/SiteAudit.swift
+index 6880cbf..46b9a4b 100644
+--- a/Sources/21-dev/SiteAudit.swift
++++ b/Sources/21-dev/SiteAudit.swift
+@@ -29,6 +29,11 @@ enum SiteAudit {
+     static func run(directory: URL, verbose: Bool, countContrast: Bool = false) throws -> Int {
+         let pages = try pages(in: directory)
+         var total = 0
++        // A wrong path or an empty folder must not look like a clean result.
++        guard !pages.isEmpty else {
++            print("❌ No .html files found under \(directory.path). Nothing was audited.")
++            return 1
++        }
+ 
+         var perRule: [PageAudit.Rule: (findings: Int, pages: Int)] = [:]
+         for (path, html) in pages {
+@@ -58,7 +63,9 @@ enum SiteAudit {
+             }
+             total += unstyled.count
+         } else {
+-            print("ClassAudit: skipped, no compiled stylesheet at \(stylesheet.path)")
++            // Run before Tailwind, or pointed at the wrong folder: that is a failure, not a pass.
++            print("❌ ClassAudit could not run: no compiled stylesheet at \(stylesheet.path)")
++            total += 1
+         }
+ 
+         // Text contrast, read from class names. Reported always; counted as a failure only
+diff --git a/Sources/21-dev/SiteGenerator.swift b/Sources/21-dev/SiteGenerator.swift
+index b84d6a6..9b6b35d 100644
+--- a/Sources/21-dev/SiteGenerator.swift
++++ b/Sources/21-dev/SiteGenerator.swift
+@@ -254,15 +254,8 @@ struct SiteGenerator {
+         let sitemap = SiteRoutes.indexedPages(posts: posts)
+         let allPages = SiteRoutes.allPages(posts: posts)
+         
+-        // Render site with automatic CSS collection and generation
+-        try await renderSitemap(
+-            allPages,
+-            to: outputURL,
+-            baseCSS: projectURL.appending(path: "../Resources/21-dev/static/style.base.css"),
+-            stylesheet: "../../Resources/21-dev/static/style.input.css"
+-        )
+-        
+-        // Refuse to ship a page that fails a structural accessibility rule.
++        // Refuse to write a page that fails a structural accessibility rule. Every page is
++        // rendered and audited first; nothing is written unless all of them pass.
+         var auditFailures = 0
+         for (path, view) in allPages.sorted(by: { $0.key < $1.key }) {
+             for finding in try PageAudit.findings(inHTML: try renderHTML(view)) {
+@@ -271,10 +264,19 @@ struct SiteGenerator {
+             }
+         }
+         guard auditFailures == 0 else {
+-            fatalError("PageAudit found \(auditFailures) problem(s); no site was published")
++            print("❌ PageAudit found \(auditFailures) problem(s). No page was written.")
++            exit(1)
+         }
+         print("✅ PageAudit passed on \(allPages.count) pages")
+ 
++        // Render site with automatic CSS collection and generation
++        try await renderSitemap(
++            allPages,
++            to: outputURL,
++            baseCSS: projectURL.appending(path: "../Resources/21-dev/static/style.base.css"),
++            stylesheet: "../../Resources/21-dev/static/style.input.css"
++        )
++
+         // Generate sitemap.xml
+         try generateSitemapXML(from: sitemap, to: outputURL)
+         
+diff --git a/Sources/DesignSystem/Audit/ContrastAudit.swift b/Sources/DesignSystem/Audit/ContrastAudit.swift
+index d053069..71fdc69 100644
+--- a/Sources/DesignSystem/Audit/ContrastAudit.swift
++++ b/Sources/DesignSystem/Audit/ContrastAudit.swift
+@@ -17,9 +17,10 @@ import SwiftSoup
+ /// with the WCAG 2.2 minimum: 4.5:1, or 3:1 for large text (1.4.3 Contrast (Minimum), AA).
+ ///
+ /// It reads markup, not pixels. It does not see colour set by a stylesheet rule, a `style`
+-/// attribute, an image behind the text, or a hover or focus state, and it skips a colour
+-/// with an opacity suffix (`bg-white/10`). A browser scan is still needed; this catches the
+-/// common case early and on every build.
++/// attribute, an image behind the text, or a hover or focus state. Where it cannot tell
++/// what a colour is (an opacity suffix such as `bg-white/10`, an `opacity-…` class, a colour
++/// written as `rgb(…)`) it skips the element and does not guess. A browser scan is still
++/// needed; this catches the common case early and on every build.
+ public enum ContrastAudit {
+     /// Which of the two colour schemes to evaluate.
+     public enum Scheme: String, Sendable, CaseIterable {
+@@ -124,8 +125,8 @@ public enum ContrastAudit {
+             let ownText = element.textNodes().map { $0.getWholeText() }.joined()
+                 .trimmingCharacters(in: .whitespacesAndNewlines)
+             guard !ownText.isEmpty, try isVisible(element) else { continue }
+-            guard let text = try nearest("text", from: element, scheme: scheme, fallback: ("(default)", [pageText])),
+-                  let background = try nearestBackground(from: element, scheme: scheme, fallback: ("(page)", [pageBackground]))
++            guard let (text, behind) = try nearestText(from: element, scheme: scheme, fallback: ("(default)", [pageText])),
++                  let background = try nearestBackground(from: behind, scheme: scheme, fallback: ("(page)", [pageBackground]))
+             else { continue }   // a colour we cannot resolve, such as one with an opacity suffix
+             let ratio = text.colors.flatMap { t in background.colors.map { t.contrast(against: $0) } }.min() ?? 21
+             let required = try isLargeText(element) ? 3.0 : 4.5
+@@ -152,44 +153,65 @@ public enum ContrastAudit {
+ 
+     /// The unprefixed classes on an element, with `dark:` classes taking their place in the dark scheme.
+     private static func classes(of element: Element, scheme: Scheme) throws -> (plain: [String], dark: [String]) {
+-        let all = try element.attr("class").split(whereSeparator: \.isWhitespace).map(String.init)
++        // A leading `!` marks a class as important; it names the same colour.
++        let all = try element.attr("class").split(whereSeparator: \.isWhitespace)
++            .map { $0.hasPrefix("!") ? String($0.dropFirst()) : String($0) }
+         let plain = all.filter { !$0.contains(":") }
+         let dark = scheme == .dark ? all.filter { $0.hasPrefix("dark:") }.map { String($0.dropFirst(5)) }.filter { !$0.contains(":") } : []
+         return (plain, dark)
+     }
+ 
+-    /// The nearest element, from `start` outward, with a class that sets `property`.
+-    /// Returns `nil` when that class cannot be resolved to a colour.
+-    private static func nearest(_ property: String, from start: Element, scheme: Scheme, fallback: Resolved) throws -> Resolved? {
++    /// The colour stops of a gradient written on one element: `from-…`, `via-…` and `to-…`.
++    /// Returns `nil` if there are none or any cannot be resolved.
++    private static func gradientStops(in candidates: [String]) -> Resolved? {
++        let stops = candidates.filter { name in ["from", "via", "to"].contains { isColorSetter(name, property: $0) } }
++        let colors = stops.compactMap { name in
++            color(ofClass: name, property: "from") ?? color(ofClass: name, property: "via") ?? color(ofClass: name, property: "to")
++        }
++        guard !colors.isEmpty, colors.count == stops.count else { return nil }
++        return (stops.joined(separator: " "), colors)
++    }
++
++    /// The text colour of `start`: the nearest element, going outward, with a class that sets it.
++    ///
++    /// Also returns the element to start looking for the background from. That is `start`,
++    /// except for gradient text (`text-transparent bg-clip-text`): there the element's own
++    /// gradient is the text's colour, so the background is whatever is behind that element.
++    /// Returns `nil` when a class sets the colour and it cannot be resolved.
++    private static func nearestText(from start: Element, scheme: Scheme, fallback: Resolved) throws -> (Resolved, Element)? {
+         var current: Element? = start
+         while let element = current {
+             let (plain, dark) = try classes(of: element, scheme: scheme)
+             for candidates in [dark, plain] {
+-                let setters = candidates.filter { isColorClass($0, property: property) }
++                if candidates.contains("text-transparent") {
++                    guard (plain + dark).contains("bg-clip-text"), let stops = gradientStops(in: plain + dark),
++                          let behind = element.parent() else { return nil }
++                    return (("gradient text " + stops.name, stops.colors), behind)
++                }
++                let setters = candidates.filter { isColorSetter($0, property: "text") }
+                 guard !setters.isEmpty else { continue }
+-                let colors = setters.compactMap { color(ofClass: $0, property: property) }
+-                // A setter we cannot resolve (opacity suffix, `text-inherit`) means we do not know.
++                let colors = setters.compactMap { color(ofClass: $0, property: "text") }
++                // A setter we cannot resolve (opacity suffix, `rgb(…)`) means we do not know.
+                 guard colors.count == setters.count else { return nil }
+-                return (setters.map { "\(property)-" + $0.dropFirst(property.count + 1) }.joined(separator: " "), colors)
++                return ((setters.joined(separator: " "), colors), start)
+             }
+             current = element.parent()
+         }
+-        return fallback
++        return (fallback, start)
+     }
+ 
+-    /// Like `nearest("bg", …)`, but a gradient contributes both of its stops.
++    /// The nearest background, from `start` outward. A gradient contributes all of its stops.
+     private static func nearestBackground(from start: Element, scheme: Scheme, fallback: Resolved) throws -> Resolved? {
+         var current: Element? = start
+         while let element = current {
+             let (plain, dark) = try classes(of: element, scheme: scheme)
+             for candidates in [dark, plain] {
+                 if candidates.contains(where: { $0.hasPrefix("bg-gradient-") }) {
+-                    let stops = candidates.filter { isColorClass($0, property: "from") || isColorClass($0, property: "to") }
+-                    let colors = stops.compactMap { color(ofClass: $0, property: "from") ?? color(ofClass: $0, property: "to") }
+-                    guard !colors.isEmpty, colors.count == stops.count else { return nil }
+-                    return (stops.joined(separator: " "), colors)
++                    // A gradient clipped to its own text paints nothing behind it.
++                    if (plain + dark).contains("bg-clip-text") { continue }
++                    return gradientStops(in: plain + dark)
+                 }
+-                let setters = candidates.filter { isColorClass($0, property: "bg") && $0 != "bg-transparent" }
++                let setters = candidates.filter { isColorSetter($0, property: "bg") && $0 != "bg-transparent" }
+                 guard !setters.isEmpty else { continue }
+                 let colors = setters.compactMap { color(ofClass: $0, property: "bg") }
+                 guard colors.count == setters.count else { return nil }
+@@ -201,11 +223,18 @@ public enum ContrastAudit {
+     }
+ 
+     /// Whether a class sets a colour for `property`, as opposed to a size or alignment
+-    /// that shares the prefix (`text-sm`, `text-center`, `bg-cover`).
+-    private static func isColorClass(_ className: String, property: String) -> Bool {
++    /// that shares the prefix (`text-sm`, `text-center`, `bg-cover`). It may still be a
++    /// colour this audit cannot resolve; `color(ofClass:property:)` decides that.
++    private static func isColorSetter(_ className: String, property: String) -> Bool {
+         guard className.hasPrefix(property + "-") else { return false }
+         let value = String(className.dropFirst(property.count + 1))
+-        if value.hasPrefix("[#") { return true }
++        if value.hasPrefix("[") {
++            // An arbitrary value. `text-[14px]` and `text-[length:…]` are sizes; anything else
++            // (`[#abc]`, `[rgb(…)]`, `[color:…]`, `[url(…)]`) sets what is painted.
++            let inner = value.dropFirst()
++            let isSize = inner.first.map { $0.isNumber || $0 == "." } == true || inner.hasPrefix("length:")
++            return !isSize
++        }
+         let name = value.split(separator: "/").first.map(String.init) ?? value
+         return TailwindPalette.colors[name] != nil
+     }
+@@ -239,15 +268,18 @@ public enum ContrastAudit {
+         return pixels >= 24 || (pixels >= 18.66 && bold == true)
+     }
+ 
+-    /// False for text that is never painted: inside `<svg>`, `<script>`, `<style>`, a `hidden`
+-    /// element, or one that is visually hidden with `sr-only`.
++    /// False for text that is not judged: inside `<svg>`, `<script>`, `<style>`, a `hidden`
++    /// or `invisible` element, one that is visually hidden with `sr-only`, a disabled control
++    /// (WCAG exempts those), or anything faded with an `opacity-…` class, whose real colour
++    /// this audit cannot work out.
+     private static func isVisible(_ start: Element) throws -> Bool {
+         var current: Element? = start
+         while let element = current {
+             if ["svg", "script", "style", "template", "noscript", "head", "title"].contains(element.tagName()) { return false }
+-            if element.hasAttr("hidden") { return false }
++            if element.hasAttr("hidden") || element.hasAttr("disabled") { return false }
+             let classes = try element.attr("class").split(whereSeparator: \.isWhitespace).map(String.init)
+-            if classes.contains("sr-only") { return false }
++            if classes.contains("sr-only") || classes.contains("invisible") { return false }
++            if classes.contains(where: { $0.hasPrefix("opacity-") && $0 != "opacity-100" }) { return false }
+             // `hidden` with a breakpoint class that shows it again (`hidden md:flex`) is still content.
+             if classes.contains("hidden"), !classes.contains(where: { $0.contains(":") && !$0.hasSuffix(":hidden") && ["flex", "block", "grid", "inline", "inline-flex", "inline-block"].contains(String($0.split(separator: ":").last ?? "")) }) {
+                 return false
+diff --git a/Sources/DesignSystem/Components/Breadcrumb.swift b/Sources/DesignSystem/Components/Breadcrumb.swift
+index 7b9e23d..3aafba4 100644
+--- a/Sources/DesignSystem/Components/Breadcrumb.swift
++++ b/Sources/DesignSystem/Components/Breadcrumb.swift
+@@ -91,10 +91,11 @@ public struct Breadcrumb: View {
+                 .padding(.vertical, 4)
+                 .focusRing()
+         } else {
++            // A level with no link is plain text. Only the last one is the current page.
+             Span(level.name)
+                 .textColor(.palette(.gray, darkness: 900))
+                 .padding(.vertical, 4)
+-                .ariaCurrent(.page)
++                .ariaCurrent(isLast ? .page : nil)
+         }
+     }
+ }
+diff --git a/Sources/DesignSystem/Components/CodeBlock.swift b/Sources/DesignSystem/Components/CodeBlock.swift
+index 84d5c93..652f2ed 100644
+--- a/Sources/DesignSystem/Components/CodeBlock.swift
++++ b/Sources/DesignSystem/Components/CodeBlock.swift
+@@ -5,6 +5,7 @@
+ //  See the accompanying file LICENSE for information
+ //
+ 
++import Foundation
+ import Slipstream
+ 
+ /// A syntax-coloured code sample in a dark panel, with a copy button.
+@@ -16,6 +17,7 @@ import Slipstream
+ /// - A long line scrolls inside the panel. It is never cut off and never widens the page.
+ /// - The scrolling area can be focused and scrolled from the keyboard, and has a name.
+ /// - Every character is escaped, so a sample can contain `<`, `&` and quotes.
++/// - Indentation, double spaces and tabs are kept exactly as written.
+ ///
+ /// ```swift
+ /// CodeBlock(lines: [
+@@ -57,6 +59,23 @@ public struct CodeBlock: View {
+         lines.map(\.text).joined(separator: "\n")
+     }
+ 
++    /// The sample as HTML: one `<span>` per coloured run, lines separated by a line break.
++    /// Text and class names are escaped; spaces and tabs are kept exactly.
++    public var markup: String {
++        lines.map { line in
++            Self.segments(for: line).map { segment in
++                "<span class=\"\(Self.escape(segment.cssClass))\">\(Self.escape(segment.text))</span>"
++            }.joined()
++        }.joined(separator: "\n")
++    }
++
++    private static func escape(_ text: String) -> String {
++        text.replacingOccurrences(of: "&", with: "&amp;")
++            .replacingOccurrences(of: "<", with: "&lt;")
++            .replacingOccurrences(of: ">", with: "&gt;")
++            .replacingOccurrences(of: "\"", with: "&quot;")
++    }
++
+     /// Splits a line into coloured runs.
+     ///
+     /// Highlights are applied left to right in the order they first occur. A highlight that
+@@ -106,14 +125,10 @@ public struct CodeBlock: View {
+         Div {
+             Preformatted {
+                 Code {
+-                    ForEach(lines.indices, id: \.self) { index in
+-                        ForEach(Self.segments(for: lines[index]), id: \.self) { segment in
+-                            Span(segment.text).modifier(ClassModifier(add: segment.cssClass))
+-                        }
+-                        if index < lines.count - 1 {
+-                            DOMString("\n")
+-                        }
+-                    }
++                    // Written as one escaped string, not as `Span` views: the renderer collapses
++                    // runs of spaces in text two levels below `<pre>`, which would flatten
++                    // indentation. `markup` escapes every character it did not write itself.
++                    RawHTML(markup)
+                 }
+             }
+             // `min-w-0` lets the block shrink inside its flex row; `overflow-x-auto` then
+diff --git a/Sources/DesignSystem/Components/NavigationMenu.swift b/Sources/DesignSystem/Components/NavigationMenu.swift
+index 29efec9..d55bc9b 100644
+--- a/Sources/DesignSystem/Components/NavigationMenu.swift
++++ b/Sources/DesignSystem/Components/NavigationMenu.swift
+@@ -83,6 +83,8 @@ public struct NavigationMenu: View, StyleModifier {
+             ExternalLink(link.title, destination: URL(string: link.href), newTab: link.isExternal)
+                 .display(.block)
+                 .padding(.horizontal, inPanel ? 8 : 12)
++                // The row of links spreads out from `lg`, as it did before this part existed.
++                .padding(.horizontal, inPanel ? 8 : 24, condition: .startingAt(.large))
+                 .padding(.vertical, inPanel ? 12 : 8)
+                 .textStyle(.label)
+                 .textColor(.palette(.gray, darkness: 700))
+diff --git a/Sources/DesignSystem/Components/SiteHeader.swift b/Sources/DesignSystem/Components/SiteHeader.swift
+index 87931dc..03d5f77 100644
+--- a/Sources/DesignSystem/Components/SiteHeader.swift
++++ b/Sources/DesignSystem/Components/SiteHeader.swift
+@@ -100,7 +100,8 @@ public struct SiteHeader: View {
+         .background(.ultraThin)                     // backdrop-blur-sm
+         .zIndex(50)
+         // While the menu is open the header is tall. It scrolls with the page instead of staying fixed over it.
+-        .modifier(ClassModifier(add: "has-[details[open]]:static"))
++        // Only below `md`: the menu is hidden above it, and may have been left open before a resize.
++        .modifier(ClassModifier(add: "max-md:has-[details[open]]:static"))
+     }
+ }
+ 
+diff --git a/Sources/DesignSystem/Foundations/InlineText.swift b/Sources/DesignSystem/Foundations/InlineText.swift
+index 859a3a8..8a5f022 100644
+--- a/Sources/DesignSystem/Foundations/InlineText.swift
++++ b/Sources/DesignSystem/Foundations/InlineText.swift
+@@ -66,7 +66,7 @@ public struct InlineText: View {
+                 case .text(let text):
+                     DOMString(text)
+                 case .link(let text, let destination):
+-                    if let url = URL(string: destination), !destination.isEmpty {
++                    if Self.isLinkable(text: text, destination: destination), let url = URL(string: destination) {
+                         link(text, url)
+                     } else {
+                         DOMString(text)
+@@ -85,6 +85,17 @@ public struct InlineText: View {
+         }
+     }
+ 
++    /// A link needs visible text and an address this site would write: a place on the page
++    /// (`#id`), a path (`/blog/`), or an `http`, `https` or `mailto` address, with no spaces.
++    /// Anything else, including `javascript:`, is left as text.
++    static func isLinkable(text: String, destination: String) -> Bool {
++        guard text.contains(where: { !$0.isWhitespace }),
++              !destination.contains(where: \.isWhitespace) else { return false }
++        if destination.hasPrefix("//") { return false }
++        let lowered = destination.lowercased()
++        return ["#", "/", "http://", "https://", "mailto:"].contains { lowered.hasPrefix($0) } && destination.count > 1
++    }
++
+     /// Splits a string into text and `[text](address)` links.
+     ///
+     /// Anything that is not a complete link stays text: an unclosed bracket, a bracket with
+@@ -97,6 +108,8 @@ public struct InlineText: View {
+         func flush() {
+             if !text.isEmpty { parts.append(.text(text)); text = "" }
+         }
++        // Once a search for `]` fails there is none left, so later `[` are not searched again.
++        var noClosingBracketAhead = false
+         while index < characters.count {
+             let character = characters[index]
+             if character == "\\", index + 1 < characters.count, characters[index + 1] == "[" {
+@@ -104,19 +117,26 @@ public struct InlineText: View {
+                 index += 2
+                 continue
+             }
+-            if character == "[",
+-               let close = characters[index...].firstIndex(of: "]"),
+-               close + 1 < characters.count, characters[close + 1] == "(",
+-               let end = characters[(close + 1)...].firstIndex(of: ")"),
+-               close > index + 1, end > close + 2,
+-               !characters[(index + 1)..<close].contains("[") {
+-                flush()
+-                parts.append(.link(
+-                    text: String(characters[(index + 1)..<close]),
+-                    destination: String(characters[(close + 2)..<end])
+-                ))
+-                index = end + 1
+-                continue
++            if character == "[", !noClosingBracketAhead {
++                guard let close = characters[index...].firstIndex(of: "]") else {
++                    noClosingBracketAhead = true
++                    text.append(character)
++                    index += 1
++                    continue
++                }
++                if close + 1 < characters.count, characters[close + 1] == "(",
++                   let end = characters[(close + 1)...].firstIndex(of: ")"),
++                   close > index + 1, end > close + 2,
++                   !characters[(index + 1)..<close].contains("[") {
++                    let linkText = String(characters[(index + 1)..<close])
++                    let destination = String(characters[(close + 2)..<end])
++                    if isLinkable(text: linkText, destination: destination) {
++                        flush()
++                        parts.append(.link(text: linkText, destination: destination))
++                        index = end + 1
++                        continue
++                    }
++                }
+             }
+             text.append(character)
+             index += 1
+diff --git a/Sources/DesignSystem/Foundations/TextStyle.swift b/Sources/DesignSystem/Foundations/TextStyle.swift
+index 1d73d32..40be6c0 100644
+--- a/Sources/DesignSystem/Foundations/TextStyle.swift
++++ b/Sources/DesignSystem/Foundations/TextStyle.swift
+@@ -25,7 +25,7 @@ public enum TextStyle: String, Sendable, CaseIterable {
+     case subheading
+     /// 20px regular. The sentence under a heading.
+     case lead
+-    /// 18px regular, 28px line height. Long-form paragraphs.
++    /// 18px regular. Long-form paragraphs. (Tailwind's 18px size already sets a 28px line height.)
+     case bodyLarge
+     /// 16px regular.
+     case body
+@@ -50,7 +50,7 @@ extension View {
+         case .heading: fontSize(.extraLarge).fontWeight(.semibold)
+         case .subheading: fontSize(.large).fontWeight(.semibold)
+         case .lead: fontSize(.extraLarge).fontWeight(.regular)
+-        case .bodyLarge: fontSize(.large).fontWeight(.regular).modifier(ClassModifier(add: "leading-7"))
++        case .bodyLarge: fontSize(.large).fontWeight(.regular)
+         case .body: fontSize(.base).fontWeight(.regular)
+         case .label: fontSize(.small).fontWeight(.medium)
+         case .caption: fontSize(.small).fontWeight(.regular)
+diff --git a/Sources/DesignSystem/Models/BreadcrumbTrail.swift b/Sources/DesignSystem/Models/BreadcrumbTrail.swift
+index 2863c6c..7c4121b 100644
+--- a/Sources/DesignSystem/Models/BreadcrumbTrail.swift
++++ b/Sources/DesignSystem/Models/BreadcrumbTrail.swift
+@@ -25,12 +25,18 @@ public struct BreadcrumbTrail: Sendable, Equatable {
+         /// The page's path on this site, starting with a slash: `/packages/`.
+         public let path: String
+ 
+-        /// Creates an ancestor. Stops the build if `path` does not start with a slash.
++        /// Creates an ancestor. Stops the build if `path` is not a path on this site:
++        /// it must start with one slash, not two (`//host/` is another site).
+         public init(name: String, path: String) {
+-            precondition(path.hasPrefix("/"), "BreadcrumbTrail: \"\(path)\" must be a site path starting with /")
++            precondition(Self.isSitePath(path), "BreadcrumbTrail: \"\(path)\" must be a site path starting with a single /")
+             self.name = name
+             self.path = path
+         }
++
++        /// Whether `path` names a page on this site: one leading slash and no whitespace.
++        public static func isSitePath(_ path: String) -> Bool {
++            path.hasPrefix("/") && !path.hasPrefix("//") && !path.contains(where: \.isWhitespace)
++        }
+     }
+ 
+     /// The pages above the current one, outermost first.
+diff --git a/Sources/DesignSystem/Models/FAQModels.swift b/Sources/DesignSystem/Models/FAQModels.swift
+index c27a13e..5f7e300 100644
+--- a/Sources/DesignSystem/Models/FAQModels.swift
++++ b/Sources/DesignSystem/Models/FAQModels.swift
+@@ -39,7 +39,8 @@ public struct FAQItem: Sendable, Identifiable {
+     ///
+     /// `answer` drops link addresses, which is right for search-engine data but loses
+     /// the destination in a text file. A link to a place on the same page, such as
+-    /// `#installation`, is resolved against `pageURL`; with no `pageURL` it becomes plain text.
++    /// `#installation`, or to a path on the same site, such as `/blog/`, is resolved against
++    /// `pageURL`; with no `pageURL` it becomes plain text.
+     /// - Parameter pageURL: The absolute address of the page the answer appears on
+     public func markdownAnswer(pageURL: String? = nil) -> String {
+         guard let html = try? renderHTML(content),
+@@ -63,6 +64,11 @@ public struct FAQItem: Sendable, Identifiable {
+             guard let pageURL else { return inner }
+             return "[\(inner)](\(pageURL)\(href))"
+         }
++        if href.hasPrefix("/"), !href.hasPrefix("//") {
++            // A path on this site. A text file has no base address, so make it absolute.
++            guard let pageURL, let page = URL(string: pageURL), let scheme = page.scheme, let host = page.host else { return inner }
++            return "[\(inner)](\(scheme)://\(host)\(href))"
++        }
+         return "[\(inner)](\(href))"
+     }
+     
+diff --git a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+index 10fcd6c..c925f3b 100644
+--- a/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
++++ b/Tests/DesignSystemTests/Audit/ContrastAuditTests.swift
+@@ -116,6 +116,45 @@ struct ContrastAuditTests {
+         #expect(try pairs("<div class=\"bg-transparent\"><p class=\"text-white\">x</p></div>") == ["text-white on (page)"])
+     }
+ 
++    @Test("gradient text is judged by its own stops against what is behind it")
++    func gradientText() throws {
++        // The section badges on the product page: transparent text showing an orange-to-red gradient.
++        let badge = "<div class=\"bg-white\"><span class=\"text-xs text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-yellow-500 to-red-500\">INTEGRATION</span></div>"
++        let findings = try ContrastAudit.findings(inHTML: badge)
++        #expect(findings.map(\.text) == ["gradient text from-orange-400 via-yellow-500 to-red-500"])
++        #expect(findings.first?.background == "bg-white")
++        #expect(abs((findings.first?.ratio ?? 0) - 1.92) < 0.01, "the yellow stop is the worst")
++        // Transparent text with no clipped gradient is not judged.
++        #expect(try pairs("<p class=\"text-transparent\">x</p>").isEmpty)
++    }
++
++    @Test("a middle gradient stop counts")
++    func viaStop() throws {
++        let html = "<div class=\"bg-gradient-to-r from-gray-900 via-gray-200 to-gray-900\"><span class=\"text-white\">x</span></div>"
++        #expect(try pairs(html) == ["text-white on from-gray-900 via-gray-200 to-gray-900"])
++    }
++
++    @Test("an important class names the same colour")
++    func important() throws {
++        #expect(try pairs("<p class=\"!text-slate-400\">x</p>") == ["text-slate-400 on (page)"])
++    }
++
++    @Test("colours it cannot read are skipped, never replaced by an inherited one")
++    func unreadable() throws {
++        #expect(try pairs("<div class=\"text-gray-900\"><p class=\"text-[rgb(255,255,255)]\">x</p></div>").isEmpty)
++        #expect(try pairs("<div class=\"bg-[url(/a.png)]\"><p class=\"text-slate-400\">x</p></div>").isEmpty)
++        // A size written as an arbitrary value is not a colour, so the real colour is still found.
++        #expect(try pairs("<p class=\"text-[14px] text-slate-400\">x</p>") == ["text-slate-400 on (page)"])
++    }
++
++    @Test("faded, invisible and disabled text is not judged")
++    func notJudged() throws {
++        #expect(try pairs("<div class=\"opacity-50\"><p class=\"text-gray-900\">x</p></div>").isEmpty)
++        #expect(try pairs("<p class=\"invisible text-slate-400\">x</p>").isEmpty)
++        #expect(try pairs("<button disabled class=\"text-slate-400\">x</button>").isEmpty)
++        #expect(try pairs("<div class=\"opacity-100\"><p class=\"text-slate-400\">x</p></div>") == ["text-slate-400 on (page)"])
++    }
++
+     @Test("the same pair is reported once with a count; findings come worst first")
+     func grouping() throws {
+         let html = "<p class=\"text-orange-600\">a</p><p class=\"text-slate-400\">b</p><p class=\"text-orange-600\">c</p>"
+diff --git a/Tests/DesignSystemTests/Components/CodeBlockTests.swift b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+index 5f2392e..f6820ce 100644
+--- a/Tests/DesignSystemTests/Components/CodeBlockTests.swift
++++ b/Tests/DesignSystemTests/Components/CodeBlockTests.swift
+@@ -67,6 +67,21 @@ struct CodeBlockTests {
+         #expect(classes.contains("focus-visible:outline-blue-400"))
+     }
+ 
++    @Test("indentation, double spaces and tabs survive rendering")
++    func whitespaceKept() throws {
++        let lines = [
++            CodeLine(text: "func f() {"),
++            CodeLine(text: "    return  x\t// tab", highlights: [CodeHighlight(text: "return", style: .keyword)]),
++            CodeLine(text: "        }  "),
++        ]
++        let html = try TestUtils.renderHTML(CodeBlock(lines: lines))
++        let code = try #require(try SwiftSoup.parseBodyFragment(html).select("pre code").first())
++        #expect(try code.text(trimAndNormaliseWhitespace: false) == "func f() {\n    return  x\t// tab\n        }  ")
++        #expect(html.contains("<span class=\"text-white\">    </span><span class=\"text-[#FF7AB2]\">return</span>"))
++        // What is shown and what is copied are the same text.
++        #expect(try code.text(trimAndNormaliseWhitespace: false) == CodeBlock(lines: lines).plainText)
++    }
++
+     @Test("highlights colour whole words only")
+     func wholeWords() {
+         let line = CodeLine(text: "let letter = outlet", highlights: [CodeHighlight(text: "let", style: .keyword)])
+diff --git a/Tests/DesignSystemTests/Components/ExternalLinkTests.swift b/Tests/DesignSystemTests/Components/ExternalLinkTests.swift
+index eec3748..5862df2 100644
+--- a/Tests/DesignSystemTests/Components/ExternalLinkTests.swift
++++ b/Tests/DesignSystemTests/Components/ExternalLinkTests.swift
+@@ -60,6 +60,16 @@ struct ExternalLinkTests {
+         #expect(try link.attr("aria-label") == "Home")
+     }
+ 
++    @Test("an empty name or hint is treated as none")
++    func emptyNameAndHint() throws {
++        let noName = try anchor(ExternalLink(URL(string: "https://example.com/"), name: "  ") { Text("Docs") })
++        #expect(!noName.hasAttr("aria-label"))
++        #expect(try noName.text() == "Docs (opens in a new tab)")
++        let noHint = try anchor(ExternalLink("Docs", destination: URL(string: "https://example.com/"), hint: ""))
++        #expect(try noHint.text() == "Docs")
++        #expect(try noHint.select("span").isEmpty())
++    }
++
+     @Test("the hint can be changed or left out")
+     func hint() throws {
+         let french = try anchor(ExternalLink("Docs", destination: URL(string: "https://docs.21.dev/"), hint: "(nouvel onglet)"))
+diff --git a/Tests/DesignSystemTests/Foundations/InlineTextTests.swift b/Tests/DesignSystemTests/Foundations/InlineTextTests.swift
+index ff597e8..e878786 100644
+--- a/Tests/DesignSystemTests/Foundations/InlineTextTests.swift
++++ b/Tests/DesignSystemTests/Foundations/InlineTextTests.swift
+@@ -33,6 +33,30 @@ struct InlineTextTests {
+         #expect(InlineText.parse(input) == [.text(input)])
+     }
+ 
++    @Test("a link needs visible text and an address this site would write", arguments: [
++        "[ ](#x)", "[a](not a url)", "[a](#x \"title\")", "[a](javascript:alert(1))", "[a](//evil.example/)",
++        "[a](ftp://example.com/)", "[a](#)", "[a](data:text/html,x)",
++    ])
++    func notLinkable(input: String) {
++        #expect(InlineText.parse(input) == [.text(input)])
++    }
++
++    @Test("site paths, page anchors, web and mail addresses are links", arguments: [
++        "#installation", "/blog/", "https://example.com/a?b=1", "http://example.com", "mailto:hello@21.dev", "HTTPS://EXAMPLE.COM/",
++    ])
++    func linkable(destination: String) {
++        #expect(InlineText.parse("[a](\(destination))") == [.link(text: "a", destination: destination)])
++    }
++
++    @Test("parts built by hand follow the same rule, and a long run of brackets parses quickly")
++    func handBuiltAndLong() throws {
++        let html = try TestUtils.renderHTML(InlineText(parts: [.link(text: "", destination: "#x"), .link(text: "go", destination: "javascript:x")]))
++        #expect(try SwiftSoup.parseBodyFragment(html).select("a").isEmpty())
++        let clock = ContinuousClock()
++        let elapsed = clock.measure { _ = InlineText.parse(String(repeating: "[", count: 20_000)) }
++        #expect(elapsed < .seconds(1))
++    }
++
+     @Test("a backslash writes a literal bracket")
+     func escape() {
+         #expect(InlineText.parse("\\[not a link](#x)") == [.text("[not a link](#x)")])
+diff --git a/Tests/DesignSystemTests/Foundations/TextStyleTests.swift b/Tests/DesignSystemTests/Foundations/TextStyleTests.swift
+index 29dc9a4..1c112c0 100644
+--- a/Tests/DesignSystemTests/Foundations/TextStyleTests.swift
++++ b/Tests/DesignSystemTests/Foundations/TextStyleTests.swift
+@@ -18,7 +18,7 @@ struct TextStyleTests {
+         (TextStyle.display, ["text-4xl", "md:text-6xl", "font-bold"]),
+         (.title1, ["text-4xl", "font-bold"]), (.title2, ["text-3xl", "font-bold"]), (.title3, ["text-2xl", "font-bold"]),
+         (.heading, ["text-xl", "font-semibold"]), (.subheading, ["text-lg", "font-semibold"]),
+-        (.lead, ["text-xl", "font-normal"]), (.bodyLarge, ["text-lg", "font-normal", "leading-7"]),
++        (.lead, ["text-xl", "font-normal"]), (.bodyLarge, ["text-lg", "font-normal"]),
+         (.body, ["text-base", "font-normal"]), (.label, ["text-sm", "font-medium"]), (.caption, ["text-sm", "font-normal"]),
+         (.eyebrow, ["text-xs", "font-medium", "uppercase", "tracking-widest"]),
+     ])
+diff --git a/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift b/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
+index 8571de3..c0b255b 100644
+--- a/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
++++ b/Tests/DesignSystemTests/Models/BreadcrumbTrailTests.swift
+@@ -70,6 +70,18 @@ struct BreadcrumbTrailTests {
+         #expect(try document.select("span[aria-hidden=true]").size() == 2, "one hidden separator between each pair")
+     }
+ 
++    @Test("only the last level is the current page, even if an earlier one has no link")
++    func oneCurrent() throws {
++        let levels = [BreadcrumbLevel(name: "Home", href: "/"), BreadcrumbLevel(name: "Middle"), BreadcrumbLevel(name: "Here")]
++        let document = try SwiftSoup.parseBodyFragment(try TestUtils.renderHTML(Breadcrumb(levels: levels)))
++        #expect(try document.select("[aria-current]").array().map { try $0.text() } == ["Here"])
++    }
++
++    @Test("a path must be on this site", arguments: [("/", true), ("/blog/", true), ("//evil.example/", false), ("blog/", false), ("https://x.example/", false), ("/a b/", false), ("", false)])
++    func sitePaths(path: String, valid: Bool) {
++        #expect(BreadcrumbTrail.Ancestor.isSitePath(path) == valid)
++    }
++
+     @Test("a page with no ancestors shows no trail and no empty landmark")
+     func single() throws {
+         let html = try TestUtils.renderHTML(Div { Breadcrumb(trail: BreadcrumbTrail([], current: "Home")) })
+diff --git a/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift b/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
+index b86b354..ed023b8 100644
+--- a/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
++++ b/Tests/DesignSystemTests/Models/FAQMarkdownTests.swift
+@@ -44,6 +44,19 @@ struct FAQMarkdownTests {
+         #expect(linked.markdownAnswer() == "See the [guide](https://docs.example.com/guide/) or install it first.")
+     }
+ 
++    @Test("a path on the same site is made absolute, or becomes text with no page address")
++    func sitePath() {
++        let item = FAQItem(question: "Q") {
++            Div {
++                Span("Read the ")
++                Link("blog", destination: URL(string: "/blog/")!)
++                Span(" first.")
++            }
++        }
++        #expect(item.markdownAnswer(pageURL: "https://example.com/p/") == "Read the [blog](https://example.com/blog/) first.")
++        #expect(item.markdownAnswer() == "Read the blog first.")
++    }
++
+     @Test("the search-engine answer still has no addresses in it")
+     func answerUnchanged() {
+         #expect(linked.answer == "See the guide or install it first.")
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,455 @@
+<!-- The site template renders the skip link and SiteHeader here. -->
+<main id="main" class="bg-white text-gray-900 selection:bg-orange-200 selection:text-gray-950 dark:bg-gray-950 dark:text-gray-50 dark:selection:bg-orange-900 dark:selection:text-white">
+
+  <!-- 1. Breadcrumb (feeds BreadcrumbList: Home, Packages, P256K). Phones show the parent link only. -->
+  <nav aria-label="Breadcrumb" class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+    <ol class="flex flex-wrap items-center gap-x-2 text-sm text-gray-600 dark:text-gray-400">
+      <li class="hidden md:block"><a href="/" class="inline-flex min-h-6 items-center rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Home</a></li>
+      <li class="flex items-center gap-x-2 md:before:text-gray-400 md:before:content-['/'] dark:md:before:text-gray-600"><a href="/packages/" class="inline-flex min-h-6 items-center gap-1 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] md:hidden"><path d="M15 6l-6 6 6 6"/></svg>Packages</a></li>
+      <li class="hidden items-center gap-x-2 before:text-gray-400 before:content-['/'] md:flex dark:before:text-gray-600"><span aria-current="page" class="font-semibold text-gray-900 dark:text-gray-50">P256K</span></li>
+    </ol>
+  </nav>
+
+  <!-- 2. Hero: name, one-liner, install line, docs link, point-addition explorer -->
+  <section aria-labelledby="hero-title" class="pb-16 pt-10 md:pb-24 md:pt-14">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
+
+      <div class="min-w-0">
+        <div class="overflow-clip pb-[0.08em]">
+          <h1 id="hero-title" class="text-[3.5rem] font-bold leading-[1.02] tracking-[-0.03em] motion-safe:animate-[line-up_500ms_var(--ease-out-expo)_both] sm:text-7xl xl:text-[5.5rem]">P256K is<br>
+secp256k1<br>
+for Swift.</h1>
+        </div>
+        <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-gray-600 motion-safe:animate-[rise_500ms_var(--ease-out-expo)_80ms_both] dark:text-gray-400">An efficient library for Bitcoin app development: type-safe keys, ECDSA and Schnorr signatures on top of <a href="https://github.com/bitcoin-core/secp256k1" class="rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">libsecp256k1</a>, the C library from Bitcoin Core.</p>
+
+        <div class="mt-8 max-w-[34rem] motion-safe:animate-[rise_500ms_var(--ease-out-expo)_140ms_both]">
+          <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Add this line to the dependencies in <code class="font-mono">Package.swift</code></p>
+          <div class="mt-2 flex items-start gap-1 rounded-lg bg-gray-950 py-1.5 pl-4 pr-1.5 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800">
+            <code id="hero-install" tabindex="0" class="code-wrap whitespace-pre-wrap [overflow-wrap:anywhere] min-w-0 flex-1 select-all rounded-sm py-1.5 font-mono text-sm leading-relaxed text-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">.package(<span class="code-br"></span>url: "https://github.com/21-DOT-DEV/swift-secp256k1", <span class="code-br"></span>.upToNextMinor(from: "0.25.1"))</code>
+            <span class="relative shrink-0"><button type="button" hidden data-copy="hero-install" aria-label="Copy the Package.swift dependency line" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400"><span class="[[data-copy=ready]_&]:hidden">Click the line to select it, then copy. </span>It copies as a single line. <a href="#installation" class="rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Xcode and CocoaPods steps</a> are further down.</p>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 motion-safe:animate-[rise_500ms_var(--ease-out-expo)_200ms_both]">
+          <a href="https://docs.21.dev/documentation/p256k/" class="ripple inline-flex min-h-11 items-center rounded-lg bg-orange-700 px-5 font-semibold text-white transition-colors duration-150 hover:bg-orange-800 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Read the P256K docs</a>
+          <a href="https://github.com/21-DOT-DEV/swift-secp256k1" class="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-5 font-semibold text-gray-900 transition-colors duration-150 hover:border-gray-900 active:translate-y-px dark:border-gray-700 dark:text-gray-50 dark:hover:border-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">View the source on GitHub</a>
+        </div>
+
+        <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm motion-safe:animate-[rise_500ms_var(--ease-out-expo)_260ms_both]">
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Version</dt>
+            <dd class="mt-1 font-mono font-medium tabular-nums">0.25.1</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Swift</dt>
+            <dd class="mt-1 font-medium tabular-nums">6.1 or newer</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Platforms</dt>
+            <dd class="mt-1 font-medium">iOS, macOS, watchOS, tvOS, Linux</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">License</dt>
+            <dd class="mt-1 font-medium">MIT</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Supported by</dt>
+            <dd class="mt-1 font-medium"><a href="https://geyser.fund/" class="inline-flex min-h-6 items-center rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Geyser Fund</a> and <a href="https://opensats.org/" class="inline-flex min-h-6 items-center rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">OpenSats</a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Signature: point-addition explorer. Radio state, no script. -->
+      <figure class="ex group/ex min-w-0 motion-safe:animate-[rise_500ms_var(--ease-out-expo)_160ms_both]">
+        <fieldset class="min-w-0">
+          <legend class="text-sm font-semibold text-gray-900 dark:text-gray-50">Point addition example</legend>
+          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <label for="add-chord" class="pick-chord group/pick relative flex min-h-12 cursor-pointer flex-col justify-center rounded-lg border border-gray-300 px-3 py-1.5 transition-colors duration-150 hover:border-gray-900 has-[:checked]:border-gray-900 has-[:checked]:bg-gray-900 has-[:checked]:text-white dark:border-gray-700 dark:hover:border-gray-300 dark:has-[:checked]:border-gray-50 dark:has-[:checked]:bg-gray-50 dark:has-[:checked]:text-gray-950 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:has-[:focus-visible]:outline-orange-400">
+              <input type="radio" name="add" id="add-chord" class="ex-p1 sr-only" checked>
+              <span class="font-mono text-sm group-has-[:checked]/pick:font-semibold">P + Q</span>
+              <span class="text-xs text-gray-600 group-has-[:checked]/pick:text-gray-300 dark:text-gray-400 dark:group-has-[:checked]/pick:text-gray-700">chord</span>
+            </label>
+            <label for="add-double" class="pick-double group/pick relative flex min-h-12 cursor-pointer flex-col justify-center rounded-lg border border-gray-300 px-3 py-1.5 transition-colors duration-150 hover:border-gray-900 has-[:checked]:border-gray-900 has-[:checked]:bg-gray-900 has-[:checked]:text-white dark:border-gray-700 dark:hover:border-gray-300 dark:has-[:checked]:border-gray-50 dark:has-[:checked]:bg-gray-50 dark:has-[:checked]:text-gray-950 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:has-[:focus-visible]:outline-orange-400">
+              <input type="radio" name="add" id="add-double" class="ex-p2 sr-only">
+              <span class="font-mono text-sm group-has-[:checked]/pick:font-semibold">P + P</span>
+              <span class="text-xs text-gray-600 group-has-[:checked]/pick:text-gray-300 dark:text-gray-400 dark:group-has-[:checked]/pick:text-gray-700">tangent</span>
+            </label>
+            <label for="add-inverse" class="pick-inverse group/pick relative flex min-h-12 cursor-pointer flex-col justify-center rounded-lg border border-gray-300 px-3 py-1.5 transition-colors duration-150 hover:border-gray-900 has-[:checked]:border-gray-900 has-[:checked]:bg-gray-900 has-[:checked]:text-white dark:border-gray-700 dark:hover:border-gray-300 dark:has-[:checked]:border-gray-50 dark:has-[:checked]:bg-gray-50 dark:has-[:checked]:text-gray-950 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:has-[:focus-visible]:outline-orange-400">
+              <input type="radio" name="add" id="add-inverse" class="ex-p3 sr-only">
+              <span class="font-mono text-sm group-has-[:checked]/pick:font-semibold">P + (−P)</span>
+              <span class="text-xs text-gray-600 group-has-[:checked]/pick:text-gray-300 dark:text-gray-400 dark:group-has-[:checked]/pick:text-gray-700">vertical</span>
+            </label>
+            <label for="add-cross" class="pick-cross group/pick relative flex min-h-12 cursor-pointer flex-col justify-center rounded-lg border border-gray-300 px-3 py-1.5 transition-colors duration-150 hover:border-gray-900 has-[:checked]:border-gray-900 has-[:checked]:bg-gray-900 has-[:checked]:text-white dark:border-gray-700 dark:hover:border-gray-300 dark:has-[:checked]:border-gray-50 dark:has-[:checked]:bg-gray-50 dark:has-[:checked]:text-gray-950 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:has-[:focus-visible]:outline-orange-400">
+              <input type="radio" name="add" id="add-cross" class="ex-p4 sr-only">
+              <span class="font-mono text-sm group-has-[:checked]/pick:font-semibold">P + Q</span>
+              <span class="text-xs text-gray-600 group-has-[:checked]/pick:text-gray-300 dark:text-gray-400 dark:group-has-[:checked]/pick:text-gray-700">across the axis</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mt-3 overflow-clip rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+        <svg viewBox="0 0 400 440" width="400" height="440" aria-hidden="true" focusable="false" class="block h-auto w-full">
+          <path class="fill-none stroke-gray-200 stroke-1 dark:stroke-gray-800" d="M42.86 0 V440 M105.71 0 V440 M231.43 0 V440 M294.29 0 V440 M357.14 0 V440 M0 408.57 H400 M0 345.71 H400 M0 282.86 H400 M0 157.14 H400 M0 94.29 H400 M0 31.43 H400"/>
+          <path class="fill-none stroke-gray-400 stroke-1 dark:stroke-gray-600" d="M0 220 H400 M168.57 0 V440"/>
+          <text x="14" y="424" class="fill-gray-600 font-mono text-[15px] dark:fill-gray-400">y² = x³ + 7</text>
+          <path class="fill-none stroke-orange-600 stroke-2 opacity-0 transition-opacity duration-150 [stroke-linecap:round] group-has-[.pick-chord:hover]/ex:opacity-40 group-has-[#add-chord:focus-visible]/ex:opacity-40 dark:stroke-orange-400" d="M97.73 182.36 L270.84 48.27"/>
+          <path class="fill-none stroke-orange-600 stroke-2 opacity-0 transition-opacity duration-150 [stroke-linecap:round] group-has-[.pick-double:hover]/ex:opacity-40 group-has-[#add-double:focus-visible]/ex:opacity-40 dark:stroke-orange-400" d="M103.03 163.91 L265.39 64.48"/>
+          <path class="fill-none stroke-orange-600 stroke-2 opacity-0 transition-opacity duration-150 [stroke-linecap:round] group-has-[.pick-inverse:hover]/ex:opacity-40 group-has-[#add-inverse:focus-visible]/ex:opacity-40 dark:stroke-orange-400" d="M137.14 432 L137.14 8"/>
+          <path class="fill-none stroke-orange-600 stroke-2 opacity-0 transition-opacity duration-150 [stroke-linecap:round] group-has-[.pick-cross:hover]/ex:opacity-40 group-has-[#add-cross:focus-visible]/ex:opacity-40 dark:stroke-orange-400" d="M104.74 144.25 L276.4 425.45"/>
+          <path class="fill-none stroke-gray-900 stroke-[2.25] [stroke-linejoin:round] dark:stroke-gray-100" d="M281.4 -9.4 L280.7 -7.5 L280 -5.6 L279.2 -3.7 L278.5 -1.8 L277.8 0.1 L277 2 L276.3 4 L275.5 5.9 L274.8 7.8 L274 9.7 L273.3 11.6 L272.5 13.5 L271.7 15.4 L271 17.3 L270.2 19.2 L269.4 21.2 L268.6 23.1 L267.8 25 L267 26.9 L266.2 28.8 L265.4 30.7 L264.6 32.6 L263.8 34.5 L263 36.5 L262.2 38.4 L261.3 40.3 L260.5 42.2 L259.6 44.1 L258.8 46 L257.9 47.9 L257.1 49.8 L256.2 51.8 L255.3 53.7 L254.4 55.6 L253.5 57.5 L252.6 59.4 L251.7 61.3 L250.8 63.2 L249.8 65.1 L248.9 67 L247.9 69 L247 70.9 L246 72.8 L245 74.7 L244 76.6 L243 78.5 L241.9 80.4 L240.9 82.3 L239.8 84.3 L238.7 86.2 L237.7 88.1 L236.5 90 L235.4 91.9 L234.2 93.8 L233.1 95.7 L231.8 97.6 L230.6 99.5 L229.3 101.5 L228 103.4 L226.7 105.3 L225.3 107.2 L223.9 109.1 L222.4 111 L220.9 112.9 L219.3 114.8 L217.6 116.8 L215.8 118.7 L213.9 120.6 L211.9 122.5 L209.8 124.4 L207.4 126.3 L204.8 128.2 L201.7 130.1 L198.1 132.1 L193.4 134 L185.8 135.9 L151.6 137.8 L144.1 139.7 L139.7 141.6 L136.3 143.5 L133.7 145.4 L131.4 147.3 L129.4 149.3 L127.7 151.2 L126.1 153.1 L124.7 155 L123.4 156.9 L122.2 158.8 L121.1 160.7 L120.1 162.6 L119.2 164.6 L118.3 166.5 L117.5 168.4 L116.7 170.3 L116 172.2 L115.3 174.1 L114.7 176 L114.1 177.9 L113.5 179.8 L113 181.8 L112.5 183.7 L112.1 185.6 L111.7 187.5 L111.3 189.4 L110.9 191.3 L110.6 193.2 L110.3 195.1 L110 197.1 L109.8 199 L109.5 200.9 L109.3 202.8 L109.1 204.7 L109 206.6 L108.8 208.5 L108.7 210.4 L108.6 212.4 L108.5 214.3 L108.5 216.2 L108.5 218.1 L108.5 220 L108.5 221.9 L108.5 223.8 L108.5 225.7 L108.6 227.6 L108.7 229.6 L108.8 231.5 L109 233.4 L109.1 235.3 L109.3 237.2 L109.5 239.1 L109.8 241 L110 242.9 L110.3 244.9 L110.6 246.8 L110.9 248.7 L111.3 250.6 L111.7 252.5 L112.1 254.4 L112.5 256.3 L113 258.2 L113.5 260.1 L114.1 262.1 L114.7 264 L115.3 265.9 L116 267.8 L116.7 269.7 L117.5 271.6 L118.3 273.5 L119.2 275.4 L120.1 277.4 L121.1 279.3 L122.2 281.2 L123.4 283.1 L124.7 285 L126.1 286.9 L127.7 288.8 L129.4 290.7 L131.4 292.7 L133.7 294.6 L136.3 296.5 L139.7 298.4 L144.1 300.3 L151.6 302.2 L185.8 304.1 L193.4 306 L198.1 307.9 L201.7 309.9 L204.8 311.8 L207.4 313.7 L209.8 315.6 L211.9 317.5 L213.9 319.4 L215.8 321.3 L217.6 323.2 L219.3 325.2 L220.9 327.1 L222.4 329 L223.9 330.9 L225.3 332.8 L226.7 334.7 L228 336.6 L229.3 338.5 L230.6 340.4 L231.8 342.4 L233.1 344.3 L234.2 346.2 L235.4 348.1 L236.5 350 L237.7 351.9 L238.7 353.8 L239.8 355.7 L240.9 357.7 L241.9 359.6 L243 361.5 L244 363.4 L245 365.3 L246 367.2 L247 369.1 L247.9 371 L248.9 373 L249.8 374.9 L250.8 376.8 L251.7 378.7 L252.6 380.6 L253.5 382.5 L254.4 384.4 L255.3 386.3 L256.2 388.2 L257.1 390.2 L257.9 392.1 L258.8 394 L259.6 395.9 L260.5 397.8 L261.3 399.7 L262.2 401.6 L263 403.5 L263.8 405.5 L264.6 407.4 L265.4 409.3 L266.2 411.2 L267 413.1 L267.8 415 L268.6 416.9 L269.4 418.8 L270.2 420.7 L271 422.7 L271.7 424.6 L272.5 426.5 L273.3 428.4 L274 430.3 L274.8 432.2 L275.5 434.1 L276.3 436 L277 438 L277.8 439.9 L278.5 441.8 L279.2 443.7 L280 445.6 L280.7 447.5 L281.4 449.4"/>
+          <g class="ex-g1 hidden group-has-[#add-chord:checked]/ex:block">
+          <path class="ex-line fill-none stroke-orange-600 stroke-2 [stroke-linecap:round] dark:stroke-orange-400" pathLength="1" d="M97.73 182.36 L270.84 48.27"/>
+          <path class="ex-drop fill-none stroke-orange-600 stroke-[1.5] [stroke-dasharray:3_5] dark:stroke-orange-400" d="M250.29 64.2 L250.29 375.8"/>
+          <circle cx="118.29" cy="166.44" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="156" cy="137.23" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="250.29" cy="64.2" r="5" class="ex-neg fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle r="4" class="ex-dot fill-orange-600 [--k:34.9%] [offset-distance:100%] [offset-path:path('M118.29_166.44_L250.29_64.2_L250.29_375.8')] dark:fill-orange-400"/>
+          <circle cx="250.29" cy="375.8" r="6.5" class="ex-land fill-orange-600 dark:fill-orange-400"/>
+          <text x="105.29" y="171.44" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">P</text>
+          <text x="149" y="125.23" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">Q</text>
+          <text x="237.29" y="57.2" class="ex-neg fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">−R</text>
+          <text x="236.29" y="381.8" class="ex-late fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">R</text>
+          </g>
+          <g class="ex-g2 hidden group-has-[#add-double:checked]/ex:block">
+          <path class="ex-line fill-none stroke-orange-600 stroke-2 [stroke-linecap:round] dark:stroke-orange-400" pathLength="1" d="M103.03 163.91 L265.39 64.48"/>
+          <path class="ex-drop fill-none stroke-orange-600 stroke-[1.5] [stroke-dasharray:3_5] dark:stroke-orange-400" d="M243.21 78.06 L243.21 361.94"/>
+          <circle cx="137.14" cy="143.02" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="243.21" cy="78.06" r="5" class="ex-neg fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle r="4" class="ex-dot fill-orange-600 [--k:30.5%] [offset-distance:100%] [offset-path:path('M137.14_143.02_L243.21_78.06_L243.21_361.94')] dark:fill-orange-400"/>
+          <circle cx="243.21" cy="361.94" r="6.5" class="ex-land fill-orange-600 dark:fill-orange-400"/>
+          <text x="129.14" y="130.02" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">P</text>
+          <text x="230.21" y="71.06" class="ex-neg fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">−R</text>
+          <text x="229.21" y="367.94" class="ex-late fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">R = 2P</text>
+          </g>
+          <g class="ex-g3 hidden group-has-[#add-inverse:checked]/ex:block">
+          <path class="ex-line fill-none stroke-orange-600 stroke-2 [stroke-linecap:round] dark:stroke-orange-400" pathLength="1" d="M137.14 432 L137.14 8"/>
+          <path class="ex-late fill-none stroke-orange-600 stroke-2 [stroke-linecap:round] [stroke-linejoin:round] dark:stroke-orange-400" d="M131.14 17 L137.14 8 L143.14 17"/>
+          <circle cx="137.14" cy="143.02" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="137.14" cy="296.98" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle r="4" class="ex-dot fill-orange-600 [--k:100%] [offset-distance:100%] [offset-path:path('M137.14_143.02_L137.14_26')] dark:fill-orange-400"/>
+          <text x="150.14" y="134.02" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:start]">P</text>
+          <text x="150.14" y="316.98" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:start]">−P</text>
+          <text x="151.14" y="31" class="ex-late fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:start]">O, at infinity</text>
+          </g>
+          <g class="ex-g4 hidden group-has-[#add-cross:checked]/ex:block">
+          <path class="ex-line fill-none stroke-orange-600 stroke-2 [stroke-linecap:round] dark:stroke-orange-400" pathLength="1" d="M104.74 144.25 L276.4 425.45"/>
+          <path class="ex-drop fill-none stroke-orange-600 stroke-[1.5] [stroke-dasharray:3_5] dark:stroke-orange-400 [--from:bottom]" d="M208.9 314.88 L208.9 125.12"/>
+          <circle cx="118.29" cy="166.44" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="262.86" cy="403.26" r="5" class="fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle cx="208.9" cy="314.88" r="5" class="ex-neg fill-gray-50 stroke-orange-600 stroke-2 dark:fill-gray-900 dark:stroke-orange-400"/>
+          <circle r="4" class="ex-dot fill-orange-600 [--k:47.8%] [offset-distance:100%] [offset-path:path('M118.29_166.44_L208.9_314.88_L208.9_125.12')] dark:fill-orange-400"/>
+          <circle cx="208.9" cy="125.12" r="6.5" class="ex-land fill-orange-600 dark:fill-orange-400"/>
+          <text x="105.29" y="171.44" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">P</text>
+          <text x="249.86" y="410.26" class="fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">Q</text>
+          <text x="195.9" y="329.88" class="ex-neg fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">−R</text>
+          <text x="195.9" y="119.12" class="ex-late fill-gray-900 stroke-gray-50 font-mono text-[16px] font-semibold [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] dark:fill-gray-100 dark:stroke-gray-900 [text-anchor:end]">R</text>
+          </g>
+        </svg>
+        </div>
+
+        <figcaption class="mt-4 text-sm leading-relaxed">
+          <p class="hidden font-mono text-[0.8125rem] leading-relaxed text-gray-700 group-has-[#add-chord:checked]/ex:block dark:text-gray-300">P + Q, chord. The line through P (−1.60, 1.70) and Q (−0.40, 2.63) meets the curve once more, at −R (2.60, 4.96). Flip that point across the x-axis: R = P + Q = (2.60, −4.96).</p>
+          <p class="hidden font-mono text-[0.8125rem] leading-relaxed text-gray-700 group-has-[#add-double:checked]/ex:block dark:text-gray-300">P + P, doubling. One point gives no chord, so take the tangent at P (−1.00, 2.45). It meets the curve again at −R (2.38, 4.52). Flip that point across the x-axis: R = 2P = (2.38, −4.52).</p>
+          <p class="hidden font-mono text-[0.8125rem] leading-relaxed text-gray-700 group-has-[#add-inverse:checked]/ex:block dark:text-gray-300">P + (−P), inverse. P (−1.00, 2.45) and −P (−1.00, −2.45) share an x, so the line is vertical and never meets the curve a third time. The sum is O, the point at infinity, which acts as zero.</p>
+          <p class="hidden font-mono text-[0.8125rem] leading-relaxed text-gray-700 group-has-[#add-cross:checked]/ex:block dark:text-gray-300">P + Q, across the axis. P (−1.60, 1.70) sits above the x-axis, Q (3.00, −5.83) below it. Their line crosses the curve between them at −R (1.28, −3.02). Flip that point: R = P + Q = (1.28, 3.02).</p>
+          <p class="mt-3 text-gray-600 dark:text-gray-400">Drawn over the real numbers as an illustration. secp256k1 itself works over a finite field, where the same rule holds.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3. Code tabs: ECDSA and Schnorr (feeds SoftwareSourceCode). Hovering a step tints its lines. -->
+  <section aria-labelledby="code-title" class="bg-gray-50 py-16 [contain-intrinsic-size:auto_44rem] [content-visibility:auto] md:py-24 dark:bg-gray-900">
+    <div class="steps mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
+      <div class="min-w-0">
+        <h2 id="code-title" class="text-balance text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Create a key, sign a message, verify it</h2>
+        <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">Three calls cover the common case, and they read the same for both signature schemes.</p>
+        <ol class="mt-8 flex flex-col gap-4 border-l border-gray-300 pl-5 text-gray-700 dark:border-gray-700 dark:text-gray-300">
+          <li class="step-1 -ml-[1.3125rem] border-l-2 border-transparent pl-5 transition-colors duration-150 [@media(hover:hover)]:hover:border-orange-600 dark:[@media(hover:hover)]:hover:border-orange-400"><strong class="font-semibold text-gray-900 dark:text-gray-50">Create a keypair.</strong> A new private key gives you its public key.</li>
+          <li class="step-2 -ml-[1.3125rem] border-l-2 border-transparent pl-5 transition-colors duration-150 [@media(hover:hover)]:hover:border-orange-600 dark:[@media(hover:hover)]:hover:border-orange-400"><strong class="font-semibold text-gray-900 dark:text-gray-50">Sign.</strong> The private key signs the message bytes.</li>
+          <li class="step-3 -ml-[1.3125rem] border-l-2 border-transparent pl-5 transition-colors duration-150 [@media(hover:hover)]:hover:border-orange-600 dark:[@media(hover:hover)]:hover:border-orange-400"><strong class="font-semibold text-gray-900 dark:text-gray-50">Verify.</strong> The public key checks the signature against the same bytes.</li>
+        </ol>
+        <p class="mt-4 hidden text-sm text-gray-600 lg:[@media(hover:hover)]:block dark:text-gray-400">Point at a step to find its lines in the code.</p>
+      </div>
+
+      <div class="group/code min-w-0 self-start overflow-clip rounded-xl bg-gray-950 text-gray-100 dark:ring-1 dark:ring-gray-800">
+        <div class="border-b border-gray-800 px-2">
+          <div role="radiogroup" aria-label="Signature scheme" class="tabs grid max-w-[16rem] grid-cols-2 [--tabs:2]">
+            <label for="code-ecdsa" class="relative flex min-h-12 cursor-pointer items-center justify-center px-4 text-sm font-medium text-gray-400 transition-colors duration-150 hover:text-white has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-orange-400"><input type="radio" name="code-scheme" id="code-ecdsa" class="t1 sr-only" checked>ECDSA</label>
+            <label for="code-schnorr" class="relative flex min-h-12 cursor-pointer items-center justify-center px-4 text-sm font-medium text-gray-400 transition-colors duration-150 hover:text-white has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-orange-400"><input type="radio" name="code-scheme" id="code-schnorr" class="t2 sr-only">Schnorr</label>
+            <span class="tab-ind bg-orange-400" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="tab-panel relative hidden group-has-[#code-ecdsa:checked]/code:block">
+          <pre tabindex="0" class="overflow-x-auto p-5 font-mono text-sm leading-relaxed text-white [scrollbar-color:theme(colors.gray.600)_transparent] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400"><code id="code-ecdsa-source"><span class="ln -mx-5 block px-5"><span class="text-[#FF7AB2]">import</span> P256K
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-gray-400">// Create ECDSA keypair</span>
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> priv = <span class="text-[#FF7AB2]">try</span>! P256K.<span class="text-[#D0A8FF]">Signing</span>.<span class="text-[#D0A8FF]">PrivateKey</span>()
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> pub = priv.<span class="text-[#A167E6]">publicKey</span>
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-gray-400">// Sign message with private key</span>
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> msg = <span class="text-[#FF8170]">"Hello Bitcoin"</span>.<span class="text-[#A167E6]">data</span>(<span class="text-[#A167E6]">using</span>: .<span class="text-[#A167E6]">utf8</span>)!
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> sig = <span class="text-[#FF7AB2]">try</span>! priv.<span class="text-[#A167E6]">signature</span>(for: msg)
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-3 -mx-5 block px-5"><span class="text-gray-400">// Verify signature with public key</span>
+</span><span class="ln ln-3 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> valid = pub.<span class="text-[#A167E6]">isValidSignature</span>(sig, for: msg)
+</span></code></pre>
+          <span class="relative shrink-0 !absolute right-2 top-2"><button type="button" hidden data-copy="code-ecdsa-source" aria-label="Copy the ECDSA example" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          <p class="border-t border-gray-800 px-5 py-4 text-sm text-gray-300">Every option is in the <a href="https://docs.21.dev/documentation/p256k/p256k/signing/" class="font-semibold text-white rounded-sm underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">ECDSA Signatures reference</a>.</p>
+        </div>
+
+        <div class="tab-panel relative hidden group-has-[#code-schnorr:checked]/code:block">
+          <pre tabindex="0" class="overflow-x-auto p-5 font-mono text-sm leading-relaxed text-white [scrollbar-color:theme(colors.gray.600)_transparent] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400"><code id="code-schnorr-source"><span class="ln -mx-5 block px-5"><span class="text-[#FF7AB2]">import</span> P256K
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-gray-400">// Create Schnorr keypair</span>
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> priv = <span class="text-[#FF7AB2]">try</span>! P256K.<span class="text-[#D0A8FF]">Schnorr</span>.<span class="text-[#D0A8FF]">PrivateKey</span>()
+</span><span class="ln ln-1 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> pub = priv.<span class="text-[#A167E6]">publicKey</span>
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-gray-400">// Sign message with private key</span>
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> msg = <span class="text-[#FF8170]">"Bitcoin Script"</span>.<span class="text-[#A167E6]">data</span>(<span class="text-[#A167E6]">using</span>: .<span class="text-[#A167E6]">utf8</span>)!
+</span><span class="ln ln-2 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> sig = <span class="text-[#FF7AB2]">try</span>! priv.<span class="text-[#A167E6]">signature</span>(customMessage: msg)
+</span><span class="ln -mx-5 block px-5">
+</span><span class="ln ln-3 -mx-5 block px-5"><span class="text-gray-400">// Verify signature with public key</span>
+</span><span class="ln ln-3 -mx-5 block px-5"><span class="text-[#FF7AB2]">let</span> valid = pub.xonly.<span class="text-[#A167E6]">isValid</span>(sig, for: msg)
+</span></code></pre>
+          <span class="relative shrink-0 !absolute right-2 top-2"><button type="button" hidden data-copy="code-schnorr-source" aria-label="Copy the Schnorr example" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          <p class="border-t border-gray-800 px-5 py-4 text-sm text-gray-300">Every option is in the <a href="https://docs.21.dev/documentation/p256k/p256k/schnorr/" class="font-semibold text-white rounded-sm underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">Schnorr Signatures reference</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Used by -->
+  <section aria-labelledby="used-by-title" class="py-16 [contain-intrinsic-size:auto_36rem] [content-visibility:auto] md:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 id="used-by-title" class="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Apps and teams using P256K</h2>
+      <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">These projects build on P256K today.</p>
+      <ul class="trail -mx-3 mt-10 grid grid-cols-2 border-t border-gray-200 sm:grid-cols-3 lg:grid-cols-4 dark:border-gray-800">
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://getbittr.com/" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">getbittr</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">getbittr.com</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://fullynoded.app" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Fully Noded</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">fullynoded.app</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://macadamia.cash/" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">macadamia</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">macadamia.cash</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://nos.social" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">nos.social</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">nos.social</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://nostur.com" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Nostur</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">nostur.com</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://bitchat.free/" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Bitchat</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">bitchat.free</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://damus.io" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Damus</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">damus.io</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://galaxoidlabs.com" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Galaxoid Labs</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">galaxoidlabs.com</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://apps.apple.com/us/app/gordian-seed-tool/id1545088229" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Gordian Seed Tool</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">apps.apple.com</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://olas.app/" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Olas</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">olas.app</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://primal.net" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Primal</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">primal.net</span></a></li>
+        <li class="min-w-0 border-b border-gray-200 dark:border-gray-800"><a href="https://synonym.to" class="flex min-h-20 flex-col justify-center rounded-sm px-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><span class="text-lg font-semibold">Synonym</span><span class="font-mono text-xs text-gray-700 dark:text-gray-300">synonym.to</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Features: the scroll moment (a rail drawn through three layers) -->
+  <section aria-labelledby="features-title" class="bg-gray-50 py-16 md:py-24 dark:bg-gray-900">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-8">
+      <div class="min-w-0">
+        <h2 id="features-title" class="text-balance text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Three layers, and you choose how deep to go</h2>
+        <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">P256K sits between your Swift code and libsecp256k1. Start at the package manifest and stop at whichever layer your app needs.</p>
+      </div>
+      <ul class="depth flex min-w-0 flex-col gap-12">
+        <li class="relative pl-10">
+          <span aria-hidden="true" class="absolute left-[7px] top-2 h-[calc(100%+3rem)] w-px bg-gray-300 dark:bg-gray-700"></span>
+          <span aria-hidden="true" class="depth-line absolute left-[6px] top-2 h-[calc(100%+3rem)] w-[3px] rounded-full bg-orange-600 [--from-at:14%] [--to-at:28%] dark:bg-orange-400"></span>
+          <span aria-hidden="true" class="depth-node absolute left-0 top-1.5 size-[15px] rounded-full border-[3px] border-orange-600 bg-white [--at:12%] dark:border-orange-400 dark:bg-gray-900"></span>
+          <p class="font-mono text-sm text-gray-600 dark:text-gray-400">Package.swift</p>
+          <h3 class="mt-1 text-xl font-semibold">Swift Packages Support</h3>
+          <p class="mt-2 max-w-[60ch] leading-relaxed text-gray-600 dark:text-gray-400">P256K ships as a Swift package, so Swift Package Manager and Xcode add it with one dependency line. CocoaPods is covered too.</p>
+        </li>
+        <li class="relative pl-10">
+          <span aria-hidden="true" class="absolute left-[7px] top-2 h-[calc(100%+3rem)] w-px bg-gray-300 dark:bg-gray-700"></span>
+          <span aria-hidden="true" class="depth-line absolute left-[6px] top-2 h-[calc(100%+3rem)] w-[3px] rounded-full bg-orange-600 [--from-at:30%] [--to-at:44%] dark:bg-orange-400"></span>
+          <span aria-hidden="true" class="depth-node absolute left-0 top-1.5 size-[15px] rounded-full border-[3px] border-orange-600 bg-white [--at:28%] dark:border-orange-400 dark:bg-gray-900"></span>
+          <p class="font-mono text-sm text-gray-600 dark:text-gray-400">import P256K</p>
+          <h3 class="mt-1 text-xl font-semibold">Easy Integration</h3>
+          <p class="mt-2 max-w-[60ch] leading-relaxed text-gray-600 dark:text-gray-400">Keys and signatures are type-safe Swift values. Most projects never have to compile the C sources themselves.</p>
+        </li>
+        <li class="relative pl-10">
+          <span aria-hidden="true" class="depth-node absolute left-0 top-1.5 size-[15px] rounded-full border-[3px] border-orange-600 bg-white [--at:44%] dark:border-orange-400 dark:bg-gray-900"></span>
+          <p class="font-mono text-sm text-gray-600 dark:text-gray-400">libsecp256k1</p>
+          <h3 class="mt-1 text-xl font-semibold">Advanced Control</h3>
+          <p class="mt-2 max-w-[60ch] leading-relaxed text-gray-600 dark:text-gray-400">Optional low-level C bindings are there for the cases where you need to call <a href="https://github.com/bitcoin-core/secp256k1" class="rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">libsecp256k1</a> directly.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Install. Keep id="installation": other pages link to it. -->
+  <section id="installation" aria-labelledby="install-title" class="scroll-mt-20 py-16 md:py-24">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:px-8">
+      <div class="group/install min-w-0">
+        <h2 id="install-title" class="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Install P256K 0.25.1</h2>
+        <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">The package lives at <a href="https://github.com/21-DOT-DEV/swift-secp256k1" class="font-mono text-base text-gray-900 [overflow-wrap:anywhere] dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">github.com/21-DOT-DEV/swift-secp256k1</a>. Pick the tool you build with.</p>
+
+        <div role="radiogroup" aria-label="Install with" class="tabs mt-8 grid max-w-xl grid-cols-3 border-b border-gray-200 [--tabs:3] dark:border-gray-800">
+          <label for="install-xcode" class="relative flex min-h-12 cursor-pointer items-center justify-center px-1 text-center text-[0.8125rem] font-medium leading-tight text-gray-600 sm:px-2 sm:text-sm transition-colors duration-150 hover:text-gray-900 has-[:checked]:font-semibold has-[:checked]:text-gray-900 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:text-gray-400 dark:hover:text-gray-50 dark:has-[:checked]:text-gray-50 dark:has-[:focus-visible]:outline-orange-400"><input type="radio" name="install-tool" id="install-xcode" class="t1 sr-only" checked>Xcode</label>
+          <label for="install-spm" class="relative flex min-h-12 cursor-pointer items-center justify-center px-1 text-center text-[0.8125rem] font-medium leading-tight text-gray-600 sm:px-2 sm:text-sm transition-colors duration-150 hover:text-gray-900 has-[:checked]:font-semibold has-[:checked]:text-gray-900 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:text-gray-400 dark:hover:text-gray-50 dark:has-[:checked]:text-gray-50 dark:has-[:focus-visible]:outline-orange-400"><input type="radio" name="install-tool" id="install-spm" class="t2 sr-only">Swift Package Manager</label>
+          <label for="install-pods" class="relative flex min-h-12 cursor-pointer items-center justify-center px-1 text-center text-[0.8125rem] font-medium leading-tight text-gray-600 sm:px-2 sm:text-sm transition-colors duration-150 hover:text-gray-900 has-[:checked]:font-semibold has-[:checked]:text-gray-900 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-orange-700 dark:text-gray-400 dark:hover:text-gray-50 dark:has-[:checked]:text-gray-50 dark:has-[:focus-visible]:outline-orange-400"><input type="radio" name="install-tool" id="install-pods" class="t3 sr-only">CocoaPods</label>
+          <span class="tab-ind bg-orange-700 dark:bg-orange-400" aria-hidden="true"></span>
+        </div>
+
+        <div class="tab-panel hidden pt-6 group-has-[#install-xcode:checked]/install:block">
+          <div class="flex items-start gap-1 rounded-lg bg-gray-950 py-1.5 pl-4 pr-1.5 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800">
+            <code id="install-xcode-source" tabindex="0" class="whitespace-pre-wrap break-all sm:whitespace-pre min-w-0 flex-1 select-all rounded-sm py-1.5 font-mono text-sm leading-relaxed text-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">https://github.com/21-DOT-DEV/swift-secp256k1</code>
+            <span class="relative shrink-0"><button type="button" hidden data-copy="install-xcode-source" aria-label="Copy the repository URL" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          </div>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400"><span class="[[data-copy=ready]_&]:hidden">Click the URL to select it, then copy. </span>Paste it into Xcode.</p>
+          <ol class="mt-6 flex max-w-[65ch] list-decimal flex-col gap-2 pl-5 leading-relaxed text-gray-700 marker:font-semibold marker:text-gray-900 dark:text-gray-300 dark:marker:text-gray-50">
+            <li>In Xcode, open <strong class="font-semibold text-gray-900 dark:text-gray-50">File</strong>, then <strong class="font-semibold text-gray-900 dark:text-gray-50">Add Package Dependencies</strong>.</li>
+            <li>Paste the URL above.</li>
+            <li>Select the <strong class="font-semibold text-gray-900 dark:text-gray-50">Up to Next Minor Version</strong> rule, from <span class="font-mono tabular-nums">0.25.1</span>.</li>
+            <li>Add the package to your target.</li>
+          </ol>
+        </div>
+
+        <div class="tab-panel hidden pt-6 group-has-[#install-spm:checked]/install:block">
+          <div class="flex items-start gap-1 rounded-lg bg-gray-950 py-1.5 pl-4 pr-1.5 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800">
+            <code id="install-spm-source" tabindex="0" class="code-wrap whitespace-pre-wrap [overflow-wrap:anywhere] min-w-0 flex-1 select-all rounded-sm py-1.5 font-mono text-sm leading-relaxed text-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">.package(<span class="code-br"></span>url: "https://github.com/21-DOT-DEV/swift-secp256k1", <span class="code-br"></span>.upToNextMinor(from: "0.25.1"))</code>
+            <span class="relative shrink-0"><button type="button" hidden data-copy="install-spm-source" aria-label="Copy the Package.swift dependency line" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          </div>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400"><span class="[[data-copy=ready]_&]:hidden">Click the line to select it, then copy. </span>It copies as a single line.</p>
+          <p class="mt-6 max-w-[65ch] leading-relaxed text-gray-700 dark:text-gray-300">Add this line to the dependencies array in your <code class="font-mono text-sm">Package.swift</code>, then run <code class="font-mono text-sm">swift build</code>.</p>
+        </div>
+
+        <div class="tab-panel hidden pt-6 group-has-[#install-pods:checked]/install:block">
+          <div class="flex items-start gap-1 rounded-lg bg-gray-950 py-1.5 pl-4 pr-1.5 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800">
+            <code id="install-pods-source" tabindex="0" class="whitespace-pre-wrap break-all sm:whitespace-pre min-w-0 flex-1 select-all rounded-sm py-1.5 font-mono text-sm leading-relaxed text-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">pod 'swift-secp256k1', '~&gt; 0.25.1'</code>
+            <span class="relative shrink-0"><button type="button" hidden data-copy="install-pods-source" aria-label="Copy the Podfile line" class="group/copy size-9 rounded-md text-gray-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"><span class="grid size-9 place-items-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:hidden"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="hidden size-4 fill-none stroke-orange-300 stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round] group-data-[state=copied]/copy:block"><path d="M5 13l4 4L19 7"/></svg></span></button><span role="status" class="sr-only"></span></span>
+          </div>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400"><span class="[[data-copy=ready]_&]:hidden">Click the line to select it, then copy. </span>Paste it into your Podfile.</p>
+          <p class="mt-6 max-w-[65ch] leading-relaxed text-gray-700 dark:text-gray-300">Add this line to your <code class="font-mono text-sm">Podfile</code>, then run <code class="font-mono text-sm">pod install</code>. The prebuilt XCFramework requires a Swift 6.3+ toolchain (Xcode 27).</p>
+        </div>
+      </div>
+
+      <aside aria-labelledby="requirements-title" class="min-w-0 self-start rounded-xl border border-gray-200 p-6 dark:border-gray-800">
+        <h3 id="requirements-title" class="text-base font-semibold">Requirements</h3>
+        <dl class="mt-4 flex flex-col gap-4 text-sm leading-relaxed">
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Source builds with Swift Package Manager</dt>
+            <dd class="mt-1 font-medium">Swift 6.1 or newer</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Prebuilt XCFramework</dt>
+            <dd class="mt-1 font-medium">Swift 6.3 or newer (Xcode 27)</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Platforms</dt>
+            <dd class="mt-1 font-medium">iOS, macOS, watchOS, tvOS, Linux</dd>
+          </div>
+          <div>
+            <dt class="text-gray-600 dark:text-gray-400">Version rule</dt>
+            <dd class="mt-1 font-medium">Up to next minor, from <span class="font-mono tabular-nums">0.25.1</span>. P256K is pre-1.0, so minor releases can change APIs.</dd>
+          </div>
+        </dl>
+        <p class="mt-5 border-t border-gray-200 pt-4 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-400">Page updated <time datetime="2026-11-30">Nov 30, 2026</time>, for version <span class="font-mono tabular-nums">0.25.1</span>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 7. Explore the APIs -->
+  <section aria-labelledby="apis-title" class="bg-gray-50 py-16 [contain-intrinsic-size:auto_34rem] [content-visibility:auto] md:py-24 dark:bg-gray-900">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 id="apis-title" class="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Explore the APIs</h2>
+      <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">The reference on docs.21.dev covers every type. These three pages are where most apps start.</p>
+      <ul class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <li class="min-w-0"><a href="https://docs.21.dev/documentation/p256k/p256k/signing/" class="group/card flex h-full flex-col rounded-xl border border-gray-200 bg-white p-6 transition-[transform,box-shadow,border-color] duration-300 hover:border-gray-900 hover:shadow-lg focus-visible:shadow-lg motion-safe:hover:scale-[1.02] motion-safe:focus-visible:scale-[1.02] motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">
+          <span class="font-mono text-sm text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">P256K.Signing</span>
+          <h3 class="mt-3 text-xl font-semibold">ECDSA Signatures</h3>
+          <p class="mt-2 leading-relaxed text-gray-600 dark:text-gray-400">Sign message bytes and check signatures with ECDSA keys.</p>
+          <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-orange-700 dark:text-orange-400">Read the ECDSA reference<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none [@media(hover:hover)]:group-hover/card:translate-x-0.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a></li>
+        <li class="min-w-0"><a href="https://docs.21.dev/documentation/p256k/p256k/schnorr/" class="group/card flex h-full flex-col rounded-xl border border-gray-200 bg-white p-6 transition-[transform,box-shadow,border-color] duration-300 hover:border-gray-900 hover:shadow-lg focus-visible:shadow-lg motion-safe:hover:scale-[1.02] motion-safe:focus-visible:scale-[1.02] motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">
+          <span class="font-mono text-sm text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">P256K.Schnorr</span>
+          <h3 class="mt-3 text-xl font-semibold">Schnorr Signatures</h3>
+          <p class="mt-2 leading-relaxed text-gray-600 dark:text-gray-400">Schnorr keys, x-only public keys and signatures over custom messages.</p>
+          <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-orange-700 dark:text-orange-400">Read the Schnorr reference<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none [@media(hover:hover)]:group-hover/card:translate-x-0.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a></li>
+        <li class="min-w-0"><a href="https://docs.21.dev/documentation/p256k/p256k/signing/privatekey/" class="group/card flex h-full flex-col rounded-xl border border-gray-200 bg-white p-6 transition-[transform,box-shadow,border-color] duration-300 hover:border-gray-900 hover:shadow-lg focus-visible:shadow-lg motion-safe:hover:scale-[1.02] motion-safe:focus-visible:scale-[1.02] motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-950 dark:hover:border-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">
+          <span class="font-mono text-sm text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">P256K.Signing.PrivateKey</span>
+          <h3 class="mt-3 text-xl font-semibold">Key Management</h3>
+          <p class="mt-2 leading-relaxed text-gray-600 dark:text-gray-400">Create private keys and derive the public keys that go with them.</p>
+          <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-orange-700 dark:text-orange-400">Read the key reference<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" class="size-4 fill-none stroke-current stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none [@media(hover:hover)]:group-hover/card:translate-x-0.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. FAQ (feeds FAQPage). Questions and answers are production's strings, word for word. -->
+  <section aria-labelledby="faq-title" class="py-16 [contain-intrinsic-size:auto_52rem] [content-visibility:auto] md:py-24">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:px-8">
+      <div class="min-w-0">
+        <h2 id="faq-title" class="text-balance text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Questions about P256K</h2>
+        <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">Stability, audits, platforms and what the package covers.</p>
+      </div>
+      <div class="min-w-0 border-t border-gray-200 dark:border-gray-800">
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">What is P256K?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K is a Swift library for working with the secp256k1 elliptic curve, commonly used in Bitcoin and related ecosystems. It provides idiomatic, type-safe Swift APIs built on top of the widely used libsecp256k1 library.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">How do I install P256K with Swift Package Manager?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">Add P256K to your project using Swift Package Manager. See the <a href="#installation" class="font-medium text-gray-900 dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Install via SPM</a> section above for step-by-step instructions.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">What makes P256K different from other secp256k1 libraries?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K is designed specifically for Swift developers. It focuses on modern Swift language features, type safety, comprehensive test coverage, and seamless integration with Swift Package Manager. The API follows Swift conventions rather than exposing low-level C interfaces directly.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">Is P256K safe for production use?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K is built on libsecp256k1, a widely used cryptographic library in the Bitcoin ecosystem. The Swift wrapper is actively maintained and extensively tested. As with all cryptographic software, review the code for your threat model and pin versions for production deployments.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">Has P256K been security audited?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">The underlying libsecp256k1 has been heavily reviewed and tested in the Bitcoin ecosystem over many years. P256K (the Swift wrapper) has not yet undergone a dedicated third-party security audit.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">What Swift versions and platforms are supported?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K supports Swift 6.1 and newer and is tested on iOS, macOS, watchOS, tvOS, and Linux. It works with UIKit, SwiftUI, and server-side Swift environments.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">What cryptographic operations does P256K support?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K supports common secp256k1 operations including ECDSA signing and verification, Schnorr signatures, public key recovery, key agreement, key tweaking, and MuSig-related primitives commonly used in Bitcoin-adjacent protocols.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">Is P256K suitable for Bitcoin, Lightning, Nostr, Ecash, or Liquid applications?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">Yes. P256K is suitable anywhere you need secp256k1 cryptography in Swift, including Bitcoin apps and related ecosystems like Lightning, Nostr, Ecash, and Liquid.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">Is the API stable?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">P256K is pre-1.0.0, so APIs may change between minor releases. For production use, pin with .upToNextMinor in Swift Package Manager to receive patch fixes while opting into each minor deliberately — or pin an exact version for maximum stability.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">What happened to the ZKP module?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">The ZKP module was removed from swift-secp256k1 in 0.24.0 and no longer ships with the package — its documentation remains online, frozen at the 0.23.2 release. See the <a href="https://docs.21.dev/documentation/p256k/migratingtop256k/" class="font-medium text-gray-900 dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Migrating to P256K</a> guide for how to move to current APIs.</p></div></div>
+        </details>
+        <details class="group border-b border-gray-200 dark:border-gray-800">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400"><h3 class="text-lg font-semibold">Where can I find documentation and examples?</h3><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" class="size-5 shrink-0 fill-none stroke-orange-700 stroke-2 transition-transform duration-200 ease-[var(--ease-out-expo)] [stroke-linecap:round] group-open:rotate-45 motion-reduce:transition-none dark:stroke-orange-400"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <div class="expand"><div><p class="max-w-[65ch] pb-5 leading-relaxed text-gray-600 dark:text-gray-400">To get started, <a href="#installation" class="font-medium text-gray-900 dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">Install via SPM</a>. Comprehensive documentation, tutorials, and API references are available on the official <a href="https://docs.21.dev/documentation/p256k/" class="font-medium text-gray-900 dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">documentation site</a>. Example projects and additional usage patterns can be found in the <a href="https://github.com/21-DOT-DEV/swift-secp256k1" class="font-medium text-gray-900 dark:text-gray-50 rounded-sm underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700 dark:decoration-orange-400/50 dark:hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:focus-visible:outline-orange-400">GitHub repository</a>.</p></div></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Help and final call to action -->
+  <section aria-labelledby="start-title" class="bg-gray-950 py-20 text-gray-50 [contain-intrinsic-size:auto_28rem] [content-visibility:auto] md:py-28 dark:border-t dark:border-gray-800">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:px-8">
+      <div class="min-w-0">
+        <h2 id="start-title" class="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-6xl">One dependency line, then sign.</h2>
+        <p class="mt-6 max-w-[55ch] text-lg leading-relaxed text-gray-300">Add P256K 0.25.1 to your package, then follow the docs from your first keypair to a verified signature.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="https://docs.21.dev/documentation/p256k/" class="ripple inline-flex min-h-11 items-center rounded-lg bg-orange-700 px-5 font-semibold text-white transition-colors duration-150 hover:bg-orange-800 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">Read the P256K docs</a>
+          <a href="#installation" class="inline-flex min-h-11 items-center rounded-lg border border-gray-600 px-5 font-semibold text-white transition-colors duration-150 hover:border-gray-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">Go to the install steps</a>
+        </div>
+      </div>
+      <div class="min-w-0 border-t border-gray-800 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+        <h3 class="text-xl font-semibold">Need help?</h3>
+        <p class="mt-3 max-w-[50ch] leading-relaxed text-gray-300">Email <a href="mailto:hello@21.dev" class="font-semibold text-white rounded-sm underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">hello@21.dev</a>, or report a bug in the <a href="https://github.com/21-DOT-DEV/swift-secp256k1" class="font-semibold text-white rounded-sm underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">swift-secp256k1 repository</a> on GitHub.</p>
+        <p class="mt-4 max-w-[50ch] leading-relaxed text-gray-300">Build status and compatibility are listed on the <a href="https://swiftpackageindex.com/21-DOT-DEV/swift-secp256k1" class="font-semibold text-white rounded-sm underline decoration-orange-400/50 underline-offset-4 hover:decoration-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">Swift Package Index</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<!-- The site template renders SiteFooter here. -->

@@ -1,0 +1,22 @@
+// Keyboard and tree checks for the code block at 320px. Usage: node codekeys.mjs <base-url>
+import { chromium } from 'playwright'; import { withCSP } from './csp.mjs';
+const base = process.argv[2]; const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, permissions: ['clipboard-read', 'clipboard-write'] }); await withCSP(ctx);
+const page = await ctx.newPage(); await page.goto(base + '/packages/p256k/', { waitUntil: 'load' });
+const pre = page.locator('pre').first();
+await pre.focus();
+const before = await pre.evaluate(el => ({ left: el.scrollLeft, focused: document.activeElement === el, outline: getComputedStyle(el).outline, text: el.innerText.split('\n').length, firstLine: el.innerText.split('\n')[0], lastLine: el.innerText.split('\n').at(-1) }));
+for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+await page.waitForTimeout(300);
+const after = await pre.evaluate(el => ({ left: el.scrollLeft, max: el.scrollWidth - el.clientWidth }));
+console.log('focused pre:', JSON.stringify(before)); console.log('after six Right-arrow presses:', JSON.stringify(after));
+await page.keyboard.press('Tab');
+const next = await page.evaluate(() => { const a = document.activeElement; const b = a.getBoundingClientRect(); return { tag: a.tagName, name: a.getAttribute('aria-label'), left: Math.round(b.left), right: Math.round(b.right), inViewport: b.left >= 0 && b.right <= innerWidth }; });
+console.log('next Tab stop:', JSON.stringify(next));
+await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+const clip = await page.evaluate(() => navigator.clipboard.readText());
+console.log('clipboard after Enter:', clip.split('\n').length, 'lines, first:', JSON.stringify(clip.split('\n')[0]), 'last:', JSON.stringify(clip.split('\n').at(-1)));
+const cdp = await ctx.newCDPSession(page); const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+const region = nodes.filter(n => n.role?.value === 'region').map(n => `${n.role.value} "${n.name?.value}" focusable=${n.properties?.find(p => p.name === 'focusable')?.value.value}`);
+console.log('regions in the accessibility tree:', JSON.stringify(region));
+await browser.close();

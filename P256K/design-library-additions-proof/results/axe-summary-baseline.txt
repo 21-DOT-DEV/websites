@@ -1,0 +1,9 @@
+axe-core 4.14.1; 8 pages x 4 widths (320,768,1024,1440) x light/dark = 64 combinations
+rule | pages affected of 8 | combinations hit of 64 | total node hits
+button-name [critical] wcag412 | 1 | 8 | 16
+color-contrast [serious] wcag143 | 7 | 56 | 294
+heading-order [moderate]  | 3 | 24 | 24
+landmark-one-main [moderate]  | 8 | 64 | 64
+link-name [serious] wcag244,wcag412 | 8 | 64 | 304
+region [moderate]  | 8 | 64 | 680
+horizontal overflow: [{"page": "/packages/p256k/", "width": 320, "scheme": "light", "sw": 355, "iw": 320}, {"page": "/blog/", "width": 320, "scheme": "light", "sw": 327, "iw": 320}, {"page": "/packages/p256k/", "width": 320, "scheme": "dark", "sw": 355, "iw": 320}, {"page": "/blog/", "width": 320, "scheme": "dark", "sw": 327, "iw": 320}]

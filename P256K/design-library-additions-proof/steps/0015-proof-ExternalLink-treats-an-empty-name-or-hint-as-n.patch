@@ -1,0 +1,29 @@
+From c563e4f014402852201f75aaedcae6a7a66aeb84 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 17:53:37 -0800
+Subject: [PATCH 15/15] proof: ExternalLink treats an empty name or hint as
+ none
+
+---
+ Sources/DesignSystem/Components/ExternalLink.swift | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/Sources/DesignSystem/Components/ExternalLink.swift b/Sources/DesignSystem/Components/ExternalLink.swift
+index 2447018..9db2e31 100644
+--- a/Sources/DesignSystem/Components/ExternalLink.swift
++++ b/Sources/DesignSystem/Components/ExternalLink.swift
+@@ -52,8 +52,9 @@ public struct ExternalLink<Content: View>: View {
+     ) {
+         self.destination = destination
+         self.newTab = newTab
+-        self.name = name
+-        self.hint = hint
++        // An empty name or hint is the same as none; it must not produce an empty label.
++        self.name = name.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
++        self.hint = hint.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+         self.content = content
+     }
+ 
+-- 
+2.54.0 (Apple Git-157)
+

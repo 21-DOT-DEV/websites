@@ -1,0 +1,325 @@
+From 796843ddb8306c5cccf147c900af56ff0a9f3e79 Mon Sep 17 00:00:00 2001
+From: csjones <637026+csjones@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:18:07 -0800
+Subject: [PATCH 04/15] proof: Card
+
+---
+ .../21-dev/Pages/Blog/BlogListingPage.swift   |  4 +-
+ .../Pages/Packages/PackagesListingPage.swift  |  3 +-
+ .../DesignSystem/Components/Accordion.swift   |  4 +-
+ Sources/DesignSystem/Components/Card.swift    | 85 +++++++++++++++++++
+ .../DesignSystem/Components/CardGrid.swift    |  3 +-
+ .../Components/FeaturedPackageCard.swift      | 16 +---
+ .../Components/InstallationSection.swift      |  4 +-
+ Sources/DesignSystem/Tokens/StyleTokens.swift | 15 +++-
+ .../Components/CardTests.swift                | 74 ++++++++++++++++
+ 9 files changed, 179 insertions(+), 29 deletions(-)
+ create mode 100644 Sources/DesignSystem/Components/Card.swift
+ create mode 100644 Tests/DesignSystemTests/Components/CardTests.swift
+
+diff --git a/Sources/21-dev/Pages/Blog/BlogListingPage.swift b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+index acbda6f..2e04f63 100644
+--- a/Sources/21-dev/Pages/Blog/BlogListingPage.swift
++++ b/Sources/21-dev/Pages/Blog/BlogListingPage.swift
+@@ -132,10 +132,8 @@ struct BlogListingPage {
+                 )
+             ])
+         )
+-        .background(Slipstream.Color.white)
+         .padding(32)
+-        .cornerRadius(.large)
+-        .shadow("lg")
++        .card(.raised)
+     }
+ }
+ 
+diff --git a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+index 6f90846..83428a5 100644
+--- a/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
++++ b/Sources/21-dev/Pages/Packages/PackagesListingPage.swift
+@@ -189,7 +189,8 @@ struct PackagesListingPage {
+                 }
+             }
+             .padding(24)
+-            .modifier(ClassModifier(add: "bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md"))
++            .card(.elevated)
++            .modifier(ClassModifier(add: "hover:border-blue-300 hover:shadow-md"))
+             .motion(.all)
+         }
+         .modifier(ClassModifier(add: "block"))
+diff --git a/Sources/DesignSystem/Components/Accordion.swift b/Sources/DesignSystem/Components/Accordion.swift
+index 299b0ed..6073b02 100644
+--- a/Sources/DesignSystem/Components/Accordion.swift
++++ b/Sources/DesignSystem/Components/Accordion.swift
+@@ -74,9 +74,7 @@ public struct Accordion: View, StyleModifier {
+             .fontSize(.small)
+         }
+         .modifier(ConditionalAttributeModifier("open", condition: item.isDefaultOpen))
+-        .background(.palette(.gray, darkness: 50))
+-        .cornerRadius(.extraLarge)
+-        .border(.palette(.gray, darkness: 200))
++        .card(.subtle, radius: .extraLarge)
+         .margin(.bottom, 16)
+         .motion(.colors, .base)
+         .background(.palette(.gray, darkness: 100), condition: .hover)
+diff --git a/Sources/DesignSystem/Components/Card.swift b/Sources/DesignSystem/Components/Card.swift
+new file mode 100644
+index 0000000..68cf7bc
+--- /dev/null
++++ b/Sources/DesignSystem/Components/Card.swift
+@@ -0,0 +1,85 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import Slipstream
++
++/// How round a card's corners are.
++public enum CardRadius: Sendable, CaseIterable {
++    /// 8px. The default.
++    case large
++    /// 12px. For cards in a grid and rows that open.
++    case extraLarge
++}
++
++extension View {
++    /// Gives any element the fill, border and corners of a card.
++    ///
++    /// This is the one place those three are written. Use it on an element that already
++    /// exists, such as a `<details>` row or a flex container, so no wrapper is added.
++    /// - Parameters:
++    ///   - style: The card's look (default: elevated)
++    ///   - radius: Corner size (default: large, 8px)
++    @ViewBuilder
++    public func card(_ style: CardStyle = .elevated, radius: CardRadius = .large) -> some View {
++        // Fill, then border, then corners: the order the hand-written class strings used.
++        let corners: CornerRadius = radius == .large ? .large : .extraLarge
++        switch style {
++        case .elevated:
++            background(.white).border(.palette(.gray, darkness: 200)).cornerRadius(corners)
++        case .outlined:
++            border(.palette(.gray, darkness: 200)).cornerRadius(corners)
++        case .filled:
++            background(.palette(.gray, darkness: 50)).cornerRadius(corners)
++        case .subtle:
++            background(.palette(.gray, darkness: 50)).border(.palette(.gray, darkness: 200)).cornerRadius(corners)
++        case .raised:
++            background(.white).shadow("lg").cornerRadius(corners)
++        }
++    }
++}
++
++/// A bordered or filled container for a self-contained piece of content.
++///
++/// ```swift
++/// Card(.subtle, padding: 16) {
++///     Code(".package(url: …)")
++/// }
++/// ```
++///
++/// A card is a `<div>` with no role. Give it a heading inside if it is a section of the page.
++public struct Card<Content: View>: View {
++    private let style: CardStyle
++    private let radius: CardRadius
++    private let padding: Int
++    private let content: Content
++
++    /// Creates a card.
++    /// - Parameters:
++    ///   - style: The card's look (default: elevated)
++    ///   - radius: Corner size (default: large, 8px)
++    ///   - padding: Space inside the card on all sides, in pixels (default: 24)
++    ///   - content: What the card holds
++    public init(
++        _ style: CardStyle = .elevated,
++        radius: CardRadius = .large,
++        padding: Int = 24,
++        @ViewBuilder content: () -> Content
++    ) {
++        self.style = style
++        self.radius = radius
++        self.padding = padding
++        self.content = content()
++    }
++
++    public var body: some View {
++        Div {
++            content
++        }
++        .padding(.all, Double(padding))
++        .card(style, radius: radius)
++    }
++}
+diff --git a/Sources/DesignSystem/Components/CardGrid.swift b/Sources/DesignSystem/Components/CardGrid.swift
+index 1149bbe..a7b6a0f 100644
+--- a/Sources/DesignSystem/Components/CardGrid.swift
++++ b/Sources/DesignSystem/Components/CardGrid.swift
+@@ -75,7 +75,8 @@ public struct CardGrid: View {
+                 .motion(.colors, .slow)
+             }
+         }
+-        .modifier(ClassModifier(add: "flex flex-col items-center p-6 space-y-3 text-center bg-gray-50 rounded-xl border border-gray-200 hover:shadow-lg hover:scale-[1.02] h-full"))
++        .modifier(ClassModifier(add: "flex flex-col items-center p-6 space-y-3 text-center hover:shadow-lg hover:scale-[1.02] h-full"))
++        .card(.subtle, radius: .extraLarge)
+         .motion(.all, .slow)
+         .modifier(ClassModifier(add: "dark:bg-gray-800 dark:border-gray-700"))
+     }
+diff --git a/Sources/DesignSystem/Components/FeaturedPackageCard.swift b/Sources/DesignSystem/Components/FeaturedPackageCard.swift
+index 6205179..7fd4665 100644
+--- a/Sources/DesignSystem/Components/FeaturedPackageCard.swift
++++ b/Sources/DesignSystem/Components/FeaturedPackageCard.swift
+@@ -67,10 +67,7 @@ public struct FeaturedPackageCard: View {
+                 }
+                 .padding(.vertical, 48) // py-12 equivalent
+                 .padding(.horizontal, 32) // px-8 equivalent
+-                // TODO: Missing Slipstream APIs - using ClassModifier for:
+-                // - rounded corners (rounded-lg)
+-                // - card borders and backgrounds
+-                .modifier(ClassModifier(add: cardStyleClasses))
++                .card(cardStyle)
+             }
+             .padding(.horizontal, 16)
+             .padding(.horizontal, 24, condition: Condition(startingAt: .small))
+@@ -83,15 +80,4 @@ public struct FeaturedPackageCard: View {
+         .background(backgroundColor)
+     }
+     
+-    private var cardStyleClasses: String {
+-        switch cardStyle {
+-        case .elevated:
+-            return "bg-white border border-gray-200 rounded-lg"
+-        case .outlined:
+-            return "border border-gray-200 rounded-lg"
+-        case .filled:
+-            return "bg-gray-50 rounded-lg"
+-        }
+-    }
+-    
+ }
+diff --git a/Sources/DesignSystem/Components/InstallationSection.swift b/Sources/DesignSystem/Components/InstallationSection.swift
+index 9673aa6..5cd8737 100644
+--- a/Sources/DesignSystem/Components/InstallationSection.swift
++++ b/Sources/DesignSystem/Components/InstallationSection.swift
+@@ -62,10 +62,10 @@ public struct InstallationSection: View {
+                 .display(.flex)
+                 .alignItems(.center)
+                 .modifier(ClassModifier(add: "gap-4"))
+-                .background(.palette(.gray, darkness: 50))
+                 .padding(.all, 16)
+                 .fontSize(.small)
+-                .modifier(ClassModifier(add: "rounded-lg border border-gray-200 relative"))
++                .card(.subtle)
++                .modifier(ClassModifier(add: "relative"))
+                 
+                 // Optional instructions
+                 if let instructions = option.instructions {
+diff --git a/Sources/DesignSystem/Tokens/StyleTokens.swift b/Sources/DesignSystem/Tokens/StyleTokens.swift
+index 3e981ed..bf0629f 100644
+--- a/Sources/DesignSystem/Tokens/StyleTokens.swift
++++ b/Sources/DesignSystem/Tokens/StyleTokens.swift
+@@ -30,8 +30,15 @@ public enum ButtonStyle: Sendable {
+ }
+ 
+ /// Design tokens for card styling variants.
+-public enum CardStyle: Sendable {
+-    case elevated   // White background with border and rounded corners (default)
+-    case outlined   // Border only, transparent background
+-    case filled     // Solid background, no border
++public enum CardStyle: Sendable, CaseIterable {
++    /// White fill, gray border (the default).
++    case elevated
++    /// Gray border, no fill.
++    case outlined
++    /// Light gray fill, no border.
++    case filled
++    /// Light gray fill, gray border. Rows and boxes that sit on a white page.
++    case subtle
++    /// White fill, large shadow, no border. For cards that sit on a gray band.
++    case raised
+ }
+diff --git a/Tests/DesignSystemTests/Components/CardTests.swift b/Tests/DesignSystemTests/Components/CardTests.swift
+new file mode 100644
+index 0000000..922812d
+--- /dev/null
++++ b/Tests/DesignSystemTests/Components/CardTests.swift
+@@ -0,0 +1,74 @@
++//
++//  Copyright (c) 2026 Timechain Software Initiative, Inc.
++//  Distributed under the MIT software license
++//
++//  See the accompanying file LICENSE for information
++//
++
++import DesignSystem
++import Slipstream
++import SwiftSoup
++import Testing
++import TestUtils
++
++@Suite("Card")
++struct CardTests {
++
++    private func classes(_ view: some View, _ selector: String = "div") throws -> Set<String> {
++        let html = try TestUtils.renderHTML(view)
++        let root = try #require(try SwiftSoup.parseBodyFragment(html).select(selector).first())
++        return Set(try root.attr("class").split(separator: " ").map(String.init))
++    }
++
++    @Test("each style writes its fill, border and shadow, and nothing else", arguments: [
++        (CardStyle.elevated, ["bg-white", "border", "border-gray-200", "rounded-lg"]),
++        (.outlined, ["border", "border-gray-200", "rounded-lg"]),
++        (.filled, ["bg-gray-50", "rounded-lg"]),
++        (.subtle, ["bg-gray-50", "border", "border-gray-200", "rounded-lg"]),
++        (.raised, ["bg-white", "shadow-lg", "rounded-lg"]),
++    ] as [(CardStyle, [String])])
++    func styles(style: CardStyle, expected: [String]) throws {
++        #expect(try classes(Paragraph("x").card(style), "p") == Set(expected))
++    }
++
++    @Test("every style is covered by the test above")
++    func allStyles() {
++        #expect(CardStyle.allCases.count == 5)
++    }
++
++    @Test("the larger radius replaces the default one")
++    func radius() throws {
++        let rounded = try classes(Paragraph("x").card(.subtle, radius: .extraLarge), "p")
++        #expect(rounded.contains("rounded-xl") && !rounded.contains("rounded-lg"))
++    }
++
++    @Test("Card is one div with padding and the style")
++    func card() throws {
++        let html = try TestUtils.renderHTML(Card { Paragraph("Body") })
++        let document = try SwiftSoup.parseBodyFragment(html)
++        #expect(try document.select("div").size() == 1)
++        #expect(try document.select("div > p").text() == "Body")
++        #expect(try classes(Card { Paragraph("Body") }) == ["p-6", "bg-white", "border", "border-gray-200", "rounded-lg"])
++        #expect(try classes(Card(.subtle, padding: 16) { Paragraph("Body") }).contains("p-4"))
++    }
++
++    @Test("the modifier adds no wrapper, so it can style a details row")
++    func noWrapper() throws {
++        let html = try TestUtils.renderHTML(Details { Summary("Q") }.card(.subtle, radius: .extraLarge))
++        #expect(html.hasPrefix("<details class=\""))
++        #expect(!html.contains("<div"))
++    }
++
++    @Test("the parts that draw cards get their look from it")
++    func consumers() throws {
++        let featured = try TestUtils.renderHTML(FeaturedPackageCard(
++            title: "T", description: "D", ctaButton: CTAButton(text: "Go", href: "/"), cardStyle: .outlined
++        ))
++        TestUtils.assertContainsTailwindClasses(featured, classes: ["border", "border-gray-200", "rounded-lg"])
++        #expect(!featured.contains("bg-white"))
++        let accordion = try TestUtils.renderHTML(Accordion(items: [AccordionItem(question: "Q", answer: Text("A"))]))
++        #expect(try classes(Accordion(items: [AccordionItem(question: "Q", answer: Text("A"))]), "details")
++            .isSuperset(of: ["bg-gray-50", "border", "border-gray-200", "rounded-xl"]))
++        #expect(try PageAudit.findings(inHTML: accordion, rules: Set(PageAudit.Rule.allCases).subtracting(PageAudit.pageOnlyRules)).isEmpty)
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+
