@@ -178,12 +178,6 @@ struct P256KPage {
                 link: "https://nostur.com"
             ),
             ContentItem(
-                title: "Bitchat",
-                description: "Bitcoin-powered messaging app",
-                icon: BitchatPlaceholderIcon(),
-                link: "https://bitchat.free/"
-            ),
-            ContentItem(
                 title: "Damus",
                 description: "Decentralized social network powered by Nostr protocol",
                 icon: DamusPlaceholderIcon(),

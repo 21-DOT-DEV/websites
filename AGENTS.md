@@ -29,7 +29,8 @@ nocorrect swift run util <subcommand>                 # CI utilities CLI
 swift package --disable-sandbox tailwindcss \
   --input Resources/<Site>/static/style.input.css \
   --output Websites/<Site>/static/style.css \
-  --config Resources/<Site>/tailwind.config.cjs      # identical to CI
+  --config Resources/<Site>/tailwind.config.cjs \
+  --minify                                       # identical to CI
 
 vale Development/ADRs Development/Specs              # docs style rules
 swift run --package-path Development/Tools plans --check   # docs index check

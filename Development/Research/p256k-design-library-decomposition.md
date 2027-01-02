@@ -2,8 +2,9 @@
 
 Originally written Dec 2, 2026; decision outcomes reflect owner review on
 Dec 5, 2026. This is the traceability record used to turn the exploratory evidence
-in `Development/One Shots/P256K/` — author-local files, deliberately
-uncommitted and not required inputs for any specification — into durable
+archived at tag `prototype/p256k` — content rooted at `P256K/` at the tag,
+originating from author-local `Development/One Shots/P256K/` files that were
+deliberately uncommitted; the tag is never merged to `main` — into durable
 specifications. It is not approval to implement the proof patch.
 
 ## Evidence inventory
@@ -108,9 +109,9 @@ pinned source, **I** inferred, **S** stale or not reproducible in isolation,
 | ClassAudit | Maintainers learn when HTML uses class names absent from compiled CSS | M/R: 4 dead classes; audit 0.6s | None | `util` audit command run after Tailwind | Fixture dead class exits non-zero; real output zero | Spec 012 |
 | ContrastAudit | Maintainers get build-time contrast reports without a browser | M: matches 8 axe pairs + dark pair + gradient caveat | Resolved direction; gate after measured token migration | `util` audit command; report first, gate after migration | Known fixture reports expected ratio; real output report generated | Spec 012 |
 | ColorToken/Surface/ForegroundRole | Visitors receive WCAG-AA text contrast in both schemes; dark mode unblocked | M/R: 9 light pairs, 10 dark; 40 proposed pairs pass | Resolved: Bitcoin orange identity accent, blue interaction; ratified Tailwind candidate matrix (`blue-600`/`blue-400`, `orange-500` identity) starts implementation, final after browser evidence and visual review | DesignSystem tokens; independent of audit implementation but gate sequencing coupled | Every enumerated token pair >=4.5:1; migrated output axe contrast zero except documented exclusions | Spec 014 |
-| CalendarDate | Maintainers get byte-stable dates independent of build machine | M/R: timestamp varies by zone/language; fixed in proof | Resolved: malformed dates fail generation with file and literal | DesignSystem model; Slipstream locale fix remains upstream | UTC/LA/Kiritimati/German outputs byte-identical; Arabic gap documented | Spec 013 |
+| CalendarDate | Maintainers get byte-stable dates independent of build machine | M/R: timestamp varies by zone/language; fixed in proof | Resolved: malformed dates fail generation with file and literal | SchemaLib model (split by spec 016); Slipstream locale fix remains upstream | UTC/LA/Kiritimati/German outputs byte-identical; Arabic gap documented | Spec 013 |
 | PackageFacts | Maintainers update one version/platform fact source | M/R: version typed 4 times; byte-identical proof | None | Site model, not runtime fetch | One literal source; install strings and `llms` agree | Spec 013 |
-| FAQ Markdown feed | `llms-full.txt` answers do not drift from visible/structured answers | M/R: 8 retyped answers; one edited | Resolved: one FAQ model feeds visible, JSON-LD, and llms output | Schema/model consumer chain | Visible FAQ, JSON-LD, and llms text derive from one list | Spec 013 |
+| FAQ Markdown feed | `llms-full.txt` answers do not drift from visible/structured answers | M/R: 8 retyped answers; one edited | Resolved: one FAQ model feeds visible, JSON-LD, and llms output | Schema/model consumer chain | Visible FAQ, JSON-LD, and llms text derive from one list | Spec 013 (P256K portion delivered by spec 016 PR 2b) |
 | BreadcrumbTrail model/bridge | One value feeds visible trail and structured data | M/R: 4 pages data-only; JSON unchanged when shown | Resolved: concise visible trail wherever structured data exists; same entries/order across widths | DesignSystem + pages; visible part coordinated with spec 010 shell | JSON-LD names/order match visible trail; invalid paths fail | Spec 013; visibility decision recorded |
 | PageSection migration | Maintainers use one section/column primitive without visual drift | M/R: 10 copies; base `px-4` dead because `sm:` missing | Resolved: migration preserves observed 24px; approved 16px end-state lands as a separate explicit visual slice after upstream adoption | DesignSystem refactor; must precede upstream `sm:` fix | Output identical except approved SectionIntro movement; screenshot matrix | Plan-only spec 015 |
 | Card migration | Six card implementations consolidated with unchanged output | M/R: byte equality after class sorting | None | DesignSystem refactor | Generated output identical after canonical class ordering | Plan-only spec 015 |

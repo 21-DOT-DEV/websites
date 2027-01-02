@@ -99,7 +99,9 @@ audit runs report-only in generation and CI.
 - **FR-003** `ClassAudit` extracts class names from HTML and exact class
   selectors from compiled CSS, handling CSS escapes and ignoring comments,
   strings, declaration values, and documented hook classes. Prefix matching
-  is allowed only for explicitly allowed prefixes such as script hooks.
+  is allowed only for explicitly allowed prefixes such as script hooks. A
+  class whose only rule uses a pseudo-element (e.g.
+  `.accordion-item::details-content`) counts as present.
 - **FR-004** `ContrastAudit` resolves Tailwind text/background classes,
   inheritance, large text, dark variants, gradients, gradient text, hidden
   or disabled content, and unresolvable colours conservatively. It never
