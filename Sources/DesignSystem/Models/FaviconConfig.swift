@@ -9,7 +9,7 @@
 ///
 /// Pass a `FaviconConfig` to `BasePage` to include the standard set of
 /// favicon `<link>` elements, `apple-mobile-web-app-title`, and `theme-color`
-/// meta tags with cache-busting version query strings.
+/// meta tags with `?v=` version query strings.
 ///
 /// ```swift
 /// BasePage(
@@ -20,7 +20,7 @@
 /// }
 /// ```
 public struct FaviconConfig: Sendable {
-    /// Cache-busting version string appended as `?v=` to favicon hrefs.
+    /// Version string appended as `?v=` to favicon hrefs.
     public let version: String
     
     /// Title shown when the site is added to an iOS home screen.

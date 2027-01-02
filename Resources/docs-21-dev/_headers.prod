@@ -1,7 +1,7 @@
 # Cloudflare Pages Headers — docs.21.dev (Production)
 # Production builds serve static DocC content with full security headers including HSTS.
 
-# Cloudflare Pages applies ALL matching rules and CONCATENATES values for repeated header keys (e.g. two rules each setting Cache-Control yields a single comma-separated value). To avoid that, the catch-all `/*` rule below intentionally does NOT set Cache-Control or Vary; specific paths declare their own caching. Without this, the immutable hashed assets under /css/* /js/* /img/* would be clamped to the catch-all's max-age=300 instead of caching for 1 year.
+# Cloudflare Pages applies ALL matching rules and CONCATENATES values for repeated header keys (e.g. two rules each setting Cache-Control yields a single comma-separated value). To avoid that, the catch-all `/*` rule below intentionally does NOT set Cache-Control or Vary; specific paths declare their own caching. If `/*` set Cache-Control, Pages would join it into every matching rule's value — the immutable `/css/*` `/js/*` `/img/*` assets would carry the catch-all's directive too.
 
 # JavaScript bundle (DocC search) — content-hashed filenames, safe to mark immutable
 /js/*
@@ -99,8 +99,8 @@
 # Production HTML (DocC) — strict baseline + CSP allowing DocC assets and analytics
 # NOTE: Extend CSP allowlists by appending origins (e.g., extra script host) instead of removing defaults to keep minimum protections intact.
 # Cache-Control is intentionally OMITTED here — see top-of-file note. HTML pages
-# rely on Cloudflare’s default heuristic caching plus the per-page ETag emitted
-# by Resources/docs-21-dev/functions/_middleware.ts; conditional GETs return 304.
+# rely on Cloudflare Pages' default `public, max-age=0, must-revalidate` caching
+# plus the per-page ETag Pages emits automatically; conditional GETs return 304.
 # Link relations and X-Llms-Txt are emitted by _handlers/html.ts (HTML responses
 # only) — see that file's JSDoc for rationale.
 /*

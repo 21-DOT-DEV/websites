@@ -11,8 +11,13 @@ on:
       - 'Sources/21-dev/**'
       - 'Resources/21-dev/**'
       - 'Sources/DesignSystem/**'
+      - 'Sources/SchemaLib/**'
+      - 'Sources/SiteIdentity/**'
+      - 'Sources/UtilLib/**'
+      - 'Sources/util/**'
       - 'Tests/**'
       - 'Package.swift'
+      - 'Package.resolved'
 
   pull_request:
     branches:

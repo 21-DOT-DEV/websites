@@ -32,6 +32,7 @@ struct Util: AsyncParsableCommand {
             AgentDirectiveCommand.self,
             LinksCommand.self,
             RedirectsCommand.self,
+            AssetsCommand.self,
             VitalsCommand.self,
         ]
     )

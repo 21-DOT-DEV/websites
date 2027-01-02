@@ -61,7 +61,8 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
   Vary: Accept-Encoding
 
-# Favicon and PWA assets — daily caching (cache-busted via ?v= in HTML link tags)
+# Favicon and PWA assets — daily caching (`?v=` query strings in HTML links 301
+# to the plain URL, so they do not bust this cache)
 /favicon.ico
   Cache-Control: public, max-age=86400
   Vary: Accept-Encoding
@@ -89,8 +90,8 @@
 # Production HTML pages — include strict security headers + HSTS
 # NOTE: Extend CSP allowlists by appending origins to the existing directive (e.g., add another `connect-src` host) rather than removing defaults.
 # Cache-Control is intentionally OMITTED here — see top-of-file note. HTML pages
-# rely on Cloudflare’s default heuristic caching plus the per-page ETag emitted
-# by Resources/21-dev/functions/_middleware.ts; conditional GETs return 304.
+# rely on Cloudflare Pages' default `public, max-age=0, must-revalidate` caching
+# plus the per-page ETag Pages emits automatically; conditional GETs return 304.
 /*
   Link: </llms.txt>; rel="llms-txt"
   Link: </llms-full.txt>; rel="llms-full-txt"

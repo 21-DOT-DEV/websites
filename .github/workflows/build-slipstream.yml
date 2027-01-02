@@ -82,7 +82,28 @@ jobs:
             --minify
           
           echo "✅ Successfully compiled CSS"
-      
+
+      - name: Fingerprint asset filenames
+        run: |
+          website="${{ inputs.website }}"
+          echo "🔏 Fingerprinting asset filenames for ${website}..."
+
+          # Content-hash every file under assets/ and rewrite references
+          # in generated HTML (spec 017). Fails the build on any plain
+          # path that survives.
+          swift run util assets fingerprint --path "Websites/${website}"
+
+      - name: Check asset fingerprints
+        run: |
+          website="${{ inputs.website }}"
+          echo "🔍 Checking asset filenames for ${website}..."
+
+          # Always evaluated against the production policy file so the
+          # check is armed the moment an /assets/ rule sets immutable —
+          # inert until then (spec 017 FR-008).
+          swift run util assets check --path "Websites/${website}" \
+            --headers "Resources/${website}/_headers.prod"
+
       - name: Verify build output
         run: |
           website="${{ inputs.website }}"

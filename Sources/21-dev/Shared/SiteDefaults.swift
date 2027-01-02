@@ -13,7 +13,7 @@ import SiteIdentity
 /// Centralized site configuration with shared header and footer defaults
 public struct SiteDefaults {
     
-    /// Favicon configuration with cache-busting version string
+    /// Favicon configuration with a `?v=` version string
     public static let faviconConfig = FaviconConfig(version: "20260413", appTitle: SiteIdentity.name, themeColor: "#ffffff")
 
     /// Deferred copy-to-clipboard script emitted only on pages that render
